@@ -19,7 +19,7 @@ rows.forEach(r=>console.log(r.join(' ')));
 console.log(`hold-out: right first ${ok}/${tot}; stated ${sure} (wrong among stated: ${sureWrong}); asks ${tot-sure}`);
 if(process.argv[4]){const DROP=new Set(['سيف صلاح']);
   // one-sign entries stay in the file only to compete (x: never stated — single words belong to the word reader)
-  const ONE=new Set(['ممكن','مبسوط','اكيد','اسمع']);
+  const ONE=new Set(['ممكن','مبسوط','اكيد','اسمع','ده غريب']); // ده غريب: 34 false statements in 2 h of other signers (Dr Nadia's channel), never stated right on hold-out
   const SHORT={'السلام عليكم ورحمة الله وبركاته':'السلام عليكم','وعليكم السلام ورحمة الله وبركاته':'وعليكم السلام','اسمي ايه':'اسمي','دقيقة واحد':'دقيقة واحدة','ده غريب!!':'ده غريب'};
   const out=clips.filter(c=>!DROP.has(c.ar)).map(c=>{const n=c.F.length,inner=c.tk.filter(t=>t[0]>0&&t[1]<n-1&&t[1]-t[0]+1>=8),use=inner.length?inner:[pick(c)];const o={k:'s'+c.i,ar:SHORT[c.ar]||c.ar,en:c.en,src:'pqdwP578Yto',T:use.map(t=>c.F.slice(t[0],t[1]+1).map(f=>f.map(x=>+x.toFixed(3))))};if(ONE.has(c.ar))o.x=1;return o});
   fs.writeFileSync(process.argv[4],JSON.stringify(out));console.log('wrote',out.length,'sentences (',out.filter(o=>!o.x).length,'can be stated ),',out.reduce((a,s)=>a+s.T.length,0),'examples,',fs.statSync(process.argv[4]).size,'bytes')}
