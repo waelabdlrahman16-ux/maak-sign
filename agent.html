@@ -596,7 +596,9 @@ function sgOnSign(F){
   }
   $('#sgAlts').hidden=true;SG.push(r[0][0]);sgShow();
 }
-render.sSign=()=>{SG=[];sgShow();$('#sgAlts').hidden=true;$('#sgPh').hidden=false;attach($('#sgV'),$('#sgC'),$('#sgPill'),$('#sgPerf'),sgOnSign)};
+/* a whole signed sentence (sent.js): shown as one chip, sent as the customer's own words */
+function sgOnSentence(s){$('#sgAlts').hidden=true;SG.push(s.ar);sgShow()}
+render.sSign=()=>{SG=[];sgShow();$('#sgAlts').hidden=true;$('#sgPh').hidden=false;attach($('#sgV'),$('#sgC'),$('#sgPill'),$('#sgPerf'),sgOnSign,sgOnSentence)};
 $('#cuSign').onclick=()=>go('sSign');
 $('#sgStart').onclick=()=>camButton($('#sgPh'),$('#sgPill'));
 $('#sgFile').onchange=()=>fileButton($('#sgFile'),$('#sgPh'));
@@ -763,6 +765,7 @@ document.addEventListener('click',e=>{const v=document.getElementById('cuVid');i
  if(e.target.closest('#vFull')){try{(v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen).call(v)}catch(x){}}
  if(e.target.closest('#vSlow')){v.playbackRate=v.playbackRate<1?1:0.5;v.currentTime=0;v.play().catch(()=>{});e.target.closest('#vSlow').lastChild.textContent=v.playbackRate<1?'1×':'0.5×'}});
 </script>
+<script src="sent.js"></script>
 <script src="recog.js">
 
 </script>
