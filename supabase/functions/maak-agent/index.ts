@@ -1,4 +1,5 @@
 // Maak Sign agent brain.
+// v28: _u also carries t (free-text characters) and j (answer characters), sizes only, to find what makes long plans slow.
 // v27: only the Maak website may call (a call with no Origin is refused), and daily limits per caller and in total
 //      (Cairo day) cap Anthropic spend; over the limit the app gets {fallback:true, reason:"limit"} and uses its built-in rules.
 // Translator tasks (v7): compose, match, simplify.
@@ -282,7 +283,9 @@ async function ask(key: string, task: string, content: unknown, signal: AbortSig
   const blocks: any[] = data?.content || [];
   const tool = blocks.find((c) => c?.type === "tool_use" && c?.input && typeof c.input === "object");
   const out = tool ? tool.input : firstObject(blocks.map((c) => c?.type === "text" ? c.text || "" : "").join(""));
-  const usage = { m: model, i: Number(data?.usage?.input_tokens) || 0, o: Number(data?.usage?.output_tokens) || 0, s: String(data?.stop_reason || "") };
+  // sizes only (no content): t = characters of free text the model wrote, j = characters of the answer itself
+  const tl = blocks.reduce((n, c) => n + (c?.type === "text" ? String(c.text || "").length : 0), 0);
+  const usage = { m: model, i: Number(data?.usage?.input_tokens) || 0, o: Number(data?.usage?.output_tokens) || 0, s: String(data?.stop_reason || ""), t: tl, j: tool ? JSON.stringify(tool.input).length : 0 };
   return { status: 200, out, stop: String(data?.stop_reason || ""), usage };
 }
 

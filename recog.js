@@ -41,6 +41,25 @@ function stripped(t){if(_scache.has(t))return _scache.get(t);const s=wpos(t.map(
    the result is marked nonSign and the app asks «did you mean?» instead of guessing. Tested with each channel left out: unknown
    signs guessed as a real word fell from about 46% to 26%; real signs: 95.4% end right (was 94.9%), 1.9% wrong slips (was 2.3%). */
 let NONSIGN=[];fetch('rejects.json').then(r=>r.ok?r.json():[]).then(j=>{NONSIGN=Array.isArray(j)?j:[]}).catch(()=>{});
+/* Whole sentences (30 Nov): sentences.json holds whole signed sentences (hand-point numbers only, no video). While the hands stay up the
+   word pieces are held back; when the hands rest, the whole stretch is lined up against the stored sentences (sent.js). A sure match is
+   given as the sentence; otherwise the held words go through exactly as before. Hold-out test on one signer, 18 sentences:
+   held-out repeats run through the real page code: 16 of 22 right first; 6 stated, all right; 0 wrong.
+   44 clips of other signers and other words: 0 sentences stated, every word still read as before. */
+let SENT=[];fetch('sentences.json').then(r=>r.ok?r.json():[]).then(j=>{SENT=Array.isArray(j)?j:[]}).catch(()=>{});
+let sess=null,held=[];
+function sentFeed(f,now){const up=raised(f),w=wrist(f);
+  if(!sess){if(up)sess={fr:[f],t:[now],still:0,down:0,pw:w};return}
+  const sp=(w&&sess.pw)?Math.hypot(w[0]-sess.pw[0],w[1]-sess.pw[1]):0;sess.pw=w;sess.fr.push(f);sess.t.push(now);
+  if(!up){if(!sess.down)sess.down=now}else sess.down=0;
+  if(sp<0.025){if(!sess.still)sess.still=now}else sess.still=0;
+  const dur=now-sess.t[0];
+  if((sess.down&&now-sess.down>=450)||(sess.still&&now-sess.still>=1100&&dur>=900)||dur>12000)sentEnd(now)}
+function sentEnd(now){const s=sess,h=held;sess=null;held=[];let said=false;
+  if(s&&SENT.length&&CAM.onSentence&&typeof MaakSent!=='undefined'&&s.fr.length>=10&&now-s.t[0]>=1200){
+    try{const F=MaakSent.bothSides(s.fr,s.t);if(F.length){const r=MaakSent.match(F,SENT),k=MaakSent.decide(r),top=k&&SENT.find(x=>x.k===k);CAM.lastSent=r.slice(0,3);(CAM.sentLog=(CAM.sentLog||[]).slice(-4)).push({n:s.fr.length,ms:Math.round(now-s.t[0]),top:r.slice(0,3).map(x=>[x[0],+x[1].toFixed(2)])});if(top&&!top.x){said=true;CAM.onSentence(top,r)}}}catch(e){}}
+  if(!said)h.forEach(F=>{if(CAM.onSign)CAM.onSign(F)})}
+const deliver=F=>{if(sess&&SENT.length&&CAM.onSentence)held.push(F);else if(CAM.onSign)CAM.onSign(F)};
 /* Context from the agent (27 Nov): the goal's place makes off-topic signs a little less likely (distance x1.1). Leave-one-signer-out, 15 CC0 words, 15 signers, copies removed: on-topic signs right first 89.2% (bank), 89.4% (hospital), 90.1% (government office). */
 const CTX_PEN=1.1,CTX_OFF={bank:new Set(['nady','om','ab','at3allem','ba7eb','madrasa','mostashfa']),hospital:new Set(['nady','at3allem','ba7eb','madrasa']),civil_registry:new Set(['nady','at3allem','ba7eb','madrasa','mostashfa']),social_solidarity:new Set(['nady','at3allem','ba7eb','madrasa','mostashfa'])};
 function classify(F){const best={};const Q=wpos(F),one=oneHanded(F);for(const [k,arr] of Object.entries(allTemplates()))for(const t of arr){let d=dtw(Q,wpos(t),BAND);if(one&&!oneHanded(t)){const ds=dtw(Q,stripped(t),BAND)*ONE_PEN;if(ds<d)d=ds}if(best[k]===undefined||d<best[k])best[k]=d}const off=typeof signCtx==='function'?signCtx():null;if(off)for(const k in best)if(off.has(k))best[k]*=CTX_PEN;const out=Object.entries(best).sort((a,b)=>a[1]-b[1]);if(out.length&&NONSIGN.length){let dn=Infinity;for(const t of NONSIGN){const d=dtw(Q,wpos(t),BAND);if(d<dn)dn=d}out.nonSign=dn<out[0][1]}return out}
@@ -50,7 +69,7 @@ const CAM={stream:null,v:null,c:null,pill:null,perf:null,onSign:null,running:fal
 let buf=[],signing=false,startT=0,cool=0,prevW=null,upSince=0,downSince=0,stillSince=0,emitted=0,TS=0;
 const nextTs=t=>(TS=Math.max(TS+1,Math.floor(t)));
 const PERF={fps:0,ms:0,last:0};
-function attach(v,c,pill,perf,onSign){hideWarn();CAM.v=v;CAM.c=c;CAM.pill=pill;CAM.perf=perf;CAM.onSign=onSign;buf=[];signing=false;upSince=0;}
+function attach(v,c,pill,perf,onSign,onSentence){hideWarn();CAM.v=v;CAM.c=c;CAM.pill=pill;CAM.perf=perf;CAM.onSign=onSign;CAM.onSentence=onSentence||null;buf=[];signing=false;upSince=0;sess=null;held=[];}
 async function startCam(){
   await bootModel();
   if(!CAM.stream) CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
@@ -69,7 +88,7 @@ async function useFile(file){
   /* copy each frame into a canvas and track that: reliable on Safari, same pixels everywhere */
   const W=v.videoWidth,H=v.videoHeight,fc=document.createElement('canvas');fc.width=W;fc.height=H;const fg=fc.getContext('2d');
   const tc=document.createElement('canvas');tc.width=tc.height=16;const tg=tc.getContext('2d',{willReadFrequently:true});
-  buf=[];signing=false;upSince=0;cool=0;prevW=null;emitted=0;const all=[];const step=1/12;let n=0,blank=0;
+  buf=[];signing=false;upSince=0;cool=0;prevW=null;emitted=0;sess=null;held=[];const all=[];const step=1/12;let n=0,blank=0;
   for(let t=0;t<dur;t+=step){
     if(CAM.onSign!==onSign)return;
     await seekFrame(v,t);
@@ -79,7 +98,7 @@ async function useFile(file){
     const f=frameRaw(r,W,H);if(f){if(f.L||f.R)all.push(f);segment(f,t*1000)}
     CAM.pill.textContent='بحلل الفيديو… '+arDigits(Math.min(100,Math.round(t/dur*100)))+'٪';
   }
-  if(signing)endSign(dur*1000,'cap');
+  if(signing)endSign(dur*1000,'cap');if(sess)sentEnd(dur*1000);
   if(!emitted&&all.length>=4&&onSign){const F=toFeatures(all);if(F)onSign(F)}
   else if(!emitted&&onSign)snack(n&&blank>n*0.8?'الموبايل ده مقدرش يقرا الفيديو. استخدم الكاميرا المباشرة.':'مش شايف إيد واضحة في الفيديو. صوّر تاني والإيد قدام الكاميرا.');
   CAM.pill.classList.remove('rec');CAM.pill.textContent='خلص التحليل';
@@ -95,8 +114,8 @@ function raised(f){const up=h=>h&&h[0][1]<f.hipY-0.3;return up(f.L)||up(f.R)}
 function wrist(f){const h=f.R||f.L;return h?h[0]:null}
 function endSign(now,why){const cut=why==='down'?downSince:why==='still'?stillSince:Infinity;const frames=buf.filter(x=>x.now<cut).map(x=>x.f);
   signing=false;upSince=0;downSince=0;stillSince=0;buf=[];cool=now+400;CAM.pill.classList.remove('rec');CAM.pill.textContent='ارفع إيدك وابدأ الإشارة';
-  if(frames.length>=3&&CAM.onSign){const F=toFeatures(frames);if(F){emitted++;CAM.onSign(F)}}}
-function segment(f,now){const up=raised(f),w=wrist(f);const sp=(w&&prevW)?Math.hypot(w[0]-prevW[0],w[1]-prevW[1]):0;prevW=w;
+  if(frames.length>=3&&CAM.onSign){const F=toFeatures(frames);if(F){emitted++;deliver(F)}}}
+function segment(f,now){sentFeed(f,now);const up=raised(f),w=wrist(f);const sp=(w&&prevW)?Math.hypot(w[0]-prevW[0],w[1]-prevW[1]):0;prevW=w;
   if(!signing){if(up&&now>cool){if(!upSince)upSince=now;buf.push({f,now});if(now-upSince>=150){signing=true;startT=upSince;downSince=0;stillSince=0;CAM.pill.textContent='بسجّل الإشارة…';CAM.pill.classList.add('rec')}}else{upSince=0;buf=[]}return}
   buf.push({f,now});
   if(!up){if(!downSince)downSince=now;if(now-downSince>=250)return endSign(now,'down')}else downSince=0;
