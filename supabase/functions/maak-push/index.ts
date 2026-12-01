@@ -4,6 +4,7 @@
 // The signing key pair is made here on first use and kept in the database (no person handles it).
 // v3: only the Maak website may call (no Origin = refused, except the daily "send" job, which has its own secret);
 //     new reminders are capped per caller and in total per Cairo day.
+// v4 (1 Dec): title "Maak" when the reminder text is English (English mode), "معاك" when Arabic.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
 
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
     for (const j of jobs || []) {
       try {
         const d = webpush.generateRequestDetails({ endpoint: j.endpoint, keys: { p256dh: j.p256dh, auth: j.auth } },
-          JSON.stringify({ title: "معاك", body: j.body, url: "https://maaksign.com/agent/?case=" + j.case_ref }),
+          JSON.stringify({ title: /[\u0600-\u06FF]/.test(j.body) ? "معاك" : "Maak", body: j.body, url: "https://maaksign.com/agent/?case=" + j.case_ref }),
           { TTL: 86400, urgency: "normal", vapidDetails: { subject: "mailto:waelabdlrahman16@gmail.com", publicKey: k.public_key, privateKey: k.private_key } });
         const r = await fetch(d.endpoint, { method: "POST", headers: d.headers as Record<string, string>, body: d.body as unknown as BodyInit });
         if (r.status === 404 || r.status === 410) { await db.from("push_jobs").delete().eq("id", j.id); gone++; continue; }
