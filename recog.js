@@ -55,11 +55,11 @@ function sentFeed(f,now){const up=raised(f),w=wrist(f);
   if(sp<0.025){if(!sess.still)sess.still=now}else sess.still=0;
   const dur=now-sess.t[0];
   if((sess.down&&now-sess.down>=450)||(sess.still&&now-sess.still>=1100&&dur>=900)||dur>12000)sentEnd(now)}
-function sentEnd(now){const s=sess,h=held;sess=null;held=[];let said=false;
+function sentEnd(now){const s=sess,h=held;sess=null;held=[];let said=false;if(window.MaakLive&&MaakLive.ready)return;
   if(s&&SENT.length&&CAM.onSentence&&typeof MaakSent!=='undefined'&&s.fr.length>=10&&now-s.t[0]>=1200){
     try{const F=MaakSent.bothSides(s.fr,s.t);if(F.length){const r=MaakSent.match(F,SENT),k=MaakSent.decide(r),top=k&&SENT.find(x=>x.k===k);CAM.lastSent=r.slice(0,3);(CAM.sentLog=(CAM.sentLog||[]).slice(-4)).push({n:s.fr.length,ms:Math.round(now-s.t[0]),top:r.slice(0,3).map(x=>[x[0],+x[1].toFixed(2)])});if(top&&!top.x){said=true;CAM.onSentence(top,r)}}}catch(e){}}
   if(!said)h.forEach(F=>{if(CAM.onSign)CAM.onSign(F)})}
-const deliver=F=>{if(sess&&SENT.length&&CAM.onSentence)held.push(F);else if(CAM.onSign)CAM.onSign(F)};
+const deliver=F=>{if(window.MaakLive&&MaakLive.ready)return;if(sess&&SENT.length&&CAM.onSentence)held.push(F);else if(CAM.onSign)CAM.onSign(F)};
 /* Context from the agent (27 Nov): the goal's place makes off-topic signs a little less likely (distance x1.1). Leave-one-signer-out, 15 CC0 words, 15 signers, copies removed: on-topic signs right first 89.2% (bank), 89.4% (hospital), 90.1% (government office). */
 const CTX_PEN=1.1,CTX_OFF={bank:new Set(['nady','om','ab','at3allem','ba7eb','madrasa','mostashfa']),hospital:new Set(['nady','at3allem','ba7eb','madrasa']),civil_registry:new Set(['nady','at3allem','ba7eb','madrasa','mostashfa']),social_solidarity:new Set(['nady','at3allem','ba7eb','madrasa','mostashfa'])};
 function classify(F){const best={};const Q=wpos(F),one=oneHanded(F);for(const [k,arr] of Object.entries(allTemplates()))for(const t of arr){let d=dtw(Q,wpos(t),BAND);if(one&&!oneHanded(t)){const ds=dtw(Q,stripped(t),BAND)*ONE_PEN;if(ds<d)d=ds}if(best[k]===undefined||d<best[k])best[k]=d}const off=typeof signCtx==='function'?signCtx():null;if(off)for(const k in best)if(off.has(k))best[k]*=CTX_PEN;const out=Object.entries(best).sort((a,b)=>a[1]-b[1]);if(out.length&&NONSIGN.length){let dn=Infinity;for(const t of NONSIGN){const d=dtw(Q,wpos(t),BAND);if(d<dn)dn=d}out.nonSign=dn<out[0][1]}return out}
@@ -71,13 +71,13 @@ const nextTs=t=>(TS=Math.max(TS+1,Math.floor(t)));
 const PERF={fps:0,ms:0,last:0};
 function attach(v,c,pill,perf,onSign,onSentence){hideWarn();CAM.v=v;CAM.c=c;CAM.pill=pill;CAM.perf=perf;CAM.onSign=onSign;CAM.onSentence=onSentence||null;buf=[];signing=false;upSince=0;sess=null;held=[];}
 async function startCam(){
-  await bootModel();
+  await bootModel();if(window.MaakLive)await MaakLive.boot();if(window.MaakLive&&MaakLive.ready)MaakLive.reset();
   if(!CAM.stream) CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   CAM.v.removeAttribute('src');CAM.v.srcObject=CAM.stream;CAM.v.style.transform='';CAM.c.style.transform='';CAM.v.loop=false;await CAM.v.play();CAM.startAt=performance.now();
   if(!CAM.running){CAM.running=true;requestAnimationFrame(loop)}
 }
 async function useFile(file){
-  await bootModel();
+  await bootModel();if(window.MaakLive)await MaakLive.boot();if(window.MaakLive&&MaakLive.ready)MaakLive.reset();
   if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}
   const v=CAM.v,onSign=CAM.onSign;v.srcObject=null;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.loop=false;v.style.transform='none';CAM.c.style.transform='none';
   v.src=URL.createObjectURL(file);
@@ -94,11 +94,11 @@ async function useFile(file){
     await seekFrame(v,t);
     fg.drawImage(v,0,0,W,H);n++;
     tg.drawImage(fc,0,0,16,16);const px=tg.getImageData(0,0,16,16).data;let mx=0;for(let k=0;k<px.length;k+=4)mx=Math.max(mx,px[k],px[k+1],px[k+2]);if(mx<12)blank++;
-    const r=holistic.detectForVideo(fc,nextTs(performance.now()));draw(r);
+    const r=holistic.detectForVideo(fc,nextTs(performance.now()));draw(r);if(window.MaakLive&&MaakLive.ready)MaakLive.push(r,W,H,t*1000);
     const f=frameRaw(r,W,H);if(f){if(f.L||f.R)all.push(f);segment(f,t*1000)}
     CAM.pill.textContent='بحلل الفيديو… '+arDigits(Math.min(100,Math.round(t/dur*100)))+'٪';
   }
-  if(signing)endSign(dur*1000,'cap');if(sess)sentEnd(dur*1000);
+  if(signing)endSign(dur*1000,'cap');if(sess)sentEnd(dur*1000);if(window.MaakLive&&MaakLive.ready){MaakLive.flush(dur*1000+2000);emitted=emitted||1}
   if(!emitted&&all.length>=4&&onSign){const F=toFeatures(all);if(F)onSign(F)}
   else if(!emitted&&onSign)snack(n&&blank>n*0.8?'الموبايل ده مقدرش يقرا الفيديو. استخدم الكاميرا المباشرة.':'مش شايف إيد واضحة في الفيديو. صوّر تاني والإيد قدام الكاميرا.');
   CAM.pill.classList.remove('rec');CAM.pill.textContent='خلص التحليل';
@@ -140,7 +140,7 @@ function loop(){
     const t0=performance.now();const r=holistic.detectForVideo(v,nextTs(ts));const dt=performance.now()-t0;PERF.ms=PERF.ms?PERF.ms*0.9+dt*0.1:dt;if(PERF.last){const f=1000/(ts-PERF.last);PERF.fps=PERF.fps?PERF.fps*0.9+f*0.1:f}PERF.last=ts;
     if(CAM.perf){CAM.perf.hidden=!SET.perf;CAM.perf.textContent=PERF.fps.toFixed(0)+' fps · '+PERF.ms.toFixed(0)+' ms'}
     if(PERF.fps&&PERF.fps<3&&CAM.startAt&&ts-CAM.startAt>4000&&!CAM.warned){CAM.warned=true;snack('الجهاز ده بطيء على الكاميرا المباشرة. صوّر الإشارة فيديو بزرار «أو صوّر فيديو» وهتشتغل.')}
-    draw(r);const f=frameRaw(r,v.videoWidth,v.videoHeight);if(f)segment(f,ts)}}
+    draw(r);if(window.MaakLive&&MaakLive.ready)MaakLive.push(r,v.videoWidth,v.videoHeight,ts);const f=frameRaw(r,v.videoWidth,v.videoHeight);if(f)segment(f,ts)}}
   requestAnimationFrame(loop);
 }
 async function camButton(phEl,pill){
