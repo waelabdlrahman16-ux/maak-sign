@@ -731,7 +731,7 @@ async function addPush(){
     const {key}=await fn(PUSH_URL,{op:'key'});
     const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(key)});
     let text=String(m.remind.text||'').replace(/\d{5,}/g,'').trim();
-    const r=await fn(PUSH_URL,{op:'add',sub:sub.toJSON(),date:m.remind.date,case:S.caseId,text:('النهارده ميعادك: '+(text||'متابعة الزيارة')+'. استلمت؟').slice(0,120)});
+    const r=await fn(PUSH_URL,{op:'add',sub:sub.toJSON(),date:m.remind.date,case:S.caseId,text:(window.MAAK_LANG==='en'?('Today is your day: '+(tr(text)||'visit follow-up')+'. Did you collect it?'):('النهارده ميعادك: '+(text||'متابعة الزيارة')+'. استلمت؟')).slice(0,120)});
     if(!r.ok)throw 0;
     const c=CASES.find(x=>x.id===S.caseId);if(c){c.push=sub.endpoint;store.set('maak_cases',CASES)}
     const [y,mo,d]=m.remind.date.split('-');snack('هبعتلك إشعار يوم '+ar(+d)+'/'+ar(+mo));$('#smPush').disabled=true;

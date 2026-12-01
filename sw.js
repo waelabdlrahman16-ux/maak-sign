@@ -6,7 +6,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'معاك', {
     body: d.body || 'عندك متابعة النهارده',
-    icon: 'icons/maak-192.png', badge: 'icons/maak-badge.png', dir: 'rtl', lang: 'ar',
+    icon: 'icons/maak-192.png', badge: 'icons/maak-badge.png', dir: 'auto',
     data: { url: d.url || 'https://maaksign.com/agent/' }
   }));
 });
