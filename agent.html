@@ -509,11 +509,13 @@ $('#stMic').onclick=()=>{
       if(r.keep&&r.heard&&Date.now()-t0<60000){try{run()}catch(_){stopUi()}}else stopUi()};
     r.start();
   };
-  const stopUi=()=>{rec=null;$('#stMic').style.background=''};
-  $('#stMic').style.background='#ffb4ab';run();
+  /* Send waits while the mic listens, so a tap never sends half a sentence */
+  const stopUi=()=>{rec=null;$('#stMic').style.background='';$('#stSend').disabled=false};
+  $('#stMic').style.background='#ffb4ab';$('#stSend').disabled=true;run();
 };
 $('#staffBack').onclick=()=>go('sCust',false);
 $('#stSend').onclick=async()=>{
+  if(rec)return;
   const t=$('#stIn').value.trim();if(!t){snack('اكتب الرد الأول');return}
   addTurn('staff',t);S.said='';save();
   const n=await call('next',{goal:S.goal,place:S.place,vocab:VOCAB,steps:stepsForServer(),turns:S.turns,facts:S.facts.map(f=>({label:f.label,value:f.value}))});
