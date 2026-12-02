@@ -495,12 +495,22 @@ render.sStaff=()=>{
 };
 $('#stMic').onclick=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-  if(rec){rec.stop();return}
-  rec=new SR();rec.lang=window.MAAK_LANG==='en'?'en-US':'ar-EG';rec.interimResults=true;rec.continuous=false;
-  const base=$('#stIn').value;$('#stMic').style.background='#ffb4ab';
-  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('#stIn').value=(base?base+' ':'')+t};
-  rec.onend=()=>{rec=null;$('#stMic').style.background=''};rec.onerror=()=>snack('الميكروفون مش شغال، اكتب الرد');
-  rec.start();
+  if(rec){rec.keep=false;rec.stop();return}
+  /* one sentence per recognizer run (continuous mode repeats words on Android Chrome), so after a short pause
+     the mic starts again and keeps the words so far; it stops on a run with no speech, on a tap, or after 60 s */
+  const base=$('#stIn').value.trim();let done='';const t0=Date.now();
+  const show=cur=>{$('#stIn').value=[base,done,cur].filter(Boolean).join(' ')};
+  const run=()=>{
+    const r=new SR();rec=r;r.keep=true;r.heard=false;r.lang=window.MAAK_LANG==='en'?'en-US':'ar-EG';r.interimResults=true;r.continuous=false;
+    r.onresult=e=>{let fin='',cur='';for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else cur+=x[0].transcript}
+      if(fin.trim()){r.heard=true;r.fin=fin.trim()}show([r.fin||'',cur.trim()].filter(Boolean).join(' '))};
+    r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){r.keep=false;snack('الميكروفون مش شغال، اكتب الرد')}};
+    r.onend=()=>{if(r.fin)done=[done,r.fin].filter(Boolean).join(' ');show('');
+      if(r.keep&&r.heard&&Date.now()-t0<60000){try{run()}catch(_){stopUi()}}else stopUi()};
+    r.start();
+  };
+  const stopUi=()=>{rec=null;$('#stMic').style.background=''};
+  $('#stMic').style.background='#ffb4ab';run();
 };
 $('#staffBack').onclick=()=>go('sCust',false);
 $('#stSend').onclick=async()=>{
