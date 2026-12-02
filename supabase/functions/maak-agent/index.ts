@@ -1,4 +1,6 @@
 // Maak Sign agent brain.
+// v29: the smart model (plan, read) runs without up-front thinking (thinking: between_tools). Sonnet 5.5 thinks by
+//      default when no thinking field is sent; 2 Dec live plans had up to ~700 hidden tokens and took 10-13 s.
 // v28: _u also carries t (free-text characters) and j (answer characters), sizes only, to find what makes long plans slow.
 // v27: only the Maak website may call (a call with no Origin is refused), and daily limits per caller and in total
 //      (Cairo day) cap Anthropic spend; over the limit the app gets {fallback:true, reason:"limit"} and uses its built-in rules.
@@ -271,6 +273,9 @@ async function ask(key: string, task: string, content: unknown, signal: AbortSig
       system: (en && task === "letter" ? PROMPTS[task] + " ENGLISH MODE: the paper itself (to, subject, lines) stays in simple Modern Standard Arabic for the Egyptian staff; only the cards are in short plain English (e.g. \"I'm deaf, write please\", \"New bank card\")." : en ? "ANSWER IN ENGLISH. " + toEnglish(PROMPTS[task]) : PROMPTS[task]) + (AGENT_TASKS.includes(task) ? " Always reply only by calling the answer tool, once, filling every field." : "") + (en && task !== "letter" ? " LANGUAGE OVERRIDE: the app is in English mode. Every text a person will read must be in short, plain English, never Arabic: sentences, the plan title, steps, questions to the staff, what to bring, the fee text (e.g. \"100 EGP\"), picture cards (at most 3 English words, e.g. \"Bring your ID\", \"Come tomorrow\", \"Window 3\"), replies, facts, letters and summaries. Keep every fact id (from) and every number exactly as the rules say. Sign keys stay as given." : ""),
       tools: [{ name: "answer", description: "Return the answer.", input_schema: SCHEMAS[task] }],
       tool_choice: agent ? { type: "auto" } : { type: "tool", name: "answer" },
+      // v29: Sonnet 5.5 thinks before answering when no thinking field is sent (hidden tokens: slow plans of
+      // 10-13 s and higher cost). between_tools is its lowest setting: no up-front thinking.
+      ...(agent ? { thinking: { type: "between_tools" } } : {}),
       messages: [{ role: "user", content }],
     }),
   });
