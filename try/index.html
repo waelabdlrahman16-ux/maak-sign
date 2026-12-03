@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>if(location.protocol==="http:"&&/(^|\.)maaksign\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ساعد «معاك» يفهم الإشارة</title>
+<meta name="description" content="سجّل جمل بلغة الإشارة المصرية عشان تطبيق «معاك» يتعلم يفهمها. الفيديو مش بيخرج من موبايلك.">
+<meta name="theme-color" content="#485e92">
+<link rel="icon" href="../icons/maak-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block">
+<style>
+:root{--primary:#485e92;--on-primary:#fff;--pc:#dbe2ff;--on-pc:#324574;
+ --surface:#faf8ff;--low:#f4f3fa;--card:#fff;--on:#1a1b21;--var:#44464f;--outline:#c6c8d2;
+ --good:#1d5b2c;--good-c:#d7f0dd;--err:#b3261e;--rec:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--primary:#b0c6ff;--on-primary:#152e60;--pc:#2e4578;--on-pc:#d9e2ff;
+ --surface:#121318;--low:#1a1b21;--card:#1e1f25;--on:#e2e2e9;--var:#c5c6d0;--outline:#44464f;--good:#9ee2b0;--good-c:#1f4a2b;--err:#f2b8b5;--rec:#ffb4ab;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--low);color:var(--on);font-family:"Noto Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;display:inline-block;direction:ltr;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";font-size:24px;width:1em;overflow:hidden;flex:none}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:20px}
+.hero{display:flex;align-items:center;gap:14px}
+.hero img{width:48px;height:48px;border-radius:14px}
+.hero h1{margin:0;font-size:22px;font-weight:600}
+.hero p{margin:0;color:var(--var);font-size:14px}
+.card{background:var(--card);border:1px solid var(--outline);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:flex-start;gap:12px}
+.row .ms{color:var(--primary)}
+h2{margin:0;font-size:18px;font-weight:600}
+p{margin:0}
+.muted{color:var(--var);font-size:14px}
+.btn{min-height:48px;border:0;border-radius:24px;background:var(--primary);color:var(--on-primary);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;font-size:16px;font-weight:500;cursor:pointer;width:100%}
+.btn[disabled]{opacity:.38;cursor:not-allowed}
+.btn.tonal{background:var(--pc);color:var(--on-pc)}
+.btn.text{background:transparent;color:var(--primary);width:auto;padding:0 12px}
+.check{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--outline);border-radius:12px;background:var(--card);cursor:pointer;text-align:start;width:100%}
+.check .box{width:24px;height:24px;border:2px solid var(--var);border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.check[aria-checked="true"]{border-color:var(--primary)}
+.check[aria-checked="true"] .box{background:var(--primary);border-color:var(--primary)}
+.check[aria-checked="true"] .box::after{content:"check";font-family:"Material Symbols Rounded";color:var(--on-primary);font-size:18px;line-height:1}
+.req{color:var(--err);font-size:13px;margin-inline-start:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border:1px solid var(--outline);border-radius:20px;background:var(--card);padding:0 16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--pc);border-color:var(--pc);color:var(--on-pc);font-weight:500}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--var)}
+select{min-height:48px;border:1px solid var(--outline);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;color:var(--on)}
+.progress{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:4px;border-radius:2px;background:var(--outline);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);width:0;transition:width .3s}
+.sent{font-size:24px;font-weight:600;text-align:center;margin:4px 0}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4}
+.stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.pill{position:absolute;top:12px;inset-inline:12px;margin:auto;width:max-content;max-width:calc(100% - 24px);background:rgba(0,0,0,.6);color:#fff;border-radius:16px;padding:6px 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+.pill.rec{background:var(--rec);color:#fff}
+.pill.ok{background:#1d5b2c;color:#fff}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:12px;height:12px;border-radius:6px;border:2px solid var(--outline)}
+.dots span.on{background:var(--primary);border-color:var(--primary)}
+.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.code{font-size:28px;font-weight:700;letter-spacing:4px;direction:ltr;text-align:center}
+.done{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.done .big{width:72px;height:72px;border-radius:36px;background:var(--good-c);color:var(--good);display:flex;align-items:center;justify-content:center}
+.done .big .ms{font-size:40px}
+.err{color:var(--err);font-size:14px;display:flex;gap:6px;align-items:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="../icons/maak-192.png" alt="">
+    <div><h1>ساعد «معاك» يفهم الإشارة 🤟</h1><p>تطبيق مجاني للصم في البنك والمستشفى وأي مصلحة</p></div>
+  </div>
+
+  <!-- 0: what and why -->
+  <section id="s0" class="card">
+    <div class="row"><span class="ms">sign_language</span><p>«معاك» تطبيق بيقرا إشارة الشخص الأصم ويوصّل كلامه للموظف. عشان يفهم أي حد، محتاج يشوف الجمل دي من ناس كتير.</p></div>
+    <div class="row"><span class="ms">videocam</span><p>هتعمل ٣٥ جملة قصيرة قدام كاميرا الموبايل، كل جملة ٣ مرات. حوالي ١٥ دقيقة، وتقدر توقف وتكمّل بعدين.</p></div>
+    <div class="row"><span class="ms">lock</span><p>الفيديو مش بيتسجل ولا بيخرج من موبايلك. بنبعت بس نقط حركة الإيد والوش.</p></div>
+    <button class="btn" id="go1"><span class="ms">arrow_back</span>يلا نبدأ</button>
+  </section>
+
+  <!-- 1: consent + optional info -->
+  <section id="s1" class="card" hidden>
+    <h2>موافقتك</h2>
+    <button class="check" role="checkbox" aria-checked="false" data-c="adult"><span class="box" aria-hidden="true"></span><span>عندي ١٨ سنة أو أكتر<span class="req">مطلوب</span></span></button>
+    <button class="check" role="checkbox" aria-checked="false" data-c="train"><span class="box" aria-hidden="true"></span><span>موافق إن نقط حركة إيدي ووشي تتسجل وتتستخدم في تعليم «معاك» قراءة الإشارة. الفيديو نفسه مش بيتسجل.<span class="req">مطلوب</span></span></button>
+    <p class="muted">تقدر تمسح كل اللي سجلته في أي وقت: ابعت رسالة واتساب على 01040444477 ومعاها الكود اللي هيظهرلك في الآخر.</p>
+    <h2 style="margin-top:8px">عنك (اختياري)</h2>
+    <div class="chips" data-m="who" aria-label="أنا">
+      <button class="chip" aria-pressed="false" data-v="deaf">أصم</button>
+      <button class="chip" aria-pressed="false" data-v="hoh">ضعيف السمع</button>
+      <button class="chip" aria-pressed="false" data-v="hearing">سامع وبعرف إشارة</button>
+    </div>
+    <div class="chips" data-m="sex" aria-label="النوع">
+      <button class="chip" aria-pressed="false" data-v="m">راجل</button>
+      <button class="chip" aria-pressed="false" data-v="f">ست</button>
+    </div>
+    <div class="chips" data-m="hand" aria-label="الإيد اللي بتشتغل بيها">
+      <button class="chip" aria-pressed="false" data-v="r">بشتغل بإيدي اليمين</button>
+      <button class="chip" aria-pressed="false" data-v="l">بإيدي الشمال</button>
+    </div>
+    <label class="f">المحافظة
+      <select id="gov"><option value="">اختار</option></select></label>
+    <button class="btn" id="go2" disabled><span class="ms">videocam</span>افتح الكاميرا</button>
+  </section>
+
+  <!-- 2: record -->
+  <section id="s2" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="progress"><span class="muted" id="count"></span><div class="bar"><i id="barFill"></i></div></div>
+    <p class="muted" style="text-align:center">اعمل الجملة دي بالإشارة زي ما بتقولها في المصلحة</p>
+    <p class="sent" id="sentence"></p>
+    <div class="stage">
+      <video id="v" playsinline muted autoplay></video>
+      <span class="pill" id="pill"><span class="ms">hourglass_top</span><span>بنجهّز الكاميرا…</span></span>
+    </div>
+    <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="muted" style="text-align:center">حط الموبايل واقف، وخلّي باين من راسك لوسطك. ارفع إيدك، اعمل الجملة كلها، ونزّل إيدك.</p>
+    <p class="err" id="camErr" hidden><span class="ms">error</span><span></span></p>
+    <div class="actions">
+      <button class="btn text" id="prev"><span class="ms">arrow_forward</span>اللي قبلها</button>
+      <button class="btn text" id="undo" hidden><span class="ms">undo</span>امسح آخر مرة</button>
+      <button class="btn text" id="skip">مش عارفها<span class="ms">arrow_back</span></button>
+    </div>
+    <button class="btn tonal" id="finish"><span class="ms">check_circle</span>خلصت كده</button>
+  </section>
+
+  <!-- 3: done -->
+  <section id="s3" class="card" hidden>
+    <div class="done">
+      <div class="big"><span class="ms">favorite</span></div>
+      <h2>شكراً جداً 🤟</h2>
+      <p id="doneCount"></p>
+      <p class="muted">الكود بتاعك (لو حبيت تمسح اللي سجلته):</p>
+      <p class="code" id="code"></p>
+      <p class="err" id="pending" hidden><span class="ms">cloud_off</span><span></span></p>
+      <button class="btn tonal" id="retry" hidden><span class="ms">cloud_upload</span>ابعت الباقي</button>
+      <button class="btn" id="share"><span class="ms">share</span>شارك الصفحة مع صاحبك</button>
+      <button class="btn text" id="more">كمّل جمل تانية</button>
+    </div>
+  </section>
+</main>
+<script src="../deep/deep.js"></script>
+<script>
+const SB='https://lkvdivexgzhavuijydsb.supabase.co',KEY='sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0';
+const $=s=>document.querySelector(s);
+const AD='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AD[d]);
+const SENTENCES=['لو سمحت','حاضر','مش فاهم، اكتبلي','عايز أودع فلوس','كشف حساب','بدل فاقد','بطاقة ميزة','استلام','مش شغالة','فين الشباك؟','بكام؟','عندي ميعاد','تليفون','مستشفى','وعليكم السلام','ممكن تعيد تاني؟','الكارت ضاع','عايز أوقف الكارت','بدل تالف','نسيت الرقم السري','صورة البطاقة','توقيع','معايا البطاقة','دوري إمتى؟','دقيقة واحدة','مع السلامة','أيوه','لأ','أنا محتاج مساعدة','انت محتاج مساعدة؟','أنا أصم','عايز أفتح حساب','عايز أسحب فلوس','أنا تعبان، عايز أشوف دكتور','استنى'];
+const KEYS=SENTENCES.map((_,i)=>'s'+String(i+1).padStart(2,'0'));
+const TAKES=3;
+const GOVS=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(8));for(const x of r)s+=a[x%a.length];return s};
+const S=store.get('maak_try',null)||{session:newCode(),consent:null,meta:{},i:0,takes:{},sent:0};
+const save=()=>store.set('maak_try',S);
+const queue=()=>store.get('maak_try_q',[]);
+
+/* ---------- screens ---------- */
+function show(id){['s0','s1','s2','s3'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)}
+GOVS.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('#gov').append(o)});
+$('#go1').onclick=()=>show('s1');
+const consentOk=()=>['adult','train'].every(k=>document.querySelector(`[data-c="${k}"]`).getAttribute('aria-checked')==='true');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');$('#go2').disabled=!consentOk()});
+document.querySelectorAll('[data-m]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));S.meta[g.dataset.m]=on?b.dataset.v:undefined;save()}));
+$('#gov').onchange=()=>{S.meta.gov=$('#gov').value||undefined;save()};
+$('#go2').onclick=()=>{S.consent={adult:true,train:true,at:new Date().toISOString(),v:1};save();startRecording()};
+
+/* ---------- upload (hand and face points only) ---------- */
+let busy=false;
+async function flush(){
+  if(busy)return queue().length;busy=true;const q=queue(),left=[];
+  for(const it of q){let ok=false;try{const r=await fetch(SB+'/rest/v1/sentence_takes',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(it)});ok=r.ok}catch(e){}
+    if(ok)S.sent++;else left.push(it)}
+  store.set('maak_try_q',left);save();busy=false;return left.length}
+function enqueue(it){const q=queue();q.push(it);store.set('maak_try_q',q);flush()}
+const cid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+
+/* ---------- camera + tracker ---------- */
+let holistic=null,stream=null,running=false,lastTs=0,TS=0;
+const nextTs=t=>(TS=Math.max(TS+1,Math.floor(t)));
+const pill=(icon,text,cls)=>{const p=$('#pill');p.className='pill'+(cls?' '+cls:'');p.innerHTML=`<span class="ms">${icon}</span><span>${text}</span>`};
+async function bootTracker(){
+  const V=await import('../vendor/vision_bundle.mjs');
+  const fs=await V.FilesetResolver.forVisionTasks(new URL('../vendor/wasm',location.href).href);
+  let base;try{const r=await fetch('../models/holistic_model.wasm');base={modelAssetBuffer:new Uint8Array(await r.arrayBuffer())}}catch(e){base={modelAssetPath:'../models/holistic_model.wasm'}}
+  try{holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'GPU'},runningMode:'VIDEO'})}
+  catch(e){holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'CPU'},runningMode:'VIDEO'})}
+}
+async function startRecording(){
+  show('s2');renderSentence();pill('hourglass_top','بنجهّز الكاميرا… أول مرة بس بتاخد دقيقة');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    $('#v').srcObject=stream;await $('#v').play().catch(()=>{});
+  }catch(e){camError('مقدرناش نفتح الكاميرا. اسمح للصفحة تستخدم الكاميرا من إعدادات المتصفح، وبعدين جرّب تاني.');return}
+  try{if(!holistic)await bootTracker()}catch(e){camError('الموبايل ده مش قادر يشغّل قراءة الحركة. جرّب من Chrome أو موبايل تاني.');return}
+  running=true;arm();requestAnimationFrame(loop);
+}
+function camError(t){$('#camErr').hidden=false;$('#camErr').lastElementChild.textContent=t;pill('error','الكاميرا مش شغالة')}
+
+/* one take = hands up ... hands down (same rule as training: build_pairs crop) */
+const FPS=12,STEP=1000/FPS,PRE=3,POST=4,MAXMS=12000,DOWN_MS=600,UP_MS=150,MIN_UP=5;
+let st='idle',pre=[],take=null,upSince=0,downSince=0,cool=0;
+function arm(){st='wait';pre=[];take=null;upSince=0;downSince=0;cool=performance.now()+700;pill('front_hand','ارفع إيدك وابدأ الجملة')}
+function loop(ts){
+  if(!running)return;requestAnimationFrame(loop);
+  const v=$('#v');if(!holistic||v.readyState<2||ts-lastTs<STEP-4)return;lastTs=ts;
+  let r;try{r=holistic.detectForVideo(v,nextTs(ts))}catch(e){return}
+  const f=MaakDeep.frameRawFace(r,v.videoWidth,v.videoHeight)||{};f.t=Math.round(ts);
+  const up=MaakDeep.handUp(f);
+  if(st==='wait'){
+    pre.push(f);if(pre.length>PRE)pre.shift();
+    if(up&&ts>cool){if(!upSince)upSince=ts;if(ts-upSince>=UP_MS){st='rec';take={frames:pre.slice(),t0:upSince,ups:0};pill('radio_button_checked','بسجّل…','rec')}}
+    else upSince=0;
+    return}
+  if(st==='rec'){
+    take.frames.push(f);if(up){take.ups++;downSince=0}else{if(!downSince)downSince=ts}
+    const tooLong=ts-take.t0>MAXMS;
+    if((downSince&&ts-downSince>=DOWN_MS)||tooLong){st='post';take.left=POST;take.tooLong=tooLong}
+    return}
+  if(st==='post'){take.frames.push(f);if(--take.left<=0)finishTake(take.tooLong)}
+}
+function finishTake(tooLong){
+  const fr=take.frames;st='saved';
+  if(take.ups<MIN_UP){pill('help','قصيرة أوي، جرّب تاني');setTimeout(arm,1200);return}
+  const t0=fr[0].t;const frames=fr.map(f=>{const o={t:+((f.t-t0)/1000).toFixed(2)};for(const k of ['L','R','F'])if(f[k])o[k]=f[k];if(f.hipY!==undefined)o.hipY=f.hipY;return o});
+  const key=KEYS[S.i];const n=(S.takes[key]||0)+1;S.takes[key]=n;save();
+  const id=cid();lastTake={id,key};
+  enqueue({session:S.session,sentence:key,take:n,client_id:id,frames,meta:{...S.meta,consent:S.consent,cap:tooLong?'max':'down',ua:navigator.userAgent.slice(0,120),w:$('#v').videoWidth,h:$('#v').videoHeight}});
+  renderSentence();pill('check_circle',n>=TAKES?'تمام، الجملة اللي بعدها':'اتسجلت ✓ اعملها تاني','ok');
+  setTimeout(()=>{if(n>=TAKES){go(1)}else arm()},1100);
+}
+let lastTake=null;
+$('#undo').onclick=()=>{if(!lastTake)return;const k=lastTake.key;S.takes[k]=Math.max(0,(S.takes[k]||0)-1);save();
+  enqueue({session:S.session,sentence:k,take:20,client_id:cid(),frames:[],meta:{void:lastTake.id}});lastTake=null;renderSentence();arm()};
+
+/* ---------- sentences ---------- */
+function renderSentence(){
+  const key=KEYS[S.i],n=S.takes[key]||0;
+  $('#sentence').textContent='«'+SENTENCES[S.i]+'»';
+  $('#count').textContent='جملة '+ar(S.i+1)+' من '+ar(SENTENCES.length);
+  $('#barFill').style.width=(100*Object.values(S.takes).filter(x=>x>=TAKES).length/SENTENCES.length)+'%';
+  document.querySelectorAll('.dots span').forEach((d,i)=>d.classList.toggle('on',i<n));
+  $('#prev').disabled=S.i===0;$('#undo').hidden=!lastTake||lastTake.key!==key;
+}
+function go(step){const j=S.i+step;if(j<0)return;if(j>=SENTENCES.length){finish();return}S.i=j;save();lastTake=null;renderSentence();if(running)arm()}
+$('#prev').onclick=()=>go(-1);
+$('#skip').onclick=()=>go(1);
+$('#finish').onclick=finish;
+async function finish(){
+  running=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  show('s3');$('#code').textContent=S.session;
+  const left=await flush();const done=Object.values(S.takes).filter(x=>x>0).length;
+  $('#doneCount').textContent='سجّلت '+ar(done)+' جملة. ده هيساعد «معاك» يفهم الإشارة أحسن.';
+  $('#pending').hidden=!left;$('#retry').hidden=!left;if(left)$('#pending').lastElementChild.textContent=ar(left)+' تسجيل لسه ما اتبعتش. اتأكد من النت ودوس «ابعت الباقي».';
+}
+$('#retry').onclick=async()=>{$('#retry').disabled=true;await flush();$('#retry').disabled=false;finish()};
+$('#more').onclick=()=>{const i=SENTENCES.findIndex((_,k)=>(S.takes[KEYS[k]]||0)<TAKES);S.i=i<0?0:i;save();startRecording()};
+$('#share').onclick=async()=>{const url='https://maaksign.com/try/';try{if(navigator.share){await navigator.share({title:'ساعد «معاك» يفهم الإشارة',url});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(url);$('#share').lastChild.textContent='اتنسخ اللينك ✓'}catch(e){}};
+
+/* resume where they left off */
+if(S.consent){$('#go1').lastChild.textContent='كمّل من مكانك'; $('#go1').onclick=()=>startRecording()}
+flush();
+</script>
+</body>
+</html>
