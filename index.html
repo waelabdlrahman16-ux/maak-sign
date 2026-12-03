@@ -219,7 +219,7 @@ button,input{font:inherit;color:inherit}
 <div class="phone">
 
 <section class="screen" id="c0" hidden>
-  <div class="appbar"><h1 style="color:var(--primary);font-weight:700">معاك</h1><button class="btn text langBtn" style="height:48px;padding:0 12px;font-weight:700" onclick="try{localStorage.setItem('maakLang',window.MAAK_LANG==='en'?'ar':'en')}catch(e){};var u=new URL(location.href);u.searchParams.delete('lang');location.replace(u)">EN</button><button class="btn tonal" data-help style="height:48px;margin-inline-end:8px"><span aria-hidden="true" class="ms">play_circle</span>بالإشارة</button></div>
+  <div class="appbar"><h1 style="color:var(--primary);font-weight:700">معاك</h1><button class="btn text langBtn" style="height:48px;padding:0 12px;font-weight:700" onclick="try{localStorage.setItem('maakLang',window.MAAK_LANG==='en'?'ar':'en')}catch(e){};var u=new window.URL(location.href);u.searchParams.delete('lang');location.replace(u)">EN</button><button class="btn tonal" data-help style="height:48px;margin-inline-end:8px"><span aria-hidden="true" class="ms">play_circle</span>بالإشارة</button></div>
   <div class="body" style="gap:16px;padding-top:12px">
     <a class="door door-main" href="agent/"><span aria-hidden="true" class="ms" aria-hidden="true">route</span><span class="door-t"><b>جهّز مشواري</b><small>بنك · سجل مدني · تضامن · مستشفى</small></span></a>
     <button class="door door-alt" id="c0talk"><span aria-hidden="true" class="ms" aria-hidden="true">sign_language</span><span class="door-t"><b>أكلّم الموظف</b><small>أنا عند الشباك دلوقتي</small></span></button>
@@ -577,7 +577,7 @@ const $=s=>document.querySelector(s);
 const AD='٠١٢٣٤٥٦٧٨٩';
 const arDigits=n=>String(n).replace(/\d/g,d=>AD[d]);
 const toLatin=s=>s.replace(/[٠-٩]/g,d=>AD.indexOf(d));
-const money=n=>arDigits(Number(n).toLocaleString('en-US').replace(/,/g,'٬'));
+const money=n=>window.MAAK_LANG==='en'?Number(n).toLocaleString('en-US'):arDigits(Number(n).toLocaleString('en-US').replace(/,/g,'٬'));
 const norm=t=>t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[؟?!.,،"]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -821,7 +821,7 @@ function customer(){
     const s=curSign();$('#c3count').textContent=T.list.length>1?`إشارة ${arDigits(T.i+1)} من ${arDigits(T.list.length)}`:'تمرين';$('#c3word').textContent=s.ar;$('#c3word2').textContent=s.ar;
     const r=$('#c3ref');if(s.clip){r.hidden=false;$('#c3noref').hidden=true;r.src='clips/'+s.clip+'.mp4';r.play().catch(()=>{})}else{r.hidden=true;r.removeAttribute('src');$('#c3noref').hidden=false}
     {const yt=RECMODE&&REC_YT[s.k],yf=$('#c3yt');if(yt){r.hidden=true;$('#c3noref').hidden=true;ytShow(yf,yt);yf.hidden=false;$('#c3ytsrc').hidden=false;$('#c3ytsrc').textContent='شوف الإشارة · من يوتيوب: '+yt[3]}else{yf.hidden=true;{const pb=yf.parentElement.querySelector('.ytplay');if(pb)pb.style.display='none'}if(yf.getAttribute('src'))yf.removeAttribute('src');ytCur='';$('#c3ytsrc').hidden=true}}
-    if(RECMODE){const n=REC.reps[s.k]||0;$('#c3st').textContent=n?`اتسجلت ${arDigits(Math.min(n,REC_REPS))} من ${arDigits(REC_REPS)} ✔`:`اعمل الإشارة ${arDigits(REC_REPS)} مرات، ونزّل إيدك بين كل مرة`}else{const n=(TEMPL[s.k]||[]).length;$('#c3st').textContent=n?`اتسجلت ${arDigits(n)} مرة ✔ ${n<2?'— اعملها مرة كمان':''}`:'اعمل الإشارة مرتين، ونزّل إيدك بين كل مرة'}
+    if(RECMODE){const n=REC.reps[s.k]||0;$('#c3st').textContent=n?(window.MAAK_LANG==='en'?`Recorded ${Math.min(n,REC_REPS)} of ${REC_REPS} ✔`:`اتسجلت ${arDigits(Math.min(n,REC_REPS))} من ${arDigits(REC_REPS)} ✔`):(window.MAAK_LANG==='en'?`Sign it ${REC_REPS} times, lowering your hand in between`:`اعمل الإشارة ${arDigits(REC_REPS)} مرات، ونزّل إيدك بين كل مرة`)}else{const n=(TEMPL[s.k]||[]).length;$('#c3st').textContent=n?`اتسجلت ${arDigits(n)} مرة ✔ ${n<2?'— اعملها مرة كمان':''}`:'اعمل الإشارة مرتين، ونزّل إيدك بين كل مرة'}
     $('#c3next').lastChild.textContent=T.i<T.list.length-1?'التالي':'خلّصت';
     $('#c3skip').hidden=T.list.length===1&&!RECMODE;
     if(RECMODE){const n=REC.reps[s.k]||0;$('#c3next').disabled=n<1;$('#c3skip').textContent='مش عارف الإشارة دي، اللي بعدها'}
@@ -976,9 +976,9 @@ function customer(){
     c1(){},
     c3(){showTeach();attach($('#c3v'),$('#c3c'),$('#c3pill'),$('#c3perf'),onTeach);if(CAM.stream){$('#c3ph').hidden=true;startCam()}},
     c4(){stopCam();const v=store.get('maak_visits',[]);$('#c4last').hidden=!v.length;if(v.length){$('#c4lastn').textContent=v[0].want;viewVisit=0}
-      const n=trainedCount();$('#c4trained').textContent=n?`معاك اتعلم ${arDigits(n)} من ${arDigits(SIGNS.length)} إشارة`:'معاك لسه ما اتعلمش إشاراتك. افتح «تمرين».'},
+      const n=trainedCount();$('#c4trained').textContent=n?(window.MAAK_LANG==='en'?`Maak learned ${n} of ${SIGNS.length} signs`:`معاك اتعلم ${arDigits(n)} من ${arDigits(SIGNS.length)} إشارة`):'معاك لسه ما اتعلمش إشاراتك. افتح «تمرين».'},
     c5(){renderPlan()},
-    c6(){$('#c6want').textContent=wantText();$('#c6amt').textContent=st.plan.intent==='card'?'':'المبلغ '+money(st.plan.amount)+' جنيه'},
+    c6(){$('#c6want').textContent=wantText();$('#c6amt').textContent=st.plan.intent==='card'?'':(window.MAAK_LANG==='en'?'Amount '+money(st.plan.amount)+' EGP':'المبلغ '+money(st.plan.amount)+' جنيه')},
     c7(){pair()},
     c8(){attach($('#c8v'),$('#c8c'),$('#c8pill'),$('#c8perf'),onTalk);renderChips();if(CAM.stream){$('#c8ph').hidden=true;startCam()}$('#c8end').hidden=!st.ended;$('#c8title').textContent=st.room?'عند الشباك · متوصل':'عند الشباك'},
     c9(){$('#c9chips').innerHTML=st.words.map(w=>`<span class="chip">${AR[w]}</span>`).join('');$('#c9text').textContent=sentenceFor(st.words);composeAgent()},
@@ -993,8 +993,8 @@ function customer(){
       $('#c12list').querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{viewVisit=+b.dataset.visit;st.ended=false;go('c11')})},
     c13(){stopCam();$('#c13list').innerHTML=SIGNS.map((s,i)=>{const n=(TEMPL[s.k]||[]).length;return `<button class="li two" data-t="${i}"><span aria-hidden="true" class="ms lead">play_circle</span><span class="txt"><b>${s.ar}</b><small>${n?'اتعلمتها':'لسه'}</small></span>${n?'<span aria-hidden="true" class="ms trail">check_circle</span>':''}</button>`}).join('');
       $('#c13list').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T.list=[SIGNS[+b.dataset.t].k];T.i=0;T.ret='c13';go('c3')})},
-    async rvdone(){stopCam();const done=REC_LIST.filter(k=>(REC.reps[k]||0)>=REC_REPS).length;$('#rvmsg').textContent=`سجّلت ${arDigits(done)} من ${arDigits(REC_LIST.length)} إشارة`;$('#rvcode').textContent=REC.session;const left=await recFlush();$('#rvpending').textContent=left?`فاضل ${arDigits(left)} تسجيل لسه ما اتبعتش. اتأكد من النت ودوس «ابعت الباقي».`:'كل التسجيلات اتبعتت ✔';$('#rvretry').hidden=!left},
-    c14(){stopCam();$('#c14n').textContent=`معاك اتعلم ${arDigits(trainedCount())} إشارة على الموبايل ده`},
+    async rvdone(){stopCam();const done=REC_LIST.filter(k=>(REC.reps[k]||0)>=REC_REPS).length;$('#rvmsg').textContent=(window.MAAK_LANG==='en'?`You recorded ${done} of ${REC_LIST.length} signs`:`سجّلت ${arDigits(done)} من ${arDigits(REC_LIST.length)} إشارة`);$('#rvcode').textContent=REC.session;const left=await recFlush();$('#rvpending').textContent=left?`فاضل ${arDigits(left)} تسجيل لسه ما اتبعتش. اتأكد من النت ودوس «ابعت الباقي».`:'كل التسجيلات اتبعتت ✔';$('#rvretry').hidden=!left},
+    c14(){stopCam();$('#c14n').textContent=(window.MAAK_LANG==='en'?`Maak learned ${trainedCount()} signs on this phone`:`معاك اتعلم ${arDigits(trainedCount())} إشارة على الموبايل ده`)},
   };
   $('#c14reset').onclick=()=>{TEMPL={};saveT();enter.c14();snack('اتمسحت الإشارات')};
   if(RECMODE){const idx=REC_LIST.findIndex(k=>(REC.reps[k]||0)<REC_REPS&&!(REC.skip||{})[k]);if(!Object.keys(REC.reps).length)go('rv',false);else if(idx<0)go('rvdone',false);else{T.list=REC_LIST;T.i=idx;T.ret='rvdone';go('c3',false)}}
