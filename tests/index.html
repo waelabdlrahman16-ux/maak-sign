@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.protocol==="http:"&&/(^|\.)maaksign\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maak test results</title>
+<meta name="description" content="How Maak Sign performs, measured: sign reading on signers it never saw, agent time and cost, failures found and fixed, and what is not tested yet.">
+<link rel="icon" href="../icons/maak-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#f4f6fb,#0e1a3d);--ink:light-dark(#0b1f4b,#e8ecf7);--soft:light-dark(#4a5a80,#a7b3d1);--line:light-dark(#d9dfec,#22305a);--band:#0b1f4b;--mag:#e0115f;--ok:light-dark(#1b6e4f,#5fd3a4);--ask:light-dark(#7a8bb5,#6f80ad);--warn:light-dark(#b7410e,#ff9a6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,48px)}h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}h3{font-size:18px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}.top p{color:#c9d3ee}
+.kicker{font-size:14px;color:#c9d3ee;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:32px}
+.kpi{background:rgba(255,255,255,.07);border-radius:14px;padding:18px}
+.kpi b{display:block;font:700 clamp(30px,3.6vw,44px)/1 'Red Hat Display',sans-serif;color:#fff;white-space:nowrap}.kpi.bad b{color:#ff4d8d}
+.kpi span{display:block;margin-top:8px;font-size:14px;color:#dbe2f5}
+.bars{display:grid;gap:28px;margin-top:20px}
+.bar{display:flex;height:44px;border-radius:10px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%}
+.bar-h{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.bar-h h3{font-size:17px}.bar-h small{color:var(--soft);font-size:14px}
+.counts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:14px;color:var(--soft);max-width:none}.counts span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.counts em{width:12px;height:12px;border-radius:3px;display:inline-block}.counts .wrong{color:var(--mag);font-weight:700}
+.s-ok{background:var(--ok)}.s-ch{background:var(--ask)}.s-miss{background:repeating-linear-gradient(135deg,var(--ask) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1px var(--ask)}.s-bad{background:var(--mag)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.card{background:var(--panel);border-radius:16px;padding:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:13px;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-fixed{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.t-open{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.fails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.fcard{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.fcard p{margin:8px 0 0;font-size:15px}.fhead{display:flex;justify-content:space-between;align-items:center}.fdate{font-weight:600;color:var(--soft);font-size:14px}@media(max-width:860px){.fails{grid-template-columns:minmax(0,1fr)}}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+.note{font-size:14px;color:var(--soft)}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{animation:grow .8s ease-out both}@keyframes grow{from{transform:scaleX(0);transform-origin:left}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="kicker">Maak Sign · test results · updated 4 Dec 2026</p>
+<h1>95% right on signers it never saw. About 1 in 100 wrong.</h1>
+<p style="margin-top:16px">Maak shows the right sign (said, or among 3 choices) for 95% of clips from 5 signers held out of training, and states a wrong one about 1 time in 100. Whole signed sentences from new signers still fail, and no deaf person has used Maak yet: both are listed at the end.</p>
+<div class="kpis">
+<div class="kpi"><b>95%</b><span>right sign on screen: 287 of 303 clips, 5 unseen signers</span></div>
+<div class="kpi bad"><b>1.3%</b><span>wrong sign stated: 4 of 303 clips</span></div>
+<div class="kpi"><b>1 in 3</b><span>signs need one tap from the customer (105 of 303 asked)</span></div>
+<div class="kpi"><b>4–8 s</b><span>to plan a visit (10 live runs, 4 Dec)</span></div>
+<div class="kpi"><b>$0.017</b><span>AI cost per visit; $0.033 with one paper photo</span></div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Single signs work on new people; whole sentences don't yet</h2>
+<p>Maak states a sign only when it is at least 95% sure and well ahead of the next choice. Otherwise it asks «Did you mean?» with 3 choices and "None of these". When only one hand is seen, it always asks.</p>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:14px">Ordinary signing with no counter phrase in it (216 clips of TV sign interpretation): <b>0</b> were turned into a phrase.</p>
+<p class="note" style="margin-top:14px">Model: Maak's own transformer, pretrained on 35 hours of Egyptian TV sign interpretation, then trained on about 100 counter words (108 phrases). It runs on the phone (3.7 MB); video never leaves it. Test clips: Kaggle "ArSL for Words" (CC0, Egyptian signers), 5 signers held out, duplicate phrases merged. Live on maaksign.com since 1 Dec 2026.</p>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>The agent: time and cost, measured on the live site</h2>
+<p>Each number comes from the token counts the live server returns, at official Claude prices (Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50 per million tokens in / out).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Test</th><th>Runs</th><th>Result</th><th>Date</th></tr></thead>
+<tbody id="agent"></tbody>
+</table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Failures we found, and what we did</h2>
+<div class="fails" id="fails"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<div class="grid">
+<div class="card"><h3>Not tested yet</h3><ul style="margin-top:10px">
+<li><b>No deaf person has used Maak yet.</b> First sessions with a deaf-rights foundation in Egypt are planned for mid-December.</li>
+<li>Whole signed sentences from new signers: fix is recording each counter phrase from 10–15 Egyptian signers.</li>
+<li>Most bank phrases come from 1–2 signers, so they are not proven on new people.</li>
+<li>The sign reader and the staff's spoken replies on a real phone (checklist ready).</li>
+</ul></div>
+<div class="card"><h3>How to check this yourself</h3><ul style="margin-top:10px">
+<li>Try the agent: <a href="https://maaksign.com/agent/">maaksign.com/agent</a> (staff screen: <a href="https://maaksign.com/staff">maaksign.com/staff</a>).</li>
+<li>Code and credits: <a href="https://github.com/waelabdlrahman16-ux/maak-sign">github.com/waelabdlrahman16-ux/maak-sign</a>.</li>
+<li>The papers used for the photo tests were samples made for testing, not real documents.</li>
+</ul></div>
+</div>
+</div></section>
+
+<script>
+{
+const names=['stated, right','asked, right one in the 3 choices','asked, right one not among them','stated wrong'];
+const sets=[
+ {t:'Single signs, 5 unseen signers',n:303,s:'287 of 303 on screen (95%)',p:[['s-ok',194],['s-ch',93],['s-miss',12],['s-bad',4]]},
+ {t:'Whole counter sentences, other signers',n:49,s:'9 of 49 on screen',p:[['s-ok',1],['s-ch',8],['s-miss',38],['s-bad',2]]}
+];
+document.getElementById('bars').innerHTML=sets.map(b=>`<div><div class="bar-h"><h3>${b.t}</h3><small>${b.s} · ${b.n} clips</small></div><div class="bar" role="img" aria-label="${b.t}: ${b.p.map(x=>x[1]).join(', ')}">${b.p.map(([c,v])=>`<i class="${c}" style="width:${(v/b.n*100).toFixed(2)}%;min-width:${v?8:0}px" title="${v}"></i>`).join('')}</div><p class="counts">${b.p.map(([c,v],k)=>`<span class="${c==='s-bad'?'wrong':''}"><em class="${c}"></em>${v} ${names[k]}</span>`).join('')}</p></div>`).join('');
+const agent=[
+ ['Plan the visit: 10 goals at 5 places, Arabic + English','10','4.3–7.8 s (mean 5.7 s); every plan had 4–5 steps; official fees correct (100 EGP card, 15 EGP PIN); 0 fallbacks, 0 backup calls','4 Dec'],
+ ['Read one photographed paper (1 call)','3','3.1–4.2 s each; every printed fact copied exactly; card number shown as last 4 digits only','4 Dec'],
+ ['Full lost-card visit (9 model calls)','6','$0.013–$0.020 per visit (mean ≈ $0.017); 16–24 s of agent time; 0 fallbacks; 6 of 6 summaries set the reminder for the right day','27 Nov'],
+ ['Cost of one paper read','3','$0.015–$0.016 each','2 Dec'],
+ ['Sign model loads in the browser','1','3.2 s on a laptop; phone test pending','1 Dec']
+];
+document.getElementById('agent').innerHTML=agent.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+const fails=[
+ ['2 Dec','Plans took up to 13 s because the planning model thought before answering (hidden tokens).','Turned up-front thinking off for planning and reading. Re-test on 4 Dec: plans 4.3–7.8 s, paper reads 3.1–4.2 s.','fixed'],
+ ['2 Dec','With the second hand hidden (signing one-handed, phone in the other hand), 31 of 303 clips were stated wrong (10%), not 4.','One-hand rule: when only one hand is seen, Maak never states a sign and always asks with 3 choices. Same test: 0 wrong, the right sign still among the choices for 224 of 303; normal two-handed clips unchanged. Live since 4 Dec.','fixed'],
+ ['1 Dec','The first new model read "stop my card" as «لأ» (no): the opposite meaning.','Added the "not sure" rule, set on held-out signers: state a sign only at ≥ 95% and well ahead of the next; otherwise ask with 3 choices.','fixed'],
+ ['28 Nov','2 of 10 visit plans were cut off by the length limit; 1 needed the backup call (12.2 s).','Raised the plan limit from 1,200 to 1,800 tokens. Re-test: 0 of 10 cut off, 0 backups.','fixed'],
+ ['27 Nov','Our earlier accuracy figures counted 63 duplicate clips.','Removed the copies, re-tested, and retired the old figures.','fixed'],
+ ['25 Nov','A letter written by the agent said the customer had paid the fee, which the staff never said.','Added an honesty rule: Maak never claims something was paid, done or stopped unless the staff said so.','fixed'],
+ ['3 Dec','Whole sentences from new signers: only 9 of 49 on screen. Training on 125 more online videos (3 Dec) did not help (whole signers held out: 8 of 44 and 1 of 38).','Recording each counter phrase from 10–15 different Egyptian signers.','open']
+];
+document.getElementById('fails').innerHTML=fails.map(r=>`<article class="fcard"><div class="fhead"><span class="fdate">${r[0]}</span><span class="tag ${r[3]==='fixed'?'t-fixed':'t-open'}">${r[3]==='fixed'?'Fixed':'Open'}</span></div><p><b>What went wrong:</b> ${r[1]}</p><p><b>What we did:</b> ${r[2]}</p></article>`).join('');
+}
+</script>
+</body>
+</html>
