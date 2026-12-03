@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>if(location.protocol==="http:"&&/(^|\.)maaksign\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جرّب معاك</title>
+<meta name="description" content="احجز نص ساعة تجرّب فيها تطبيق معاك وتقولنا رأيك.">
+<meta name="theme-color" content="#485e92">
+<link rel="icon" href="../icons/maak-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block">
+<style>
+:root{--primary:#485e92;--on-primary:#fff;--pc:#dbe2ff;--on-pc:#324574;--sc:#d9dff6;--on-sc:#404659;
+  --surface:#faf8ff;--low:#f4f3fa;--card:#fff;--on:#1a1b21;--var:#44464f;--outline:#c6c8d2;
+  --good:#1d5b2c;--good-c:#d7f0dd;--err:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--primary:#b0c6ff;--on-primary:#152e60;--pc:#2e4578;--on-pc:#d9e2ff;--sc:#404659;--on-sc:#dce2f9;
+  --surface:#121318;--low:#1a1b21;--card:#1e1f25;--on:#e2e2e9;--var:#c5c6d0;--outline:#44464f;--good:#9ee2b0;--good-c:#1f4a2b;--err:#f2b8b5;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--low);color:var(--on);font-family:"Noto Sans Arabic",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;display:inline-block;direction:ltr;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";font-size:28px;width:1em;overflow:hidden;flex:none}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:20px}
+.hero{display:flex;align-items:center;gap:14px}
+.hero img{width:56px;height:56px;border-radius:16px}
+.hero h1{margin:0;font-size:26px;font-weight:700}
+.hero p{margin:0;color:var(--var);font-size:16px}
+.steps{display:flex;gap:8px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--outline)}
+.steps span.on{background:var(--primary)}
+.q{display:flex;align-items:center;gap:10px;margin:0;font-size:22px;font-weight:600}
+.q .ms{color:var(--primary);font-size:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.grid.times{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.tile{min-height:84px;border:2px solid var(--outline);border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:600;cursor:pointer;padding:10px}
+.tile small{font-size:14px;font-weight:400;color:var(--var)}
+.tile:hover{border-color:var(--primary)}
+.tile[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.times .tile{min-height:60px;font-size:18px}
+.part{display:flex;align-items:center;gap:8px;margin:8px 0 6px;color:var(--var);font-weight:500}
+.part .ms{font-size:24px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+label .row{display:flex;align-items:center;gap:8px}
+label .ms{color:var(--primary)}
+input{min-height:56px;border:2px solid var(--outline);border-radius:14px;background:var(--card);padding:0 14px;font-size:20px}
+input:focus{outline:none;border-color:var(--primary)}
+input[inputmode=tel]{direction:ltr;text-align:right}
+.btn{min-height:60px;border:0;border-radius:30px;background:var(--primary);color:var(--on-primary);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%}
+.btn[disabled]{opacity:.5}
+.back{background:none;border:0;color:var(--primary);display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;padding:8px 0;align-self:flex-start;min-height:48px}
+.pick{display:flex;align-items:center;gap:10px;background:var(--pc);color:var(--on-pc);border-radius:16px;padding:12px 14px;font-weight:600}
+.err{color:var(--err);font-weight:600;margin:0;display:flex;gap:6px;align-items:center}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 0}
+.done .big{width:112px;height:112px;border-radius:56px;background:var(--good-c);color:var(--good);display:grid;place-items:center}
+.done .big .ms{font-size:72px}
+.done h2{margin:0;font-size:26px}
+.done p{margin:0;font-size:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="../icons/maak-192.png" alt="">
+    <div><h1>جرّب معاك 🤟</h1><p>نص ساعة، وقولنا رأيك بصراحة</p></div>
+  </div>
+  <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+
+  <!-- 1: day -->
+  <section id="s1">
+    <p class="q"><span class="ms">calendar_month</span>اختار اليوم</p>
+    <div class="grid" id="days" style="margin-top:12px"></div>
+  </section>
+
+  <!-- 2: time -->
+  <section id="s2" hidden>
+    <button class="back" data-go="1"><span class="ms">arrow_forward</span>رجوع</button>
+    <p class="q"><span class="ms">schedule</span>اختار الساعة</p>
+    <div id="times"></div>
+  </section>
+
+  <!-- 3: name + WhatsApp -->
+  <section id="s3" hidden>
+    <button class="back" data-go="2"><span class="ms">arrow_forward</span>رجوع</button>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="pick"><span class="ms">event_available</span><span id="picked"></span></div>
+      <label><span class="row"><span class="ms">person</span>اسمك</span>
+        <input id="name" autocomplete="name" maxlength="60"></label>
+      <label><span class="row"><span class="ms">chat</span>رقم الواتساب</span>
+        <input id="wa" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="16"></label>
+      <p class="err" id="err" hidden><span class="ms">error</span><span></span></p>
+      <button class="btn" id="book"><span class="ms">check_circle</span>احجز</button>
+    </div>
+  </section>
+
+  <!-- done -->
+  <section id="s4" hidden>
+    <div class="done">
+      <div class="big"><span class="ms">check</span></div>
+      <h2>اتحجز ✓</h2>
+      <p id="doneWhen"></p>
+      <p>هنكلمك على واتساب 💬</p>
+    </div>
+  </section>
+</main>
+<script>
+const SB='https://lkvdivexgzhavuijydsb.supabase.co',KEY='sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const $=s=>document.querySelector(s);
+const TZ='Africa/Cairo';
+const fmtDay=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long'});
+const fmtDate=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'long'});
+const fmtTime=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+// Cairo is UTC+2 in December (no daylight saving)
+const slotUTC=(day,h,m)=>new Date(Date.UTC(2026,11,day,h-2,m));
+const DAYS=[8,9,10,11,12,13,14];
+let taken=new Set(),pick={day:null,slot:null};
+
+async function loadTaken(){
+  try{
+    const r=await fetch(SB+'/rest/v1/rpc/tryout_taken_slots',{method:'POST',headers:H,body:'{}'});
+    if(r.ok){const a=await r.json();taken=new Set(a.map(x=>new Date(typeof x==='string'?x:Object.values(x)[0]).getTime()));}
+  }catch(e){}
+}
+const freeIn=day=>{let n=0;for(let h=10;h<22;h++)for(const m of [0,30]){const t=slotUTC(day,h,m);if(t>Date.now()&&!taken.has(t.getTime()))n++;}return n};
+
+function go(n){
+  [1,2,3,4].forEach(i=>$('#s'+i).hidden=i!==n);
+  document.querySelectorAll('.steps span').forEach((s,i)=>s.classList.toggle('on',i<Math.min(n,3)));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(+b.dataset.go);if(+b.dataset.go===1)renderDays()});
+
+function renderDays(){
+  const g=$('#days');g.innerHTML='';
+  DAYS.forEach(d=>{
+    const ref=slotUTC(d,12,0),free=freeIn(d);
+    const b=document.createElement('button');b.className='tile';b.disabled=free===0;
+    b.innerHTML=`<span>${fmtDay.format(ref)}</span><small>${fmtDate.format(ref)}</small>`;
+    b.onclick=()=>{pick.day=d;renderTimes();go(2)};
+    g.appendChild(b);
+  });
+}
+function renderTimes(){
+  const box=$('#times');box.innerHTML='';
+  [['light_mode','الصبح',10,12],['wb_sunny','الضهر والعصر',12,17],['dark_mode','بالليل',17,22]].forEach(([ic,lab,a,z])=>{
+    const p=document.createElement('div');p.className='part';p.innerHTML=`<span class="ms">${ic}</span>${lab}`;box.appendChild(p);
+    const g=document.createElement('div');g.className='grid times';
+    for(let h=a;h<z;h++)for(const m of [0,30]){
+      const t=slotUTC(pick.day,h,m),b=document.createElement('button');
+      b.className='tile';b.textContent=fmtTime.format(t);
+      b.disabled=t<=Date.now()||taken.has(t.getTime());
+      b.onclick=()=>{pick.slot=t;$('#picked').textContent=fmtDay.format(t)+' '+fmtDate.format(t)+' · '+fmtTime.format(t);showErr('');go(3);$('#name').focus()};
+      g.appendChild(b);
+    }
+    box.appendChild(g);
+  });
+}
+function showErr(m){$('#err').hidden=!m;$('#err span:last-child').textContent=m}
+function normWA(v){
+  const d=v.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d+]/g,'');
+  if(/^01\d{9}$/.test(d))return '+20'+d.slice(1);
+  if(/^\+?\d{10,15}$/.test(d))return d.startsWith('+')?d:'+'+d;
+  return null;
+}
+$('#book').onclick=async()=>{
+  const name=$('#name').value.trim(),wa=normWA($('#wa').value);
+  if(!name){showErr('اكتب اسمك');$('#name').focus();return}
+  if(!wa){showErr('رقم الواتساب مش مظبوط');$('#wa').focus();return}
+  $('#book').disabled=true;showErr('');
+  try{
+    const r=await fetch(SB+'/rest/v1/tryout_signups',{method:'POST',headers:{...H,Prefer:'return=minimal'},
+      body:JSON.stringify({slot_start:pick.slot.toISOString(),name,whatsapp:wa})});
+    if(r.ok){$('#doneWhen').textContent=$('#picked').textContent;go(4);return}
+    if(r.status===409){await loadTaken();showErr('الميعاد ده اتحجز، اختار ميعاد تاني');setTimeout(()=>{renderTimes();go(2)},1500)}
+    else showErr('حصلت مشكلة، جرّب تاني');
+  }catch(e){showErr('مفيش إنترنت، جرّب تاني')}
+  finally{$('#book').disabled=false}
+};
+loadTaken().then(renderDays);
+</script>
+</body>
+</html>
