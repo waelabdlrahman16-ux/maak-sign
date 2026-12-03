@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded',function(){node(document.body);docu
 
 <!-- 1 Goal -->
 <section class="screen" id="sGoal">
-  <div class="bar"><h1 style="padding-inline-start:8px">معاك</h1><button class="ib" id="langBtn" aria-label="English / العربية" style="font:700 14px inherit;width:auto;padding:0 12px" onclick="try{localStorage.setItem('maakLang',window.MAAK_LANG==='en'?'ar':'en')}catch(e){};var u=new URL(location.href);u.searchParams.delete('lang');location.replace(u)">EN</button><a class="ib" href="./" aria-label="الرئيسية"><span aria-hidden="true" class="ms">home</span></a></div>
+  <div class="bar"><h1 style="padding-inline-start:8px">معاك</h1><button class="ib" id="langBtn" aria-label="English / العربية" style="font:700 14px inherit;width:auto;padding:0 12px" onclick="try{localStorage.setItem('maakLang',window.MAAK_LANG==='en'?'ar':'en')}catch(e){};var u=new window.URL(location.href);u.searchParams.delete('lang');location.replace(u)">EN</button><a class="ib" href="./" aria-label="الرئيسية"><span aria-hidden="true" class="ms">home</span></a></div>
   <div class="body">
     <div id="cases" style="display:flex;flex-direction:column;gap:10px"></div>
     <h2>هنعمل إيه النهارده؟</h2>
@@ -571,8 +571,8 @@ render.sSum=()=>{
   /* picture cards: the come-back date first (drawn from the checked date), then the server's cards (each number said by the staff) */
   let pics='';
   if(has){const [y,mo,da]=m.remind.date.split('-');const mon=new Date(+y,+mo-1,+da).toLocaleDateString(window.MAAK_LANG==='en'?'en-GB':'ar-EG',{month:'short'});
-    pics+=`<div class="sc date" role="group" aria-label="${esc(m.remind.text||'')} ${ar(+da)} ${esc(mon)}"><span class="calpic" aria-hidden="true"><b>${ar(+da)}</b><span>${esc(mon)}</span></span><b>تعالى يوم ${ar(+da)}</b></div>`;
-    $('#smPushTx').textContent='فكّرني يوم '+ar(+da)}
+    pics+=`<div class="sc date" role="group" aria-label="${esc(m.remind.text||'')} ${ar(+da)} ${esc(mon)}"><span class="calpic" aria-hidden="true"><b>${ar(+da)}</b><span>${esc(mon)}</span></span><b>تعالى يوم ${ar(+da)} ${esc(mon)}</b></div>`;
+    $('#smPushTx').textContent='فكّرني يوم '+ar(+da)+' '+mon}
   /* same picture for the same idea every time, whatever icon the model picked */
   const fixIcon=c=>/شباك|window|counter/i.test(c.text)?'storefront':/الساعة|ساعة|\bat\b|time|o'clock/i.test(c.text)||/:/.test(c.big)?'schedule':/جنيه|EGP|fee/i.test(c.text)?'payments':/اتوقف|stopped/i.test(c.text)?'credit_card_off':/البطاقة|ID\b/i.test(c.text)?'id_card':c.icon;
   pics+=(m.cards||[]).map(c=>({...c,icon:fixIcon(c)})).map(c=>`<div class="sc" role="group" aria-label="${esc(c.big)} ${esc(c.text)}"><span class="top"><span aria-hidden="true" class="ms">${esc(c.icon)}</span>${c.big?`<span class="n">${esc(dgn(c.big))}</span>`:''}</span><b>${esc(c.text)}</b></div>`).join('');
