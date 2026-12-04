@@ -40,7 +40,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 [dir=rtl] .sc{padding:8px 8px 8px 16px}
 .sc .th{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--clip);flex:none}
 .sc .th img{width:100%;height:100%;object-fit:cover;display:block}
-.sc .pl{position:absolute;inset-inline-start:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.sc .pl{display:none!important;position:absolute;inset-inline-start:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
 .sc .pl svg{width:14px;height:14px;fill:var(--on-accent);stroke:var(--on-accent)}
 .sc .tx{font-weight:600;font-size:20px;line-height:1.25}
 /* buttons */
@@ -70,7 +70,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ck[aria-checked=true] .box svg{opacity:1}
 .ck .ic{color:var(--strong)}
 .ck .t{flex:1;font-weight:500;font-size:15px;line-height:1.3}
-.play{width:36px;height:36px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:none}
+.play{display:none!important;width:36px;height:36px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:none}
 .play svg{width:16px;height:16px;fill:var(--text);stroke:var(--text)}
 .lbl{font-weight:600;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -133,12 +133,12 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-scan-eye" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol><symbol id="i-concierge-bell" viewBox="0 0 24 24"><path d="M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Z"/><path d="M20 16a8 8 0 1 0-16 0"/><path d="M12 4v4"/><path d="M10 4h4"/></symbol><symbol id="i-video-off" viewBox="0 0 24 24"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></symbol><symbol id="i-user-round-check" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></symbol><symbol id="i-scan-face" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol><symbol id="i-ear-off" viewBox="0 0 24 24"><path d="M6 18.5a3.5 3.5 0 1 0 7 0c0-1.57.92-2.52 2.04-3.46"/><path d="M6 8.5c0-.75.13-1.47.36-2.14"/><path d="M8.8 3.15A6.5 6.5 0 0 1 19 8.5c0 1.63-.44 2.81-1.09 3.76"/><path d="M12.5 6A2.5 2.5 0 0 1 15 8.5M10 13a2 2 0 0 0 1.82-1.18"/><line x1="2" x2="22" y1="2" y2="22"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-person-standing" viewBox="0 0 24 24"><path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/></symbol><symbol id="i-move-vertical" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-scan-eye" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol><symbol id="i-concierge-bell" viewBox="0 0 24 24"><path d="M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Z"/><path d="M20 16a8 8 0 1 0-16 0"/><path d="M12 4v4"/><path d="M10 4h4"/></symbol><symbol id="i-video-off" viewBox="0 0 24 24"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></symbol><symbol id="i-user-round-check" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></symbol><symbol id="i-scan-face" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol><symbol id="i-ear-off" viewBox="0 0 24 24"><path d="M6 18.5a3.5 3.5 0 1 0 7 0c0-1.57.92-2.52 2.04-3.46"/><path d="M6 8.5c0-.75.13-1.47.36-2.14"/><path d="M8.8 3.15A6.5 6.5 0 0 1 19 8.5c0 1.63-.44 2.81-1.09 3.76"/><path d="M12.5 6A2.5 2.5 0 0 1 15 8.5M10 13a2 2 0 0 0 1.82-1.18"/><line x1="2" x2="22" y1="2" y2="22"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-person-standing" viewBox="0 0 24 24"><path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/></symbol><symbol id="i-move-vertical" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol></svg>
 
 <!-- 1 Welcome -->
 <section class="screen" id="s-welcome">
   <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
-    <button class="circle" data-go="sessions" data-a="mySessions"><svg class="i"><use href="#i-history"/></svg></button>
+    <button class="circle" data-go="sessions" data-a="mySessions" hidden><svg class="i"><use href="#i-history"/></svg></button>
     <button class="lang" data-lang></button></div>
   <button class="sc" data-sign="intro"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="welcomeTitle"></span></button>
   <div class="how">
@@ -148,6 +148,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span>
     <div class="st"><span class="tile"><svg class="i"><use href="#i-concierge-bell"/></svg></span><span data-t="staffUnderstand"></span></div>
   </div>
+  <div class="line"><span class="tile sm"><svg class="i"><use href="#i-clock"/></svg></span><span data-t="timeLine"></span></div>
   <div class="line"><span class="tile sm"><svg class="i"><use href="#i-video-off"/></svg></span><span data-t="neverLeaves"></span></div>
   <div class="push"></div>
   <button class="btn p" id="start"></button>
@@ -159,6 +160,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <button class="sc" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></button>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><svg class="i ic"><use href="#i-user-round-check"/></svg><span class="t" data-t="adult"></span><button class="play" data-sign="adult" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><svg class="i ic"><use href="#i-scan-face"/></svg><span class="t" data-t="points"></span><button class="play" data-sign="points" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
+  <div class="small" data-t="deleteRight"></div>
   <div class="lbl" data-t="aboutYou"></div>
   <div class="chips" id="who">
     <button class="chip" aria-pressed="false" data-v="deaf"><svg class="i"><use href="#i-ear-off"/></svg><span data-t="deaf"></span></button>
@@ -196,7 +198,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
   <p class="camerr" id="camErr" hidden><svg class="i"><use href="#i-triangle-alert"/></svg><span></span></p>
-  <div class="row2" id="actReady"><button class="btn s" id="prev" data-t="previous"></button><button class="btn q" id="skip" data-t="dontKnow"></button></div>
+  <div id="actReady" style="display:flex;flex-direction:column;gap:8px"><button class="btn q" id="redo" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span data-t="redoLast"></span></button><div class="row2"><button class="btn s" id="prev" data-t="previous"></button><button class="btn q" id="skip" data-t="dontKnow"></button></div></div>
   <div id="actRec" hidden><button class="btn s" id="stop" data-t="stop"></button></div>
   <div id="actReview" hidden style="display:flex;flex-direction:column;gap:12px">
     <button class="btn p" id="saveTake"><svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" id="ringC"/></svg><span data-t="saveTake"></span></button>
@@ -206,10 +208,11 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <!-- 5 Thank you -->
 <section class="screen" id="s-thanks" hidden>
   <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
-    <button class="circle" data-go="sessions" data-a="mySessions"><svg class="i"><use href="#i-history"/></svg></button>
+    <button class="circle" data-go="sessions" data-a="mySessions" hidden><svg class="i"><use href="#i-history"/></svg></button>
     <button class="lang" data-lang></button></div>
   <div class="hero"><img src="img/mascot-done.webp" alt=""></div>
   <button class="sc" data-sign="thanks"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="thankYou"></span></button>
+  <div class="card"><div class="cap" data-t="code"></div><div class="top"><div class="code" style="flex:1" id="thxCode"></div><button class="copy" id="thxCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div><div class="small" data-t="keepCode"></div></div>
   <div class="pending" id="pending" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span id="pendingT"></span></div>
   <button class="btn s" id="retry" hidden><svg class="i"><use href="#i-refresh-cw"/></svg><span data-t="sendAgain"></span></button>
   <div class="push"></div>
@@ -250,24 +253,24 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 
 /* ---------- words (English default until the competition ends; Arabic one tap away) ---------- */
 const W={
-en:{maak:'Maak',welcomeTitle:'Help Maak learn sign language',youSign:'You sign',phoneReads:'Phone reads it',staffUnderstand:'Staff understand',neverLeaves:'The video never leaves your phone',start:'Start',continue:'Continue',
+en:{maak:'Maak',welcomeTitle:'Help Maak learn sign language',youSign:'You sign',phoneReads:'Phone reads it',staffUnderstand:'Staff understand',neverLeaves:'The video never leaves your phone',timeLine:'35 sentences · about 15 min',redoLast:'Redo last take',start:'Start',continue:'Continue',
  beforeStart:'Before you start',adult:"I'm 18 or older",points:'Send only my hand and face points',aboutYou:'About you',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Next',
  setupCamera:'Set up your camera',tipUpright:'Phone upright',tipWaist:'Head to waist',tipHands:'Hands up, then down',turnOnCamera:'Turn on camera',
  finish:'Finish',previous:'Previous',dontKnow:"I don't know it",stop:'Stop',saveTake:'Save take',recordAgain:'Record again',
  gettingReady:'Getting ready…',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Too short, try again',saved:'Saved',
  camBlocked:'Allow the camera in your browser settings, then try again.',camUnsupported:"This phone can't read movement. Try Chrome or another phone.",
  thankYou:'Thank you!',done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,
- mySessions:'My sessions',code:'CODE',copy:'Copy',copied:'Copied',deleteSession:'Delete this session',noSessions:'No sessions',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
+ mySessions:'My sessions',code:'YOUR CODE',keepCode:'Keep this code. To delete your recordings later, send it to the Maak team.',deleteRight:'You can ask to delete your recordings at any time with your code.',copy:'Copy',copied:'Copied',deleteSession:'Delete this session',noSessions:'No sessions',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
  deleteQ:'Delete this session?',cantUndo:"Can't be undone",delete:'Delete',keep:'Keep it',noInternet:"Couldn't delete. Check the internet and try again.",sessionDeleted:'Session deleted',
  signSoon:'Sign video coming soon',back:'Back',watchSign:'Watch in sign',playTake:'Play your take',langBtn:'عربي'},
-ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشارة',youSign:'انت بتشاور',phoneReads:'الموبايل بيقرا',staffUnderstand:'الموظف يفهم',neverLeaves:'الفيديو مش بيخرج من موبايلك',start:'ابدأ',continue:'كمّل',
+ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشارة',youSign:'انت بتشاور',phoneReads:'الموبايل بيقرا',staffUnderstand:'الموظف يفهم',neverLeaves:'الفيديو مش بيخرج من موبايلك',timeLine:'٣٥ جملة · حوالي ربع ساعة',redoLast:'سجّل آخر مرة تاني',start:'ابدأ',continue:'كمّل',
  beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'ابعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'التالي',
  setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
  finish:'خلصت',previous:'اللي قبلها',dontKnow:'مش عارفها',stop:'وقّف',saveTake:'احفظ',recordAgain:'سجّل تاني',
  gettingReady:'بنجهّز…',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'قصيرة أوي، جرّب تاني',saved:'اتحفظت',
  camBlocked:'اسمح للكاميرا من إعدادات المتصفح وجرّب تاني.',camUnsupported:'الموبايل ده مش قادر يقرا الحركة. جرّب Chrome أو موبايل تاني.',
  thankYou:'شكراً!',done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,
- mySessions:'تسجيلاتي',code:'الكود',copy:'انسخ',copied:'اتنسخ',deleteSession:'امسح التسجيل ده',noSessions:'مفيش تسجيلات',recordMore:'سجّل جمل تانية',sentences:n=>`${n} جملة`,today:'النهارده',
+ mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك بعدين، ابعته لفريق «معاك».',deleteRight:'تقدر تطلب مسح تسجيلاتك في أي وقت بالكود بتاعك.',copy:'انسخ',copied:'اتنسخ',deleteSession:'امسح التسجيل ده',noSessions:'مفيش تسجيلات',recordMore:'سجّل جمل تانية',sentences:n=>`${n} جملة`,today:'النهارده',
  deleteQ:'تمسح التسجيل ده؟',cantUndo:'مش هينفع ترجّعه',delete:'امسح',keep:'سيبه',noInternet:'معرفناش نمسح. اتأكد من النت وجرّب تاني.',sessionDeleted:'التسجيل اتمسح',
  signSoon:'فيديو الإشارة قريب',back:'رجوع',watchSign:'اتفرج بالإشارة',playTake:'شغّل تسجيلك',langBtn:'English'}};
 const SENT_AR=['لو سمحت','حاضر','مش فاهم، اكتبلي','عايز أودع فلوس','كشف حساب','بدل فاقد','بطاقة ميزة','استلام','مش شغالة','فين الشباك؟','بكام؟','عندي ميعاد','تليفون','مستشفى','وعليكم السلام','ممكن تعيد تاني؟','الكارت ضاع','عايز أوقف الكارت','بدل تالف','نسيت الرقم السري','صورة البطاقة','توقيع','معايا البطاقة','دوري إمتى؟','دقيقة واحدة','مع السلامة','أيوه','لأ','أنا محتاج مساعدة','انت محتاج مساعدة؟','أنا أصم','عايز أفتح حساب','عايز أسحب فلوس','أنا تعبان، عايز أشوف دكتور','استنى'];
@@ -303,7 +306,8 @@ let current='welcome',sessFrom='welcome';
 function show(id){$$('.screen').forEach(s=>s.hidden=s.id!=='s-'+id);current=id;window.scrollTo(0,0)}
 $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='sessions')sessFrom=current;show(b.dataset.go);if(b.dataset.go==='sessions')renderSessions()});
 let toastT=0;function toast(msg,ok){$('#toastT').textContent=msg;$('#toast').querySelector('svg').style.display=ok?'':'none';$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,2200)}
-$$('[data-sign]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toast(t('signSoon'))}));
+/* sign videos not filmed yet: cards are not tappable (play icons hidden) */
+$$('button.sc').forEach(b=>{b.disabled=true;b.style.cursor='default';b.style.color='inherit'});
 
 $('#start').onclick=()=>{preload().catch(()=>{});show(S.consent?'camera':'consent')};
 const consentOk=()=>[...$$('[data-c]')].every(b=>b.getAttribute('aria-checked')==='true');
@@ -358,10 +362,10 @@ function camError(k){$('#camErr').hidden=false;$('#camErr').lastElementChild.tex
 function stopCamera(){running=false;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null}
 
 /* one take = hands up ... hands down (same rule as training: build_pairs crop) */
-const FPS=12,STEP=1000/FPS,PRE=3,POST=4,MAXMS=12000,DOWN_MS=600,UP_MS=150,MIN_UP=5,AUTOSAVE=3000;
+const FPS=12,STEP=1000/FPS,PRE=3,POST_MS=330,MAXMS=12000,DOWN_MS=600,UP_MS=150,MIN_UP=5,AUTOSAVE=3000;
 let st='idle',pre=[],take=null,upSince=0,downSince=0,cool=0,mr=null,chunks=[],tick=0;
-function mode(m){$('#actReady').hidden=m!=='ready';$('#actRec').hidden=m!=='rec';$('#actReview').hidden=m!=='review';$('#recBack').disabled=m==='rec';$('#finishBtn').disabled=m==='rec'}
-function arm(){st='wait';pre=[];take=null;upSince=0;downSince=0;cool=performance.now()+700;mode('ready');showLive();setChip('hand','raiseHands');renderDots()}
+function mode(m){$('#redo').hidden=!(m==='ready'&&lastSaved);$('#actReady').hidden=m!=='ready';$('#actRec').hidden=m!=='rec';$('#actReview').hidden=m!=='review';$('#recBack').disabled=m==='rec';$('#finishBtn').disabled=m==='rec'}
+function arm(){st='wait';pre=[];take=null;upSince=0;downSince=0;cool=performance.now()+400;mode('ready');showLive();setChip('hand','raiseHands');renderDots()}
 const mime=()=>{if(!window.MediaRecorder)return null;for(const m of ['video/mp4','video/webm;codecs=vp9','video/webm'])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;return ''};
 function startClip(){chunks=[];mr=null;const m=mime();if(m===null||!stream)return;try{mr=m?new MediaRecorder(stream,{mimeType:m,videoBitsPerSecond:600000}):new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start()}catch(e){mr=null}}
 function endClip(){return new Promise(res=>{if(!mr||mr.state==='inactive'){res(null);return}mr.onstop=()=>res(chunks.length?new Blob(chunks,{type:mr.mimeType||'video/webm'}):null);try{mr.stop()}catch(e){res(null)}})}
@@ -373,14 +377,14 @@ function loop(ts){
   const up=MaakDeep.handUp(f);
   if(st==='wait'){
     pre.push(f);if(pre.length>PRE)pre.shift();
-    if(up&&ts>cool){if(!upSince)upSince=ts;if(ts-upSince>=UP_MS){st='rec';take={frames:pre.slice(),t0:upSince,ups:0};startClip();mode('rec');recTimer()}}
+    if(up&&ts>cool){if(!upSince)upSince=ts;if(ts-upSince>=UP_MS){st='rec';take={frames:pre.slice(),t0:upSince,ups:0};mode('rec');recTimer()}}
     else upSince=0;return}
   if(st==='rec'){
     take.frames.push(f);if(up){take.ups++;downSince=0}else if(!downSince)downSince=ts;
     const tooLong=ts-take.t0>MAXMS;
-    if((downSince&&ts-downSince>=DOWN_MS)||tooLong||take.stop){st='post';take.left=POST;take.tooLong=tooLong}
+    if((downSince&&ts-downSince>=DOWN_MS)||tooLong||take.stop){st='post';take.postEnd=ts+POST_MS;take.tooLong=tooLong}
     return}
-  if(st==='post'){take.frames.push(f);if(--take.left<=0)endTake()}
+  if(st==='post'){take.frames.push(f);if(ts>=take.postEnd)endTake()}
 }
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return num('00:'+String(s).padStart(2,'0'))};
 function recTimer(){clearInterval(tick);const t0=performance.now();setChip('rec','lowerToStop',mmss(0));tick=setInterval(()=>{if(st!=='rec'&&st!=='post'){clearInterval(tick);return}setChip('rec','lowerToStop',mmss(performance.now()-t0))},250)}
@@ -388,29 +392,31 @@ $('#stop').onclick=()=>{if(take)take.stop=true};
 
 let pending=null,autoT=0,autoStart=0,raf=0;
 async function endTake(){
-  st='review';clearInterval(tick);const tk=take;const blob=await endClip();
-  if(tk.ups<MIN_UP){setChip('hand','tooShort');setTimeout(arm,1200);return}
+  st='saving';clearInterval(tick);const tk=take;
+  if(tk.ups<MIN_UP){setChip('hand','tooShort');setTimeout(arm,900);return}
   const t0=tk.frames[0].t;
   const frames=tk.frames.map(f=>{const o={t:+((f.t-t0)/1000).toFixed(2)};for(const k of ['L','R','F'])if(f[k])o[k]=f[k];if(f.hipY!==undefined)o.hipY=f.hipY;return o});
-  pending={frames,tooLong:tk.tooLong,dur:(tk.frames[tk.frames.length-1].t-t0)};
-  mode('review');setChip('time',null,mmss(pending.dur));
-  if(blob){const rv=$('#rv');rv.src=URL.createObjectURL(blob);rv.hidden=false;$('#v').hidden=true;$('#playTake').hidden=false}
-  startAuto();
+  pending={frames,tooLong:tk.tooLong};saveTake();
 }
 function showLive(){const rv=$('#rv');if(rv.src){URL.revokeObjectURL(rv.src);rv.removeAttribute('src');rv.load()}rv.hidden=true;$('#v').hidden=false;$('#playTake').hidden=true}
 const C=2*Math.PI*8;$('#ringC').style.strokeDasharray=C;
 function startAuto(){autoStart=performance.now();cancelAnimationFrame(raf);const step=()=>{const p=Math.min(1,(performance.now()-autoStart)/AUTOSAVE);$('#ringC').style.strokeDashoffset=C*(1-p);if(p>=1){saveTake();return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);$('#saveTake .ring').style.visibility='visible'}
-function stopAuto(){cancelAnimationFrame(raf);$('#saveTake .ring').style.visibility='hidden'}
+function stopAuto(){cancelAnimationFrame(raf)}
 $('#playTake').onclick=()=>{stopAuto();const rv=$('#rv');$('#playTake').hidden=true;rv.currentTime=0;rv.play().catch(()=>{});rv.onended=()=>{$('#playTake').hidden=false}};
+let lastSaved=null;
 function saveTake(){
-  if(!pending)return;stopAuto();const p=pending;pending=null;
-  const key=KEYS[S.i];const n=(S.takes[key]||0)+1;S.takes[key]=n;save();
-  enqueue({session:S.session,sentence:key,take:n,client_id:cid(),frames:p.frames,meta:{...S.meta,consent:S.consent,cap:p.tooLong?'max':'down',lang:LANG,ua:navigator.userAgent.slice(0,120),w:$('#v').videoWidth,h:$('#v').videoHeight}});
-  renderSentence();showLive();setChip('check','saved');
-  setTimeout(()=>{if(n>=TAKES)go(1);else arm()},700);
+  if(!pending)return;const p=pending;pending=null;
+  const i=S.i,key=KEYS[i];const n=(S.takes[key]||0)+1;S.takes[key]=n;save();
+  const id=cid();lastSaved={i,key,id};
+  enqueue({session:S.session,sentence:key,take:n,client_id:id,frames:p.frames,meta:{...S.meta,consent:S.consent,cap:p.tooLong?'max':'down',lang:LANG,ua:navigator.userAgent.slice(0,120),w:$('#v').videoWidth,h:$('#v').videoHeight}});
+  renderSentence();setChip('check','saved');
+  setTimeout(()=>{if(n>=TAKES)go(1);else arm()},300);
 }
-$('#saveTake').onclick=saveTake;
-$('#again').onclick=()=>{stopAuto();pending=null;arm()};
+/* Redo last take: marks the last saved take as void (same rule as the old "delete last take") and records that sentence again */
+$('#redo').onclick=()=>{if(!lastSaved||st==='rec'||st==='post')return;const L=lastSaved;lastSaved=null;
+  S.takes[L.key]=Math.max(0,(S.takes[L.key]||0)-1);S.i=L.i;save();
+  enqueue({session:S.session,sentence:L.key,take:20,client_id:cid(),frames:[],meta:{void:L.id}});
+  renderSentence();arm()};
 
 /* ---------- sentences ---------- */
 function renderDots(){const n=S.takes[KEYS[S.i]]||0;$$('.dots span').forEach((d,i)=>d.classList.toggle('on',i<n))}
@@ -428,11 +434,12 @@ $('#finishBtn').onclick=finish;
 $('#recBack').onclick=()=>{stopAuto();pending=null;stopCamera();st='idle';show('camera')};
 
 async function finish(){
-  stopAuto();pending=null;stopCamera();st='idle';show('thanks');
+  pending=null;stopCamera();st='idle';show('thanks');$('#thxCode').textContent=fmtCode(S.session);
   const left=await flush();renderPending(left);
 }
 function renderPending(left){$('#pending').hidden=!left;$('#retry').hidden=!left;if(left)$('#pendingT').textContent=t('notSent',num(left))}
 $('#retry').onclick=async()=>{$('#retry').disabled=true;renderPending(await flush());$('#retry').disabled=false};
+$('#thxCopy').onclick=async()=>{try{await navigator.clipboard.writeText(fmtCode(S.session));toast(t('copied'),true)}catch(e){}};
 $('#done').onclick=()=>{show('welcome');applyLang()};
 
 /* ---------- my sessions + delete (code kept on this phone) ---------- */
@@ -461,6 +468,7 @@ $('#doDelete').onclick=async()=>{
 };
 
 applyLang();flush();
+if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>preload().catch(()=>{}),800);
 </script>
 </body>
 </html>
