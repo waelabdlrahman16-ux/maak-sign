@@ -305,7 +305,7 @@ $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='sessions')sessFrom=
 let toastT=0;function toast(msg,ok){$('#toastT').textContent=msg;$('#toast').querySelector('svg').style.display=ok?'':'none';$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,2200)}
 $$('[data-sign]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toast(t('signSoon'))}));
 
-$('#start').onclick=()=>show(S.consent?'camera':'consent');
+$('#start').onclick=()=>{preload().catch(()=>{});show(S.consent?'camera':'consent')};
 const consentOk=()=>[...$$('[data-c]')].every(b=>b.getAttribute('aria-checked')==='true');
 $$('[data-c]').forEach(b=>{const tog=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');$('#next').disabled=!consentOk()};b.onclick=tog;b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}}});
 $$('#who [data-v]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';$$('#who [data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));S.meta.who=on?b.dataset.v:undefined;save()});
@@ -327,21 +327,31 @@ let holistic=null,stream=null,running=false,lastTs=0,TS=0;
 const nextTs=x=>(TS=Math.max(TS+1,Math.floor(x)));
 let chipState=null;
 function setChip(kind,key,extra){chipState=[kind,key,extra];const c=$('#chip');const txt=t(key);
-  c.innerHTML=kind==='rec'?`<span class="dot"></span><span>${extra||''} · ${txt}</span>`:kind==='time'?`<span>${extra||''}</span>`:`<svg class="i"><use href="#i-${kind}"/></svg><span>${txt}</span>`}
+  c.innerHTML=(key==='gettingReady'&&extra!=null)?`<svg class="i"><use href="#i-${kind}"/></svg><span>${txt} ${num(extra)}%</span>`:kind==='rec'?`<span class="dot"></span><span>${extra||''} · ${txt}</span>`:kind==='time'?`<span>${extra||''}</span>`:`<svg class="i"><use href="#i-${kind}"/></svg><span>${txt}</span>`}
+/* The movement reader (~14 MB over the network) starts loading as soon as the person taps Start,
+   so it is ready while they read the consent and camera screens. */
+const SIZES={model:13683609};let got={model:0},trackerP=null,stage=0;
+const pct=()=>stage?95:Math.min(90,Math.round(90*got.model/SIZES.model));
+async function pull(url,key){const r=await fetch(url);if(!r.ok||!r.body)throw new Error('load');const rd=r.body.getReader(),parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;got[key]=Math.min(n,SIZES[key])}
+  got[key]=SIZES[key];const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
 async function bootTracker(){
+  const modelP=pull('../models/holistic_model.wasm','model').catch(()=>null);
   const V=await import('../vendor/vision_bundle.mjs');
   const fs=await V.FilesetResolver.forVisionTasks(new URL('../vendor/wasm',location.href).href);
-  let base;try{const r=await fetch('../models/holistic_model.wasm');base={modelAssetBuffer:new Uint8Array(await r.arrayBuffer())}}catch(e){base={modelAssetPath:'../models/holistic_model.wasm'}}
+  const buf=await modelP;stage=1;
+  const base=buf?{modelAssetBuffer:buf}:{modelAssetPath:'../models/holistic_model.wasm'};
   try{holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'GPU'},runningMode:'VIDEO'})}
   catch(e){holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'CPU'},runningMode:'VIDEO'})}
 }
+function preload(){if(!trackerP&&!holistic)trackerP=bootTracker().catch(e=>{trackerP=null;throw e});return trackerP||Promise.resolve()}
 async function startRecording(){
   show('record');renderSentence();mode('ready');setChip('hand','gettingReady');$('#camErr').hidden=true;
   if(!S.started){S.started=new Date().toISOString();save()}
   try{if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});$('#v').srcObject=stream}
     await $('#v').play().catch(()=>{})}
   catch(e){camError('camBlocked');return}
-  try{if(!holistic)await bootTracker()}catch(e){camError('camUnsupported');return}
+  if(!holistic){const pt=setInterval(()=>{if(!holistic)setChip('hand','gettingReady',pct())},300);try{await preload()}catch(e){clearInterval(pt);camError('camUnsupported');return}clearInterval(pt)}
   running=true;arm();requestAnimationFrame(loop);
 }
 function camError(k){$('#camErr').hidden=false;$('#camErr').lastElementChild.textContent=t(k);setChip('triangle-alert','gettingReady')}
@@ -437,7 +447,7 @@ function renderSessions(){
 }
 $('#sessBack').onclick=()=>show(sessFrom==='sessions'?'welcome':sessFrom);
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(fmtCode(S.session));toast(t('copied'),true)}catch(e){}};
-$('#more').onclick=()=>{const i=KEYS.findIndex(k=>(S.takes[k]||0)<TAKES);S.i=i<0?0:i;save();if(S.consent)show('camera');else show('consent')};
+$('#more').onclick=()=>{preload().catch(()=>{});const i=KEYS.findIndex(k=>(S.takes[k]||0)<TAKES);S.i=i<0?0:i;save();if(S.consent)show('camera');else show('consent')};
 const openSheet=o=>{$('#dim').hidden=!o;$('#sheet').hidden=!o;$('#delErr').hidden=true};
 $('#askDelete').onclick=()=>openSheet(true);
 $('#keep').onclick=()=>openSheet(false);$('#dim').onclick=()=>openSheet(false);
