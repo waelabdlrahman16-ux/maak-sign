@@ -191,6 +191,10 @@ h2{font-size:30px;line-height:1.25;font-weight:700}
 @keyframes turnph{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(calc(var(--dir,1)*-60px)) rotate(180deg)}}
 html[dir=ltr] .turn .tph .ms{--dir:-1}
 @media (prefers-reduced-motion:reduce){.turn .tph .ms{animation:none}}
+/* Design gaps (5 Dec): Sign steps follow the camera (camera on + waiting = Raise, recording = Sign); home steps get equal width so step 3 fits on 2 lines */
+#sSign:has(#sgPh[hidden]) .steps3 .st{animation:none;opacity:.35}
+#sSign:has(#sgPh[hidden]):has(#sgPill:not(.rec)) .steps3 .s1,#sSign:has(#sgPh[hidden]):has(#sgPill.rec) .steps3 .s2{opacity:1}
+.how{gap:0;padding:12px 4px}.how li{min-width:0;flex:1 1 0;padding:0 2px}.how .ha{width:0;display:flex;justify-content:center;font-size:12px}
 </style>
 </head>
 <body>
@@ -208,6 +212,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterD
 document.addEventListener('DOMContentLoaded',function(){node(document.body);document.querySelectorAll('.langBtn,#langBtn').forEach(function(b){b.textContent='عربي'})});})();</script>
 
 <div class="phone" id="app">
+<div class="sheetbg" id="endBox" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="endT"><span class="hdl" aria-hidden="true"></span><h3 id="endT">تنهي الزيارة؟</h3><button class="btn" id="endOk" type="button">إنهاء</button><button class="tbtn" id="endX" type="button">إلغاء</button></div></div>
 
 <!-- 1 Goal -->
 <section class="screen" id="sGoal">
@@ -372,7 +377,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AD='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AD[d]);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function snack(t){const d=document.createElement('div');d.className='snack';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function snack(t){const d=document.createElement('div');d.className='snack';d.setAttribute('role','status');d.textContent=t;const f=[...document.querySelectorAll('.screen:not([hidden]) .foot')].find(x=>x.offsetParent&&x.getBoundingClientRect().height);if(f){const top=f.getBoundingClientRect().top;if(top<innerHeight)d.style.bottom=Math.round(innerHeight-top+8)+'px'}document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 
 /* Signs the app knows. Only openly licensed (CC0) clips are shown as video; the rest show as words. */
 const VOCAB=[['bta2a','بطاقة'],['bdal_fa2ed','بدل فاقد'],['bdal_talef','بدل تالف'],['gedid','جديد'],['raqam_serri','رقم سري'],['flos','فلوس'],['hesab','حساب'],['emta','إمتى'],['kam','كام'],['estelam','استلام'],['tmam','تمام'],['aywa','أيوه'],['la','لأ'],['tany','تاني'],['shokran','شكراً'],['fein','فين'],['mo7tag','محتاج'],['mosa3da','مساعدة'],['asef','آسف'],['ana','أنا'],['asam','أصم'],['tawqee3','توقيع'],['sora','صورة'],['bokra','بكرة'],['ba3d','بعدين'],['bank','البنك'],['telefon','تليفون'],['msh_shaghal','مش شغالة']].map(([k,a])=>({k,ar:a}));
@@ -409,7 +414,7 @@ function syncCase(){
   const old=CASES.find(x=>x.id===c.id);if(old){c.push=old.push;if(old.status==='closed'&&st!=='open')c.status='closed'}
   CASES=[c,...CASES.filter(x=>x.id!==c.id)].slice(0,20);store.set('maak_cases',CASES);
 }
-const save=()=>{store.set('maak_agent',S);syncCase()};
+const save=()=>{S.at=Date.now();store.set('maak_agent',S);syncCase()};
 const fresh=()=>({goal:'',place:'',plan:null,steps:[],turns:[],facts:[],ask:'',said:'',tell:'',words:[],replies:[],finished:false,summary:null,screen:'sGoal'});
 if(!S||!S.screen)S=fresh();
 
@@ -430,11 +435,15 @@ async function call(task,payload){
 const hist=[];
 function turnTo(cb){const d=document.createElement('div');d.className='turn';d.setAttribute('role','img');d.setAttribute('aria-label',window.MAAK_LANG==='en'?'Turn the phone to the staff':'لف الموبايل للموظف');d.innerHTML='<span class="tp me"><span aria-hidden="true" class="ms">person</span></span><span class="tph"><span aria-hidden="true" class="ms">smartphone</span></span><span class="tp st"><span aria-hidden="true" class="ms">support_agent</span></span>';document.body.appendChild(d);const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{d.remove();cb()},rm?700:1700)}
 function signSlots(root){root.querySelectorAll('[data-sign]').forEach(b=>{if(b.closest('.sgw')||!canSign(b.dataset.sign))return;const w=document.createElement('div');w.className='sgw';b.replaceWith(w);w.append(b);const x=document.createElement('button');x.className='sgn';x.type='button';x.setAttribute('aria-label',window.MAAK_LANG==='en'?'Watch it signed':'شوف بالإشارة');x.innerHTML='<span aria-hidden="true" class="ms">play_arrow</span><span aria-hidden="true" class="ms">sign_language</span>';x.onclick=e=>{e.stopPropagation();playSign(b.dataset.sign)};w.append(x)})}
-function go(id,push=true){if(push&&S.screen!==id)hist.push(S.screen);document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);S.screen=id;save();window.scrollTo(0,0);render[id]&&render[id]();try{signSlots(document.getElementById(id))}catch(e){}}
+function go(id,push=true){document.querySelectorAll('.snack').forEach(x=>x.remove());if(push&&S.screen!==id)hist.push(S.screen);document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);S.screen=id;save();window.scrollTo(0,0);render[id]&&render[id]();try{signSlots(document.getElementById(id))}catch(e){}}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-back]')){go(hist.pop()||'sCust',false)}
-  if(e.target.closest('[data-home]')){if(S.screen!=='sSum'&&S.turns.length&&!confirm('تنهي الزيارة؟'))return;S=fresh();hist.length=0;go('sGoal',false)}
+  if(e.target.closest('[data-home]')){if(S.screen!=='sSum'&&S.turns.length){openEnd();return}endVisit()}
 });
+/* End the visit: in-page sheet (native confirm() is blocked in some browsers). An ended visit's open case is closed so its card leaves the home. */
+function endVisit(){if(S.caseId){const c=CASES.find(x=>x.id===S.caseId);if(c&&c.status==='open')closeCase(c.id)}S=fresh();hist.length=0;go('sGoal',false)}
+function openEnd(){$('#endBox').hidden=false;$('#endX').focus({preventScroll:true})}
+const endX=()=>{$('#endBox').hidden=true};$('#endX').onclick=endX;$('#endOk').onclick=()=>{endX();endVisit()};$('#endBox').onclick=e=>{if(e.target.id==='endBox')endX()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#endBox').hidden)endX()});
 
 /* ---------- pieces ---------- */
 /* Picture cards: the staff reply as pictures + 3 words, each with its sign clip when we have one. */
@@ -459,7 +468,7 @@ const render={};let BANKGOAL='';
 render.sGoal=()=>{
   $('#goals').innerHTML=GOALS.map((g,i)=>`<button class="tile${g.img?' ph':''}" data-i="${i}" data-place="${g.place||'other'}">${g.img?`<img class="gph" src="${IMG}${g.img}.jpg" alt="" loading="eager" decoding="async" ${i<4?'fetchpriority="high"':''} width="480" height="360" onerror="this.parentNode.classList.remove('ph');this.remove()">`:''}<span aria-hidden="true" class="ms">${g.icon}</span>${(g.sign||[]).some(canSign)?`<span class="sbadge" role="button" tabindex="0" data-sign="${(g.sign||[]).filter(canSign).join(',')}" aria-label="شوف بالإشارة">▶ إشارة</span>`:''}${esc(g.ar)}${g.place&&g.place!=='bank'?`<small>${esc(PLACES[g.place].ar)}</small>`:''}</button>`).join('');
   $('#goals').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const g=GOALS[b.dataset.i];if(g.other){$('#otherBox').hidden=false;$('#otherIn').focus();return}if(g.place==='bank'){BANKGOAL=g.goal;$('#bankGoal').textContent=g.ar;$('#bankBox').hidden=false;const f=$('#banks .tile');f&&f.focus({preventScroll:true});return}startPlan(g.goal,g.place)});
-  $('#banks').innerHTML=['bank_misr','nbe'].map(k=>`<button class="tile" data-p="${k}" style="min-height:80px"><span class="bmark"><span aria-hidden="true" class="ms">${PLACES[k].icon}</span></span>${esc(PLACES[k].ar)}</button>`).join('');
+  $('#banks').innerHTML=['bank_misr','nbe'].map(k=>`<button class="tile" data-p="${k}" aria-label="${esc(PLACES[k].ar)}" style="min-height:80px"><span class="bmark"><span aria-hidden="true" class="ms">${PLACES[k].icon}</span></span>${esc(PLACES[k].ar)}</button>`).join('');
   $('#banks').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(!BANKGOAL)return;$('#bankBox').hidden=true;startPlan(BANKGOAL,b.dataset.p)});
   const bx=()=>{$('#bankBox').hidden=true;BANKGOAL=''};$('#bankX').onclick=bx;$('#bankBox').onclick=e=>{if(e.target.id==='bankBox')bx()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bankBox').hidden)bx()});
   $('#places').innerHTML=Object.entries(PLACES).map(([k,p])=>`<button class="tile" data-p="${k}" style="min-height:80px"><span aria-hidden="true" class="ms">${p.icon}</span>${esc(p.ar)}</button>`).join('');
@@ -467,6 +476,7 @@ render.sGoal=()=>{
 };
 async function startPlan(goal,place){
   const carry=S&&S.carry?S.carry:null;
+  if(S&&S.caseId){const o=CASES.find(x=>x.id===S.caseId);if(o&&o.status==='open')closeCase(o.id)} // a new visit replaces an unfinished one
   S=fresh();S.caseId=newId();S.goal=goal;S.place=place;if(carry){S.facts=carry.facts||[];S.prev=carry.prev||null}save();
   const p=await call('plan',{goal,place,vocab:VOCAB});
   if(!p){go('sGoal',false);return}
@@ -546,7 +556,7 @@ render.sCust=()=>{
   $('#cuSteps').innerHTML=progHtml();
   const reps=[...new Set([...(S.replies||[]),'مش فاهم، ممكن تكتبها أبسط؟'])];
   $('#cuReplies').innerHTML=reps.map((r,i)=>`<button class="reply ${/مش فاهم/.test(r)?'again':i===0?'ok':''}"><span aria-hidden="true" class="ms">${/مش فاهم/.test(r)?'replay':i===0?'thumb_up':'chat'}</span><span>${esc(r)}</span></button>`).join('');
-  $('#cuReplies').querySelectorAll('.reply').forEach(b=>b.onclick=()=>{const t=b.lastElementChild.textContent;addTurn('customer',t);S.said=t;save();turnTo(()=>go('sStaff'))});
+  $('#cuReplies').querySelectorAll('.reply').forEach(b=>b.onclick=()=>{const t=b.lastElementChild.textContent;addTurn('customer',t);S.said=t;S.ask='';save();turnTo(()=>go('sStaff'))});
   $('#cuShow').innerHTML=S.finished?'<span aria-hidden="true" class="ms">task_alt</span>الملخص':'<span aria-hidden="true" class="ms">screen_rotation</span>ورّي الموظف';
 };
 $('#cuShow').onclick=()=>S.finished?finish():turnTo(()=>go('sStaff'));
@@ -649,7 +659,7 @@ $('#sgSend').onclick=async()=>{
     const {j}=await post('compose',{signs:words,goal:(S.goal||'').slice(0,80)},ctl.signal);
     clearTimeout(tm);if(j&&j.text)text=j.text}catch(e){}
   finally{$('#load').hidden=true}
-  stopCam();addTurn('customer',text);S.said=text;SG=[];save();go('sStaff');
+  stopCam();addTurn('customer',text);S.said=text;S.ask='';SG=[];save();go('sStaff');
 };
 document.addEventListener('click',e=>{if(e.target.closest('#sSign [data-back]'))stopCam()},true);
 
@@ -688,12 +698,14 @@ $('#ltShare').onclick=async()=>{const t=$('#ltPaper').innerText;try{if(navigator
 /* ---------- remember the case ---------- */
 function closeCase(id){const c=CASES.find(x=>x.id===id);if(c){c.status='closed';c.updated=Date.now();store.set('maak_cases',CASES);cancelPush(c)}}
 render.sGoal=(orig=>()=>{orig();
-  const open=CASES.filter(c=>c.status!=='closed').slice(0,3);
+  const seen=new Set();const open=[...CASES].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(c=>c.status!=='closed'&&!seen.has(c.goal)&&seen.add(c.goal)).slice(0,3);
+  const hasAr=t=>/[\u0600-\u06FF]/.test(t||'');
+  const title=c=>{const t=c.title||c.goal||'';if(window.MAAK_LANG==='en'||hasAr(t))return t;const g0=String(c.goal||'').replace(/^رجعت أستلم: /,''),g=GOALS.find(x=>x.goal===g0&&!x.other);return g?(g0!==c.goal?'رجعت أستلم: ':'')+g.ar:hasAr(c.goal)?c.goal:t};
   const fmt=dt=>{const [y,m,d]=dt.split('-');return ar(+d)+'/'+ar(+m)};
   const today=todayStr();
   $('#cases').innerHTML=open.map(c=>{
     const due=c.status==='pickup'&&c.remind&&c.remind.date;const isDue=due&&c.remind.date<=today;
-    return `<div class="casecard" data-c="${c.id}"><div class="row"><span aria-hidden="true" class="ms">${isDue?'notifications_active':PLACES[c.place]?.icon||'history'}</span><div style="flex:1"><b>${esc(c.title)}</b><div style="font-size:14px">${c.status==='pickup'?(isDue?'النهارده ميعاد الاستلام. استلمت؟':'ميعاد الاستلام: '+fmt(c.remind.date)):'الزيارة لسه مخلصتش'}</div></div></div>
+    return `<div class="casecard" data-c="${c.id}"><div class="row"><span aria-hidden="true" class="ms">${isDue?'notifications_active':PLACES[c.place]?.icon||'history'}</span><div style="flex:1"><b>${esc(title(c))}</b><div style="font-size:14px">${c.status==='pickup'?(isDue?'النهارده ميعاد الاستلام. استلمت؟':'ميعاد الاستلام: '+fmt(c.remind.date)):'الزيارة لسه مخلصتش'}</div></div></div>
     <div class="row" style="gap:8px;flex-wrap:wrap">${c.status==='pickup'?`<button class="btn sm" data-a="got">استلمت</button><button class="btn tonal sm" data-a="back">رايح أستلم</button>`:`<button class="btn sm" data-a="go">كمّل الزيارة</button>`}<button class="btn text sm" data-a="del" style="margin-inline-start:auto">امسح</button></div></div>`}).join('');
   $('#cases').querySelectorAll('.casecard').forEach(el=>el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
     const c=CASES.find(x=>x.id===el.dataset.c);if(!c)return;const a=b.dataset.a;
@@ -774,7 +786,9 @@ render.sPlan=(orig=>()=>{orig();$('#planMap').href=mapUrl(S.place)})(render.sPla
 let FOCUS=null;
 try{const q=new URLSearchParams(location.search).get('case');if(q&&/^[a-z0-9]{8,24}$/.test(q)){FOCUS=q;if(!S.turns.length||S.summary){S.screen='sGoal'}history.replaceState(null,'',location.pathname)}}catch(e){}
 
-go(S.screen==='sSign'?'sCust':S.screen==='sSum'&&!(S.sumAt&&Date.now()-S.sumAt<36e5)?'sGoal':(S.screen||'sGoal'),false);
+/* a visit left mid-way more than an hour ago opens on the home; its case card still lets the customer continue */
+const staleVisit=S.screen&&S.screen!=='sGoal'&&S.screen!=='sSum'&&Date.now()-(S.at||(CASES.find(c=>c.id===S.caseId)||{}).updated||0)>36e5;
+go(staleVisit?'sGoal':S.screen==='sSign'?'sCust':S.screen==='sSum'&&!(S.sumAt&&Date.now()-S.sumAt<36e5)?'sGoal':(S.screen||'sGoal'),false);
 /* ---------- one sign player for every tile, card and chip: real video first, else a moving hand from licensed hand points ---------- */
 let HANDS=null;
 async function handData(){if(!HANDS){try{HANDS=await fetch('templates.json').then(r=>r.json())}catch(e){HANDS={}}}return HANDS}

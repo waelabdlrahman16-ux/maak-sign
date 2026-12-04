@@ -146,6 +146,6 @@ function loop(){
 async function camButton(phEl,pill){
   pill.textContent='بيحمّل النموذج…';
   try{await startCam();phEl.hidden=true;pill.textContent='ارفع إيدك وابدأ الإشارة'}
-  catch(e){pill.textContent='الكاميرا مقفولة هنا';snack('الكاميرا مش متاحة في الصفحة دي. صوّر الإشارة فيديو بزرار «صوّر فيديو بدل كده».')}
+  catch(e){pill.textContent='الكاميرا مقفولة هنا';if(phEl.offsetParent!==null)snack('الكاميرا مش متاحة في الصفحة دي. صوّر الإشارة فيديو بزرار «صوّر فيديو بدل كده».')}
 }
 async function fileButton(input,phEl){const f=input.files[0];input.value='';if(!f)return;phEl.hidden=true;try{await useFile(f)}catch(e){CAM.pill.textContent='مقدرتش أقرا الفيديو';snack('مقدرتش أقرا الفيديو ده. صوّره تاني من الموبايل.')}}
