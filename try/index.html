@@ -6,6 +6,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Help Maak learn sign language</title>
 <meta name="description" content="Sign 35 short sentences in Egyptian Sign Language so Maak can learn them. The video never leaves your phone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="معاك · Maak">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="ساعد «معاك» يتعلم لغة الإشارة · Help Maak learn sign language">
+<meta property="og:description" content="شاور ٣٥ جملة قصيرة في حوالي ربع ساعة. الفيديو مش بيخرج من موبايلك. · Sign 35 short sentences in about 15 minutes. The video never leaves your phone.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ساعد «معاك» يتعلم لغة الإشارة · Help Maak learn sign language">
+<meta name="twitter:description" content="شاور ٣٥ جملة قصيرة في حوالي ربع ساعة. الفيديو مش بيخرج من موبايلك. · Sign 35 short sentences in about 15 minutes. The video never leaves your phone.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../icons/maak-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +52,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sc .pl{display:none!important;position:absolute;inset-inline-start:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
 .sc .pl svg{width:14px;height:14px;fill:var(--on-accent);stroke:var(--on-accent)}
 .sc .tx{font-weight:600;font-size:20px;line-height:1.25}
+h1.sc,h2.sc{margin:0;font:inherit;color:inherit;cursor:default}
 /* buttons */
 .btn{min-height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:16px;width:100%;padding:0 20px;position:relative}
 .btn.p{background:var(--accent);color:var(--on-accent)}
@@ -140,7 +150,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
     <button class="circle" data-go="sessions" data-a="mySessions" hidden><svg class="i"><use href="#i-history"/></svg></button>
     <button class="lang" data-lang></button></div>
-  <button class="sc" data-sign="intro"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="welcomeTitle"></span></button>
+  <h1 class="sc" data-sign="intro"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="welcomeTitle"></span></h1>
   <div class="how">
     <div class="st"><span class="tile"><svg class="i"><use href="#i-hand"/></svg></span><span data-t="youSign"></span></div>
     <span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span>
@@ -157,7 +167,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <!-- 2 Consent -->
 <section class="screen" id="s-consent" hidden>
   <div class="hdr"><button class="circle" data-go="welcome" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" data-t="maak"></span><span class="sp"></span><button class="lang" data-lang></button></div>
-  <button class="sc" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></button>
+  <h1 class="sc" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></h1>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><svg class="i ic"><use href="#i-user-round-check"/></svg><span class="t" data-t="adult"></span><button class="play" data-sign="adult" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><svg class="i ic"><use href="#i-scan-face"/></svg><span class="t" data-t="points"></span><button class="play" data-sign="points" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
   <div class="small" data-t="deleteRight"></div>
@@ -174,7 +184,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <!-- 3 Camera setup -->
 <section class="screen" id="s-camera" hidden>
   <div class="hdr"><button class="circle" data-go="consent" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" data-t="maak"></span><span class="sp"></span><button class="lang" data-lang></button></div>
-  <button class="sc" data-sign="camera"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="setupCamera"></span></button>
+  <h1 class="sc" data-sign="camera"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="setupCamera"></span></h1>
   <div class="guide"><svg class="i"><use href="#i-person-standing"/></svg></div>
   <div class="tips">
     <div class="st"><span class="tile md"><svg class="i"><use href="#i-smartphone"/></svg></span><span data-t="tipUpright"></span></div>
@@ -188,7 +198,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <section class="screen tight" id="s-record" hidden>
   <div class="hdr"><button class="circle" id="recBack" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" id="count"></span><span class="sp"></span><button class="finish" id="finishBtn" data-t="finish"></button></div>
   <div class="bar"><i id="barFill"></i></div>
-  <button class="sc" data-sign="sentence"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" id="sentence"></span></button>
+  <h1 class="sc" data-sign="sentence"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" id="sentence"></span></h1>
   <div class="stage" id="stage">
     <video id="v" class="live" playsinline muted autoplay></video>
     <video id="rv" class="live" playsinline hidden></video>
@@ -198,6 +208,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
   <p class="camerr" id="camErr" hidden><svg class="i"><use href="#i-triangle-alert"/></svg><span></span></p>
+  <button class="btn p" id="camRetry" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span data-t="tryAgain"></span></button>
   <div id="actReady" style="display:flex;flex-direction:column;gap:8px"><button class="btn q" id="redo" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span data-t="redoLast"></span></button><div class="row2"><button class="btn s" id="prev" data-t="previous"></button><button class="btn q" id="skip" data-t="dontKnow"></button></div></div>
   <div id="actRec" hidden><button class="btn s" id="stop" data-t="stop"></button></div>
   <div id="actReview" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -211,7 +222,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <button class="circle" data-go="sessions" data-a="mySessions" hidden><svg class="i"><use href="#i-history"/></svg></button>
     <button class="lang" data-lang></button></div>
   <div class="hero"><img src="img/mascot-done.webp" alt=""></div>
-  <button class="sc" data-sign="thanks"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="thankYou"></span></button>
+  <h1 class="sc" data-sign="thanks"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="thankYou"></span></h1>
   <div class="card"><div class="cap" data-t="code"></div><div class="top"><div class="code" style="flex:1" id="thxCode"></div><button class="copy" id="thxCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div><div class="small" data-t="keepCode"></div></div>
   <div class="pending" id="pending" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span id="pendingT"></span></div>
   <button class="btn s" id="retry" hidden><svg class="i"><use href="#i-refresh-cw"/></svg><span data-t="sendAgain"></span></button>
@@ -236,9 +247,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 <!-- delete sheet -->
 <div class="dim" id="dim" hidden></div>
-<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true">
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
   <span class="handle"></span>
-  <button class="sc" data-sign="delete"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="deleteQ"></span></button>
+  <h2 class="sc" id="sheetT" data-sign="delete"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="deleteQ"></span></h2>
   <div class="warn"><svg class="i"><use href="#i-triangle-alert"/></svg><span data-t="cantUndo"></span></div>
   <p class="camerr" id="delErr" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span data-t="noInternet"></span></p>
   <button class="btn d" id="doDelete"><svg class="i"><use href="#i-trash-2"/></svg><span data-t="delete"></span></button>
@@ -257,7 +268,7 @@ en:{maak:'Maak',welcomeTitle:'Help Maak learn sign language',youSign:'You sign',
  beforeStart:'Before you start',adult:"I'm 18 or older",points:'Send only my hand and face points',aboutYou:'About you',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Next',
  setupCamera:'Set up your camera',tipUpright:'Phone upright',tipWaist:'Head to waist',tipHands:'Hands up, then down',turnOnCamera:'Turn on camera',
  finish:'Finish',previous:'Previous',dontKnow:"I don't know it",stop:'Stop',saveTake:'Save take',recordAgain:'Record again',
- gettingReady:'Getting ready…',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Too short, try again',saved:'Saved',
+ gettingReady:'Getting ready…',camOffChip:'Camera is off',noTrackChip:'Can’t read signs here',tryAgain:'Try again',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Too short, try again',saved:'Saved',
  camBlocked:'Allow the camera in your browser settings, then try again.',camUnsupported:"This phone can't read movement. Try Chrome or another phone.",
  thankYou:'Thank you!',done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,
  mySessions:'My sessions',code:'YOUR CODE',keepCode:'Keep this code. To delete your recordings later, send it to the Maak team.',deleteRight:'You can ask to delete your recordings at any time with your code.',copy:'Copy',copied:'Copied',deleteSession:'Delete this session',noSessions:'No sessions',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
@@ -267,7 +278,7 @@ ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشار�
  beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'ابعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'التالي',
  setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
  finish:'خلصت',previous:'اللي قبلها',dontKnow:'مش عارفها',stop:'وقّف',saveTake:'احفظ',recordAgain:'سجّل تاني',
- gettingReady:'بنجهّز…',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'قصيرة أوي، جرّب تاني',saved:'اتحفظت',
+ gettingReady:'بنجهّز…',camOffChip:'الكاميرا مقفولة',noTrackChip:'مش قادر يقرا الإشارة هنا',tryAgain:'جرّب تاني',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'قصيرة أوي، جرّب تاني',saved:'اتحفظت',
  camBlocked:'اسمح للكاميرا من إعدادات المتصفح وجرّب تاني.',camUnsupported:'الموبايل ده مش قادر يقرا الحركة. جرّب Chrome أو موبايل تاني.',
  thankYou:'شكراً!',done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,
  mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك بعدين، ابعته لفريق «معاك».',deleteRight:'تقدر تطلب مسح تسجيلاتك في أي وقت بالكود بتاعك.',copy:'انسخ',copied:'اتنسخ',deleteSession:'امسح التسجيل ده',noSessions:'مفيش تسجيلات',recordMore:'سجّل جمل تانية',sentences:n=>`${n} جملة`,today:'النهارده',
@@ -307,7 +318,7 @@ function show(id){$$('.screen').forEach(s=>s.hidden=s.id!=='s-'+id);current=id;w
 $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='sessions')sessFrom=current;show(b.dataset.go);if(b.dataset.go==='sessions')renderSessions()});
 let toastT=0;function toast(msg,ok){$('#toastT').textContent=msg;$('#toast').querySelector('svg').style.display=ok?'':'none';$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,2200)}
 /* sign videos not filmed yet: cards are not tappable (play icons hidden) */
-$$('button.sc').forEach(b=>{b.disabled=true;b.style.cursor='default';b.style.color='inherit'});
+/* (the sentence cards are plain headings until the sign videos exist) */
 
 $('#start').onclick=()=>{preload().catch(()=>{});show(S.consent?'camera':'consent')};
 const consentOk=()=>[...$$('[data-c]')].every(b=>b.getAttribute('aria-checked')==='true');
@@ -350,7 +361,7 @@ async function bootTracker(){
 }
 function preload(){if(!trackerP&&!holistic)trackerP=bootTracker().catch(e=>{trackerP=null;throw e});return trackerP||Promise.resolve()}
 async function startRecording(){
-  show('record');renderSentence();mode('ready');setChip('hand','gettingReady');$('#camErr').hidden=true;
+  show('record');renderSentence();mode('ready');setChip('hand','gettingReady');$('#camErr').hidden=true;$('#camRetry').hidden=true;
   if(!S.started){S.started=new Date().toISOString();save()}
   try{if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});$('#v').srcObject=stream}
     await $('#v').play().catch(()=>{})}
@@ -358,7 +369,8 @@ async function startRecording(){
   if(!holistic){const pt=setInterval(()=>{if(!holistic)setChip('hand','gettingReady',pct())},300);try{await preload()}catch(e){clearInterval(pt);camError('camUnsupported');return}clearInterval(pt)}
   running=true;arm();requestAnimationFrame(loop);
 }
-function camError(k){$('#camErr').hidden=false;$('#camErr').lastElementChild.textContent=t(k);setChip('triangle-alert','gettingReady')}
+function camError(k){$('#camErr').hidden=false;$('#camErr').lastElementChild.textContent=t(k);$('#camRetry').hidden=false;setChip('triangle-alert',k==='camBlocked'?'camOffChip':'noTrackChip')}
+$('#camRetry').onclick=()=>{$('#camRetry').hidden=true;startRecording()};
 function stopCamera(){running=false;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null}
 
 /* one take = hands up ... hands down (same rule as training: build_pairs crop) */
