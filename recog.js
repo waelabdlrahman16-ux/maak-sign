@@ -139,13 +139,13 @@ function loop(){
   if(holistic&&v&&v.readyState>=2&&!v.paused&&CAM.onSign){const ts=performance.now();if(ts>CAM.lastTs){CAM.lastTs=ts;
     const t0=performance.now();const r=holistic.detectForVideo(v,nextTs(ts));const dt=performance.now()-t0;PERF.ms=PERF.ms?PERF.ms*0.9+dt*0.1:dt;if(PERF.last){const f=1000/(ts-PERF.last);PERF.fps=PERF.fps?PERF.fps*0.9+f*0.1:f}PERF.last=ts;
     if(CAM.perf){CAM.perf.hidden=!SET.perf;CAM.perf.textContent=PERF.fps.toFixed(0)+' fps · '+PERF.ms.toFixed(0)+' ms'}
-    if(PERF.fps&&PERF.fps<3&&CAM.startAt&&ts-CAM.startAt>4000&&!CAM.warned){CAM.warned=true;snack('الجهاز ده بطيء على الكاميرا المباشرة. صوّر الإشارة فيديو بزرار «أو صوّر فيديو» وهتشتغل.')}
+    if(PERF.fps&&PERF.fps<3&&CAM.startAt&&ts-CAM.startAt>4000&&!CAM.warned){CAM.warned=true;snack('الجهاز ده بطيء على الكاميرا المباشرة. صوّر الإشارة فيديو بزرار «صوّر فيديو بدل كده» وهتشتغل.')}
     draw(r);if(window.MaakLive&&MaakLive.ready)MaakLive.push(r,v.videoWidth,v.videoHeight,ts);const f=frameRaw(r,v.videoWidth,v.videoHeight);if(f)segment(f,ts)}}
   requestAnimationFrame(loop);
 }
 async function camButton(phEl,pill){
   pill.textContent='بيحمّل النموذج…';
   try{await startCam();phEl.hidden=true;pill.textContent='ارفع إيدك وابدأ الإشارة'}
-  catch(e){pill.textContent='الكاميرا مقفولة هنا';snack('الكاميرا مش متاحة في الصفحة دي. صوّر الإشارة فيديو بزرار «أو صوّر فيديو».')}
+  catch(e){pill.textContent='الكاميرا مقفولة هنا';snack('الكاميرا مش متاحة في الصفحة دي. صوّر الإشارة فيديو بزرار «صوّر فيديو بدل كده».')}
 }
 async function fileButton(input,phEl){const f=input.files[0];input.value='';if(!f)return;phEl.hidden=true;try{await useFile(f)}catch(e){CAM.pill.textContent='مقدرتش أقرا الفيديو';snack('مقدرتش أقرا الفيديو ده. صوّره تاني من الموبايل.')}}
