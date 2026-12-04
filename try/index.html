@@ -6,7 +6,7 @@
 <script>/* English mode (?lang=en or the language button): English is the default until the competition ends. Sign videos are unchanged. */
 (function(){var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){try{localStorage.setItem('maakLang',q)}catch(e){}}
 var L=q||(function(){try{return localStorage.getItem('maakLang')}catch(e){return null}})()||'en'; /* English by default until the competition ends; Arabic is one tap away */window.MAAK_LANG=L;if(L!=='en')return;
-var D={"لو سمحت": "Excuse me", "حاضر": "OK, will do", "مش فاهم، اكتبلي": "I don't understand, write it for me", "عايز أودع فلوس": "I want to deposit money", "كشف حساب": "Account statement", "بدل فاقد": "Lost card replacement", "بطاقة ميزة": "Meeza card", "استلام": "Pickup", "مش شغالة": "It doesn't work", "فين الشباك؟": "Where is the counter?", "بكام؟": "How much?", "عندي ميعاد": "I have an appointment", "تليفون": "Phone", "مستشفى": "Hospital", "وعليكم السلام": "Hello to you too", "ممكن تعيد تاني؟": "Can you repeat that?", "الكارت ضاع": "I lost my card", "عايز أوقف الكارت": "I want to stop my card", "بدل تالف": "Damaged card replacement", "نسيت الرقم السري": "I forgot my PIN", "صورة البطاقة": "Copy of my ID", "توقيع": "Signature", "معايا البطاقة": "I have my ID", "دوري إمتى؟": "When is my turn?", "دقيقة واحدة": "One minute", "مع السلامة": "Goodbye", "أيوه": "Yes", "لأ": "No", "أنا محتاج مساعدة": "I need help", "انت محتاج مساعدة؟": "Do you need help?", "أنا أصم": "I'm deaf", "عايز أفتح حساب": "I want to open an account", "عايز أسحب فلوس": "I want to withdraw money", "أنا تعبان، عايز أشوف دكتور": "I'm sick, I want to see a doctor", "استنى": "Wait", "ساعد «معاك» يفهم الإشارة 🤟": "Help Maak understand sign language 🤟", "ساعد «معاك» يفهم الإشارة": "Help Maak understand sign language", "تطبيق مجاني للصم في البنك والمستشفى وأي مصلحة": "A free app for deaf people at the bank, the hospital and any office", "«معاك» تطبيق بيقرا إشارة الشخص الأصم ويوصّل كلامه للموظف. عشان يفهم أي حد، محتاج يشوف الجمل دي من ناس كتير.": "Maak reads a deaf person's signing and passes it to the staff. To understand anyone, it needs to see these sentences from many people.", "هتعمل ٣٥ جملة قصيرة قدام كاميرا الموبايل، كل جملة ٣ مرات. حوالي ١٥ دقيقة، وتقدر توقف وتكمّل بعدين.": "You'll sign 35 short sentences to the phone camera, 3 times each. About 15 minutes, and you can stop and continue later.", "الفيديو مش بيتسجل ولا بيخرج من موبايلك. بنبعت بس نقط حركة الإيد والوش.": "No video is recorded or leaves your phone. We send only hand and face movement points.", "يلا نبدأ": "Let's start", "موافقتك": "Your consent", "عندي ١٨ سنة أو أكتر": "I'm 18 or older", "موافق إن نقط حركة إيدي ووشي تتسجل وتتستخدم في تعليم «معاك» قراءة الإشارة. الفيديو نفسه مش بيتسجل.": "I agree that my hand and face movement points are recorded and used to teach Maak to read signs. The video itself is not recorded.", "تقدر تمسح كل اللي سجلته في أي وقت: ابعت رسالة واتساب على 01040444477 ومعاها الكود اللي هيظهرلك في الآخر.": "You can delete everything you recorded at any time: send a WhatsApp message to 01040444477 with the code you'll get at the end.", "عنك (اختياري)": "About you (optional)", "النوع": "Gender", "راجل": "Man", "ست": "Woman", "المحافظة": "Governorate", "اختار": "Choose", "الإيد اللي بتشتغل بيها": "The hand you sign with", "بشتغل بإيدي اليمين": "I sign with my right hand", "بإيدي الشمال": "With my left hand", "ضعيف السمع": "Hard of hearing", "سامع وبعرف إشارة": "Hearing and I know sign", "مطلوب": "Required", "افتح الكاميرا": "Open the camera", "بنجهّز الكاميرا…": "Getting the camera ready…", "بنجهّز الكاميرا… أول مرة بس بتاخد دقيقة": "Getting the camera ready… only the first time takes a minute", "حط الموبايل واقف، وخلّي باين من راسك لوسطك. ارفع إيدك، اعمل الجملة كلها، ونزّل إيدك.": "Stand the phone upright so you're visible from head to waist. Raise your hands, sign the whole sentence, then lower your hands.", "اعمل الجملة دي بالإشارة زي ما بتقولها في المصلحة": "Sign this sentence the way you would at an office", "ارفع إيدك وابدأ الجملة": "Raise your hands and start the sentence", "بسجّل…": "Recording…", "قصيرة أوي، جرّب تاني": "Too short, try again", "اتسجلت ✓ اعملها تاني": "Recorded ✓ sign it again", "تمام، الجملة اللي بعدها": "Done, next sentence", "اللي قبلها": "Previous", "مش عارفها": "I don't know it", "امسح آخر مرة": "Delete last take", "خلصت كده": "I'm done", "الكاميرا مش شغالة": "Camera isn't working", "مقدرناش نفتح الكاميرا. اسمح للصفحة تستخدم الكاميرا من إعدادات المتصفح، وبعدين جرّب تاني.": "We couldn't open the camera. Allow this page to use the camera in your browser settings, then try again.", "الموبايل ده مش قادر يشغّل قراءة الحركة. جرّب من Chrome أو موبايل تاني.": "This phone can't run movement reading. Try Chrome or another phone.", "شكراً جداً 🤟": "Thank you so much 🤟", "سجّلت": "You recorded", "جملة. ده هيساعد «معاك» يفهم الإشارة أحسن.": "sentences. This helps Maak understand signs better.", "الكود بتاعك (لو حبيت تمسح اللي سجلته):": "Your code (if you want to delete what you recorded):", "كمّل جمل تانية": "Record more sentences", "شارك الصفحة مع صاحبك": "Share this page with a friend", "اتنسخ اللينك ✓": "Link copied ✓", "ابعت الباقي": "Send the rest", "تسجيل لسه ما اتبعتش. اتأكد من النت ودوس «ابعت الباقي».": "A recording isn't sent yet. Check the internet and tap «Send the rest».", "كمّل من مكانك": "Continue where you stopped", "جملة": "Sentence", "القاهرة": "Cairo", "الجيزة": "Giza", "الإسكندرية": "Alexandria", "القليوبية": "Qalyubia", "الشرقية": "Sharqia", "الدقهلية": "Dakahlia", "الغربية": "Gharbia", "المنوفية": "Monufia", "البحيرة": "Beheira", "كفر الشيخ": "Kafr El Sheikh", "دمياط": "Damietta", "بورسعيد": "Port Said", "الإسماعيلية": "Ismailia", "السويس": "Suez", "الفيوم": "Fayoum", "بني سويف": "Beni Suef", "المنيا": "Minya", "أسيوط": "Assiut", "سوهاج": "Sohag", "قنا": "Qena", "الأقصر": "Luxor", "أسوان": "Aswan", "البحر الأحمر": "Red Sea", "الوادي الجديد": "New Valley", "مطروح": "Matrouh", "شمال سيناء": "North Sinai", "جنوب سيناء": "South Sinai", "أنا": "Me", "أصم": "Deaf", "من": "of"};var keys=Object.keys(D).filter(function(k){return k.length>=4}).sort(function(a,b){return b.length-a.length});
+var D={"لو سمحت":"Excuse me","حاضر":"OK, will do","مش فاهم، اكتبلي":"I don't understand, write it for me","عايز أودع فلوس":"I want to deposit money","كشف حساب":"Account statement","بدل فاقد":"Lost card replacement","بطاقة ميزة":"Meeza card","استلام":"Pickup","مش شغالة":"It doesn't work","فين الشباك؟":"Where is the counter?","بكام؟":"How much?","عندي ميعاد":"I have an appointment","تليفون":"Phone","مستشفى":"Hospital","وعليكم السلام":"Hello to you too","ممكن تعيد تاني؟":"Can you repeat that?","الكارت ضاع":"I lost my card","عايز أوقف الكارت":"I want to stop my card","بدل تالف":"Damaged card replacement","نسيت الرقم السري":"I forgot my PIN","صورة البطاقة":"Copy of my ID","توقيع":"Signature","معايا البطاقة":"I have my ID","دوري إمتى؟":"When is my turn?","دقيقة واحدة":"One minute","مع السلامة":"Goodbye","أيوه":"Yes","لأ":"No","أنا محتاج مساعدة":"I need help","انت محتاج مساعدة؟":"Do you need help?","أنا أصم":"I'm deaf","عايز أفتح حساب":"I want to open an account","عايز أسحب فلوس":"I want to withdraw money","أنا تعبان، عايز أشوف دكتور":"I'm sick, I want to see a doctor","استنى":"Wait","ساعد «معاك» يفهم الإشارة 🤟":"Help Maak understand sign language 🤟","ساعد «معاك» يفهم الإشارة":"Help Maak understand sign language","تطبيق مجاني للصم في البنك والمستشفى وأي مصلحة":"A free app for deaf people at the bank, the hospital and any office","«معاك» تطبيق بيقرا إشارة الشخص الأصم ويوصّل كلامه للموظف. عشان يفهم أي حد، محتاج يشوف الجمل دي من ناس كتير.":"Maak reads a deaf person's signing and passes it to the staff. To understand anyone, it needs to see these sentences from many people.","هتعمل ٣٥ جملة قصيرة قدام كاميرا الموبايل، كل جملة ٣ مرات. حوالي ١٥ دقيقة، وتقدر توقف وتكمّل بعدين.":"You'll sign 35 short sentences to the phone camera, 3 times each. About 15 minutes, and you can stop and continue later.","الفيديو مش بيتسجل ولا بيخرج من موبايلك. بنبعت بس نقط حركة الإيد والوش.":"No video is recorded or leaves your phone. We send only hand and face movement points.","يلا نبدأ":"Let's start","موافقتك":"Your consent","عندي ١٨ سنة أو أكتر":"I'm 18 or older","موافق إن نقط حركة إيدي ووشي تتسجل وتتستخدم في تعليم «معاك» قراءة الإشارة. الفيديو نفسه مش بيتسجل.":"I agree that my hand and face movement points are recorded and used to teach Maak to read signs. The video itself is not recorded.","عنك (اختياري)":"About you (optional)","النوع":"Gender","راجل":"Man","ست":"Woman","المحافظة":"Governorate","اختار":"Choose","الإيد اللي بتشتغل بيها":"The hand you sign with","بشتغل بإيدي اليمين":"I sign with my right hand","بإيدي الشمال":"With my left hand","ضعيف السمع":"Hard of hearing","سامع وبعرف إشارة":"Hearing and I know sign","مطلوب":"Required","افتح الكاميرا":"Open the camera","بنجهّز الكاميرا…":"Getting the camera ready…","بنجهّز الكاميرا… أول مرة بس بتاخد دقيقة":"Getting the camera ready… only the first time takes a minute","حط الموبايل واقف، وخلّي باين من راسك لوسطك. ارفع إيدك، اعمل الجملة كلها، ونزّل إيدك.":"Stand the phone upright so you're visible from head to waist. Raise your hands, sign the whole sentence, then lower your hands.","اعمل الجملة دي بالإشارة زي ما بتقولها في المصلحة":"Sign this sentence the way you would at an office","ارفع إيدك وابدأ الجملة":"Raise your hands and start the sentence","بسجّل…":"Recording…","قصيرة أوي، جرّب تاني":"Too short, try again","اتسجلت ✓ اعملها تاني":"Recorded ✓ sign it again","تمام، الجملة اللي بعدها":"Done, next sentence","اللي قبلها":"Previous","مش عارفها":"I don't know it","امسح آخر مرة":"Delete last take","خلصت كده":"I'm done","الكاميرا مش شغالة":"Camera isn't working","مقدرناش نفتح الكاميرا. اسمح للصفحة تستخدم الكاميرا من إعدادات المتصفح، وبعدين جرّب تاني.":"We couldn't open the camera. Allow this page to use the camera in your browser settings, then try again.","الموبايل ده مش قادر يشغّل قراءة الحركة. جرّب من Chrome أو موبايل تاني.":"This phone can't run movement reading. Try Chrome or another phone.","شكراً جداً 🤟":"Thank you so much 🤟","سجّلت":"You recorded","جملة. ده هيساعد «معاك» يفهم الإشارة أحسن.":"sentences. This helps Maak understand signs better.","الكود بتاعك (لو حبيت تمسح اللي سجلته):":"Your code (if you want to delete what you recorded):","كمّل جمل تانية":"Record more sentences","شارك الصفحة مع صاحبك":"Share this page with a friend","اتنسخ اللينك ✓":"Link copied ✓","ابعت الباقي":"Send the rest","تسجيل لسه ما اتبعتش. اتأكد من النت ودوس «ابعت الباقي».":"A recording isn't sent yet. Check the internet and tap «Send the rest».","كمّل من مكانك":"Continue where you stopped","جملة":"Sentence","القاهرة":"Cairo","الجيزة":"Giza","الإسكندرية":"Alexandria","القليوبية":"Qalyubia","الشرقية":"Sharqia","الدقهلية":"Dakahlia","الغربية":"Gharbia","المنوفية":"Monufia","البحيرة":"Beheira","كفر الشيخ":"Kafr El Sheikh","دمياط":"Damietta","بورسعيد":"Port Said","الإسماعيلية":"Ismailia","السويس":"Suez","الفيوم":"Fayoum","بني سويف":"Beni Suef","المنيا":"Minya","أسيوط":"Assiut","سوهاج":"Sohag","قنا":"Qena","الأقصر":"Luxor","أسوان":"Aswan","البحر الأحمر":"Red Sea","الوادي الجديد":"New Valley","مطروح":"Matrouh","شمال سيناء":"North Sinai","جنوب سيناء":"South Sinai","أنا":"Me","أصم":"Deaf","من":"of","إشارة قريباً":"Sign video coming","التالي":"Next","معاك":"Maak","الفيديو يفضل في الموبايل. نقط بس.":"The video stays on the phone. Dots only.","تقدر توقف وتكمّل بعدين":"You can stop and continue later","موبايل واقف":"Phone upright","من الراس للوسط":"Head to waist","ارفع ونزّل":"Raise, then lower","شكراً":"Thanks","فين تسكن":"Where you live","جرب الكاميرا تاني":"Try the camera again","رجوع":"Back","انسخ":"Copy","اتنسخ":"Copied","إشارة، موبايل، موظف":"Sign, phone, staff","تقدر تمسح التسجيل بعدين. احتفظ بالكود. مكان التواصل لسه مش جاهز.":"You can delete the recording later. Keep the code. The contact place isn't ready yet.","اختياري، تقدر تسيبه":"Optional, you can skip it","كل جملة":"Each one","شغّل تاني":"Play again","تخطي":"Skip"};var keys=Object.keys(D).filter(function(k){return k.length>=4}).sort(function(a,b){return b.length-a.length});
 var AD='٠١٢٣٤٥٦٧٨٩';function dg(t){return t.replace(/[٠-٩]/g,function(c){return AD.indexOf(c)}).replace(/،/g,',').replace(/؟/g,'?')}
 function tr(t){if(!t||!/[؀-ۿ]/.test(t))return dg(t||'');var k=t.trim();if(D[k]!=null)return t.replace(k,D[k]);var o=t.replace(/([0-9\u0660-\u0669]+) من ([0-9\u0660-\u0669]+)/g,'$1 of $2');for(var i=0;i<keys.length;i++){if(o.indexOf(keys[i])>-1)o=o.split(keys[i]).join(D[keys[i]])}if(/[\u0600-\u06FF]/.test(o.replace(/عربي/g,'')))return dg(t.replace(/([0-9\u0660-\u0669]+) من ([0-9\u0660-\u0669]+)/g,'$1 of $2'));return dg(o)}
 window.T=tr;var AT=['aria-label','placeholder','title','alt'];
@@ -15,146 +15,364 @@ var de=document.documentElement;de.lang='en';de.dir='ltr';var st=document.create
 var oc=window.confirm,oa=window.alert;window.confirm=function(m){return oc.call(window,tr(String(m)))};window.alert=function(m){return oa.call(window,tr(String(m)))};
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')node(m.target);else if(m.type==='attributes')node(m.target);else m.addedNodes.forEach(node)})}).observe(de,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
 document.addEventListener('DOMContentLoaded',function(){node(document.body);document.querySelectorAll('.langBtn,#langBtn').forEach(function(b){b.textContent='عربي'});document.querySelectorAll('.ms').forEach(function(e){if(e.textContent.trim()==='arrow_back')e.textContent='arrow_forward'});document.body.style.fontFamily='Inter,system-ui,sans-serif'});})();</script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ساعد «معاك» يفهم الإشارة</title>
 <meta name="description" content="سجّل جمل بلغة الإشارة المصرية عشان تطبيق «معاك» يتعلم يفهمها. الفيديو مش بيخرج من موبايلك.">
-<meta name="theme-color" content="#485e92">
+<meta name="theme-color" content="#14161c">
 <link rel="icon" href="../icons/maak-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block">
 <style>
-:root{--primary:#485e92;--on-primary:#fff;--pc:#dbe2ff;--on-pc:#324574;
- --surface:#faf8ff;--low:#f4f3fa;--card:#fff;--on:#1a1b21;--var:#44464f;--outline:#c6c8d2;
- --good:#1d5b2c;--good-c:#d7f0dd;--err:#b3261e;--rec:#b3261e;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--primary:#b0c6ff;--on-primary:#152e60;--pc:#2e4578;--on-pc:#d9e2ff;
- --surface:#121318;--low:#1a1b21;--card:#1e1f25;--on:#e2e2e9;--var:#c5c6d0;--outline:#44464f;--good:#9ee2b0;--good-c:#1f4a2b;--err:#f2b8b5;--rec:#ffb4ab;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--low);color:var(--on);font-family:"Noto Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.55}
-button,input,select{font:inherit;color:inherit}
-.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;display:inline-block;direction:ltr;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";font-size:24px;width:1em;overflow:hidden;flex:none}
-main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:20px}
-.hero{display:flex;align-items:center;gap:14px}
-.hero img{width:48px;height:48px;border-radius:14px}
-.hero h1{margin:0;font-size:22px;font-weight:600}
-.hero p{margin:0;color:var(--var);font-size:14px}
-.card{background:var(--card);border:1px solid var(--outline);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.row{display:flex;align-items:flex-start;gap:12px}
-.row .ms{color:var(--primary)}
-h2{margin:0;font-size:18px;font-weight:600}
-p{margin:0}
-.muted{color:var(--var);font-size:14px}
-.btn{min-height:48px;border:0;border-radius:24px;background:var(--primary);color:var(--on-primary);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;font-size:16px;font-weight:500;cursor:pointer;width:100%}
-.btn[disabled]{opacity:.38;cursor:not-allowed}
-.btn.tonal{background:var(--pc);color:var(--on-pc)}
-.btn.text{background:transparent;color:var(--primary);width:auto;padding:0 12px}
-.check{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--outline);border-radius:12px;background:var(--card);cursor:pointer;text-align:start;width:100%}
-.check .box{width:24px;height:24px;border:2px solid var(--var);border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
-.check[aria-checked="true"]{border-color:var(--primary)}
-.check[aria-checked="true"] .box{background:var(--primary);border-color:var(--primary)}
-.check[aria-checked="true"] .box::after{content:"check";font-family:"Material Symbols Rounded";color:var(--on-primary);font-size:18px;line-height:1}
-.req{color:var(--err);font-size:13px;margin-inline-start:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:40px;border:1px solid var(--outline);border-radius:20px;background:var(--card);padding:0 16px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--pc);border-color:var(--pc);color:var(--on-pc);font-weight:500}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--var)}
-select{min-height:48px;border:1px solid var(--outline);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;color:var(--on)}
-.progress{display:flex;align-items:center;gap:12px}
-.bar{flex:1;height:4px;border-radius:2px;background:var(--outline);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--primary);width:0;transition:width .3s}
-.sent{font-size:24px;font-weight:600;text-align:center;margin:4px 0}
-.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4}
-.stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.pill{position:absolute;top:12px;inset-inline:12px;margin:auto;width:max-content;max-width:calc(100% - 24px);background:rgba(0,0,0,.6);color:#fff;border-radius:16px;padding:6px 14px;font-size:15px;display:flex;align-items:center;gap:8px}
-.pill.rec{background:var(--rec);color:#fff}
-.pill.ok{background:#1d5b2c;color:#fff}
-.dots{display:flex;gap:8px;justify-content:center}
-.dots span{width:12px;height:12px;border-radius:6px;border:2px solid var(--outline)}
-.dots span.on{background:var(--primary);border-color:var(--primary)}
-.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.code{font-size:28px;font-weight:700;letter-spacing:4px;direction:ltr;text-align:center}
-.done{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.done .big{width:72px;height:72px;border-radius:36px;background:var(--good-c);color:var(--good);display:flex;align-items:center;justify-content:center}
-.done .big .ms{font-size:40px}
-.err{color:var(--err);font-size:14px;display:flex;gap:6px;align-items:center}
+:root{
+  --bg:#f4f6fc;--ink:#14161c;--muted:#45474f;--line:#c6c8d2;--card:#fff;
+  --blue:#d6e4ff;--blue-ink:#2f4c8f;--peach:#ffe3cc;--peach-ink:#9a4a00;
+  --lilac:#e7deff;--lilac-ink:#6741d9;--green:#d3f2de;--green-ink:#1e6b3a;
+  --red:#b3261e;--red-bg:#f8d2d0;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121318;--ink:#e2e2e9;--muted:#c5c6d0;--line:#44464f;--card:#1e1f25;color-scheme:dark}
+  body{background:#0c0d12}
+  .go{background:#e2e2e9;color:#14161c}
+  .go .ms{color:#14161c}
+  .go:disabled{background:#2c2e36;color:#8d909a}
+  .go:disabled .ms{color:#8d909a}
+  .step i.on{background:#e2e2e9}
+  .sheet .panel{background:#1e1f25}
+  .gv{background:#121318;color:#e2e2e9}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:#e7ebf6;color:var(--ink);font-family:"Noto Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.4}
+button{font:inherit;color:inherit;touch-action:manipulation}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;display:inline-flex;align-items:center;justify-content:center;direction:ltr;font-feature-settings:"liga";width:1em;height:1em;overflow:hidden;flex:none;user-select:none}
+html[dir="rtl"] .fliprtl{transform:scaleX(-1)}
+.phone{width:min(430px,100%);margin:0 auto;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 1px #dde3f4}
+.bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;flex:none}
+.bar img{width:36px;height:36px;border-radius:10px}
+.bar strong{font-size:20px;font-weight:700}
+.bar .sp{flex:1}
+.ib{width:48px;height:48px;border:0;border-radius:24px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.ib .ms{font-size:28px}
+.langBtn{height:40px;border:0;background:transparent;color:var(--blue-ink);font-weight:700;font-size:15px;padding:0 8px;cursor:pointer}
+.step{display:flex;gap:6px;justify-content:center;padding:0 0 8px;flex:none}
+.step[hidden]{display:none!important}
+.step i{width:8px;height:8px;border-radius:4px;background:var(--line);display:block}
+.step i.on{width:22px;background:#14161c}
+section{flex:1;display:flex;flex-direction:column;gap:12px;padding:0 16px calc(12px + env(safe-area-inset-bottom))}
+section[hidden]{display:none!important}
+.slot{position:relative;border-radius:28px;background:#14161c;padding:12px 22px 40px;display:flex;flex-direction:column}
+.slot::before,.slot::after{content:"";position:absolute;top:10px;bottom:10px;width:12px;background:radial-gradient(circle,#f4f6fc 3px,transparent 3.6px);background-size:12px 20px;background-repeat:repeat-y}
+.slot::before{inset-inline-start:5px}.slot::after{inset-inline-end:5px}
+.slot.tall{width:min(280px,86vw);margin-inline:auto;aspect-ratio:3/4}
+.slot.wide{width:100%;min-height:168px}
+.slot .pic{background:#fff;border-radius:18px;flex:1;min-height:120px;display:grid;place-items:center;overflow:hidden;border:2px dashed #c6c8d2}
+.slot .pic svg,.slot .pic .story{width:100%;height:100%}
+.soon{position:absolute;bottom:8px;left:0;right:0;margin:0;display:flex;justify-content:center;pointer-events:none}
+.soon span:last-child,.soon{color:#fff;font-size:13px;font-weight:700}
+.soon .lab{display:inline-flex;align-items:center;gap:6px;background:#14161c;border-radius:12px;padding:4px 10px}
+.soon .ms{font-size:18px;color:#fff}
+.slot.live{padding:0;background:#111;overflow:hidden}
+.slot.live::before,.slot.live::after,.slot.live .pic,.slot.live .soon{display:none}
+.slot.live video{width:100%;height:100%;object-fit:contain;background:#111;display:block}
+.replay{position:absolute;inset:0;margin:auto;width:72px;height:72px;border:0;border-radius:36px;background:#fff;color:#14161c;display:grid;place-items:center;cursor:pointer;z-index:2}
+.replay .ms{font-size:40px}
+.replay[hidden]{display:none!important}
+.cap{margin:0;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-wrap:pretty}
+.cap.sent{font-size:18px;font-weight:700;color:var(--ink)}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.go{min-height:64px;width:100%;border:0;border-radius:32px;background:#14161c;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:0 18px}
+.go .ms{font-size:28px;color:#fff}
+.go:disabled{background:#d5d8e2;color:#fff;cursor:not-allowed}
+.go:disabled .ms{color:#fff}
+.go.soft{background:var(--peach);color:#14161c}
+.go.soft .ms{color:var(--peach-ink)}
+.go:focus-visible,.ib:focus-visible,.choice:focus-visible,.agree:focus-visible,.sq:focus-visible,.gv:focus-visible,.langBtn:focus-visible,.replay:focus-visible{outline:3px solid var(--blue-ink);outline-offset:2px}
+.poster{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;padding:8px}
+.poster .row{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.poster b{font-size:64px;line-height:.9;font-weight:700;color:#14161c}
+.poster small{display:block;text-align:center;font-size:14px;font-weight:700;color:var(--muted)}
+.times{display:flex;gap:8px}
+.times i{width:22px;height:22px;border-radius:11px;background:var(--blue-ink);display:block}
+.story{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;padding:8px}
+.story.col{flex-direction:column;gap:2px}
+.beat{position:relative;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;flex:none}
+.beat .ms{font-size:40px}
+.beat.xl{width:108px;height:108px;border-radius:32px}
+.beat.xl .ms{font-size:68px}
+.beat.blue{background:var(--blue);color:var(--blue-ink)}
+.beat.peach{background:var(--peach);color:var(--peach-ink)}
+.beat.green{background:var(--green);color:var(--green-ink)}
+.beat.lilac{background:var(--lilac);color:var(--lilac-ink)}
+.beat.red{background:var(--red-bg);color:var(--red)}
+.beat .n{position:absolute;bottom:2px;inset-inline-end:6px;font-size:22px;line-height:1;color:#14161c}
+.beat.crack::after{content:"";position:absolute;left:14%;right:14%;top:50%;height:4px;background:var(--red);border-radius:2px;transform:rotate(-24deg)}
+.story .arr{font-size:28px;color:#14161c;width:28px;height:28px}
+.mini{position:absolute;bottom:2px;inset-inline-end:2px;width:22px!important;height:22px!important;font-size:16px!important;background:#fff;border-radius:11px;color:#14161c}
+.agree{display:grid;grid-template-columns:84px 1fr 36px;gap:10px;align-items:center;width:100%;min-height:108px;padding:12px;border-radius:22px;border:3px solid var(--line);background:var(--card);text-align:start;cursor:pointer;color:#14161c}
+.agree .art{width:84px;height:84px;border-radius:20px;display:grid;place-items:center;background:var(--blue)}
+.agree .art .age{font-size:40px;font-weight:700;line-height:1;color:var(--blue-ink)}
+.agree .txt{font-size:14px;font-weight:500;line-height:1.35}
+.agree .req{display:inline-block;margin-inline-start:6px;color:var(--red);font-size:12px;font-weight:700}
+.tick{width:32px;height:32px;border-radius:16px;border:2px solid #757780;background:#fff;display:grid;place-items:center}
+.agree[aria-checked="true"]{border-color:var(--green-ink);background:var(--green)}
+.agree[aria-checked="true"] .tick{background:var(--green-ink);border-color:var(--green-ink)}
+.agree[aria-checked="true"] .tick::after,.choice[aria-pressed="true"] .tick::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg);margin-top:-2px}
+.hold{display:flex;align-items:center;gap:10px;padding:12px;border:2px dashed var(--line);border-radius:20px;background:var(--card)}
+.hold .ms{font-size:32px;color:var(--peach-ink);background:var(--peach);width:48px;height:48px;border-radius:16px}
+.hold p{margin:0;font-size:14px;font-weight:500;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{position:relative;border:3px solid transparent;border-radius:22px;min-height:108px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#14161c}
+.choice .ms{font-size:40px}
+.duo{display:flex;align-items:center;gap:2px}
+.duo .ms{font-size:28px}
+.choice .lab{font-size:13px;font-weight:700;text-align:center;line-height:1.25}
+.choice .tick{position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:13px}
+.who .choice:nth-child(1){background:var(--blue)}
+.who .choice:nth-child(2){background:var(--peach)}
+.who .choice:nth-child(3){background:var(--lilac)}
+.pair .choice:nth-child(1){background:var(--blue)}
+.pair .choice:nth-child(2){background:var(--peach)}
+.choice[aria-pressed="true"]{border-color:#14161c}
+.choice[aria-pressed="true"] .tick{background:#14161c;border-color:#14161c}
+.hand.l{transform:scaleX(-1)}
+.loc{min-height:72px;border:2px dashed var(--line);border-radius:22px;background:var(--card);display:flex;align-items:center;gap:10px;padding:8px 14px;width:100%;cursor:pointer;text-align:start;color:#14161c}
+.loc .ms{font-size:36px;color:var(--blue-ink)}
+.loc b{font-size:16px;font-weight:700}
+.loc.set{border-style:solid;border-color:#14161c;background:var(--blue)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none!important}
+.sheet .panel{background:#fff;width:min(430px,100%);max-height:min(78dvh,640px);overflow:auto;border-radius:24px 24px 0 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.gv{width:100%;min-height:56px;border:0;border-radius:16px;background:#f4f6fc;margin:4px 0;font-weight:700;font-size:18px;text-align:start;padding:0 16px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.gv[aria-pressed="true"]{background:var(--blue)}
+.gv .ms{font-size:22px}
+.prog{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.prog b{font-size:40px;line-height:1;font-weight:700}
+.prog span{font-size:20px;color:var(--muted);font-weight:700}
+.barline{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.barline i{display:block;height:100%;width:0;background:var(--blue-ink);border-radius:4px}
+.bar{position:sticky;top:0;z-index:6;background:var(--bg)}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:#111;aspect-ratio:3/4;width:min(100%,calc(40vh * .75));max-height:40vh;margin-inline:auto}
+#sentSlot{position:sticky;top:56px;z-index:5}
+#poseSlot{min-height:0;padding:8px 18px 34px}
+#poseSlot .pic{min-height:0;border:0;background:#fff;overflow:visible;padding:12px 6px 30px}
+.stage video#v{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.stage.onrec{box-shadow:inset 0 0 0 5px var(--red)}
+.pill{position:absolute;top:10px;inset-inline:10px;margin-inline:auto;width:max-content;max-width:calc(100% - 20px);background:rgba(0,0,0,.62);color:#fff;border-radius:16px;padding:6px 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;z-index:2}
+.pill .ms{font-size:22px;color:#fff}
+.pill.rec{background:var(--red)}
+.pill.ok{background:var(--green-ink)}
+#react{position:absolute;bottom:10px;inset-inline-start:10px;width:92px;height:154px;border-radius:16px;overflow:hidden;border:3px solid #fff;z-index:3;background:#111}
+#react[hidden]{display:none!important}
+#good{width:100%;height:100%;object-fit:cover;display:block}
+.okmark{position:absolute;top:6px;inset-inline-end:6px;width:28px;height:28px;border-radius:14px;background:var(--green-ink);display:grid;place-items:center}
+.okmark .ms{font-size:20px;color:#fff}
+.camerr{position:absolute;inset:0;background:#14161c;color:#fff;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.camerr[hidden]{display:none!important}
+.camerr>.ms{font-size:64px;color:#fff;width:64px;height:64px}
+.camerr p{margin:0;font-size:15px;font-weight:500}
+.camerr .go{background:#fff;color:#14161c;min-height:56px}
+.camerr .go .ms{color:#14161c;font-size:26px}
+.dots{display:flex;gap:10px;justify-content:center}
+.dots span{width:18px;height:18px;border-radius:9px;border:3px solid var(--line);background:transparent}
+.dots span.on{background:var(--green-ink);border-color:var(--green-ink)}
+.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.poses div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.poses small{font-size:12px;font-weight:700;color:var(--muted);line-height:1.25}
+.posephone,.updown{display:flex;align-items:center;justify-content:center;gap:8px;height:64px}
+.posephone .ms{font-size:36px;width:36px;height:36px}
+.phbad,.phok{position:relative;display:inline-flex}
+.posephone .bad{transform:rotate(90deg);color:var(--red)}
+.posephone .no,.posephone .yes{position:absolute;font-size:16px;width:16px;height:16px;background:#fff;border-radius:8px}
+.posephone .no{color:var(--red);top:-4px;inset-inline-end:-6px}
+.posephone .yes{color:var(--green-ink);bottom:-2px;inset-inline-end:-6px}
+.finder{width:76px;height:52px;border:3px solid #14161c;border-radius:12px;overflow:hidden;display:flex;justify-content:center;background:#fff}
+.fig{width:26px;height:78px;margin-top:2px;background:radial-gradient(circle at 50% 11px,#2f4c8f 9px,transparent 10px),linear-gradient(#2f4c8f,#2f4c8f);background-size:26px 26px,18px 40px;background-position:center 0,center 20px;background-repeat:no-repeat}
+.updown .ms{font-size:30px;width:30px;height:30px;color:var(--blue-ink)}
+.handwrap{position:relative;display:inline-flex}
+.handwrap.l{transform:scaleX(-1)}
+.handwrap::after{content:"";position:absolute;width:12px;height:12px;border-radius:6px;background:#2f4c8f;top:0;left:-2px}
+.row3{display:flex;gap:8px}
+.sq{flex:1;min-height:72px;border:0;border-radius:20px;background:var(--card);color:#14161c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px;border:2px solid var(--line)}
+.sq .ms{font-size:28px}
+.pairico{display:flex;align-items:center}
+.pairico .ms{font-size:26px;width:26px;height:26px}
+.sq small{font-size:12px;font-weight:700;line-height:1.2;text-align:center}
+.sq:disabled{opacity:.35;cursor:not-allowed}
+.sq .miniico{width:36px;height:28px}
+.code{margin:0;font-size:36px;font-weight:700;letter-spacing:.12em;direction:ltr;text-align:center;line-height:1.2}
+.huge{margin:0;text-align:center;font-size:64px;line-height:1;font-weight:700}
+.err{color:var(--red);font-size:14px;font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center;margin:0;text-align:center}
 [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .go:active{transform:none}
+}
 </style>
 </head>
 <body>
-<main>
-  <div class="hero">
-    <img src="../icons/maak-192.png" alt="">
-    <div><h1>ساعد «معاك» يفهم الإشارة 🤟</h1><p>تطبيق مجاني للصم في البنك والمستشفى وأي مصلحة</p></div>
-    <button class="btn text langBtn" style="width:auto;min-height:40px;margin-inline-start:auto;font-weight:700" onclick="try{localStorage.setItem('maakLang',window.MAAK_LANG==='en'?'ar':'en')}catch(e){};var u=new window.URL(location.href);u.searchParams.delete('lang');location.href=u.href">English</button>
-  </div>
+<div class="phone">
+  <header class="bar">
+    <button type="button" class="ib" id="back" hidden aria-label="رجوع"><span class="ms fliprtl">chevron_left</span></button>
+    <img src="../icons/maak-192.png" alt="" width="36" height="36">
+    <strong>معاك</strong>
+    <span class="sp"></span>
+    <button type="button" class="langBtn" id="langBtn" onclick="try{localStorage.setItem('maakLang',window.MAAK_LANG==='en'?'ar':'en')}catch(e){};var u=new window.URL(location.href);u.searchParams.delete('lang');location.href=u.href">English</button>
+  </header>
+  <div class="step" id="stepDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
-  <!-- 0: what and why -->
-  <section id="s0" class="card">
-    <div class="row"><span class="ms">sign_language</span><p>«معاك» تطبيق بيقرا إشارة الشخص الأصم ويوصّل كلامه للموظف. عشان يفهم أي حد، محتاج يشوف الجمل دي من ناس كتير.</p></div>
-    <div class="row"><span class="ms">videocam</span><p>هتعمل ٣٥ جملة قصيرة قدام كاميرا الموبايل، كل جملة ٣ مرات. حوالي ١٥ دقيقة، وتقدر توقف وتكمّل بعدين.</p></div>
-    <div class="row"><span class="ms">lock</span><p>الفيديو مش بيتسجل ولا بيخرج من موبايلك. بنبعت بس نقط حركة الإيد والوش.</p></div>
-    <button class="btn" id="go1"><span class="ms">arrow_back</span>يلا نبدأ</button>
+  <section id="what">
+    <div class="slot tall">
+      <div class="pic" id="picWhat"></div>
+      <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
+    </div>
+    <p class="cap">إشارة، موبايل، موظف</p>
+    <div class="dock"><button type="button" class="go" id="goWhat"><span class="ms fliprtl" id="goWhatI">arrow_forward</span><span id="goWhatTx">يلا نبدأ</span></button></div>
   </section>
 
-  <!-- 1: consent + optional info -->
-  <section id="s1" class="card" hidden>
-    <h2>موافقتك</h2>
-    <button class="check" role="checkbox" aria-checked="false" data-c="adult"><span class="box" aria-hidden="true"></span><span>عندي ١٨ سنة أو أكتر<span class="req">مطلوب</span></span></button>
-    <button class="check" role="checkbox" aria-checked="false" data-c="train"><span class="box" aria-hidden="true"></span><span>موافق إن نقط حركة إيدي ووشي تتسجل وتتستخدم في تعليم «معاك» قراءة الإشارة. الفيديو نفسه مش بيتسجل.<span class="req">مطلوب</span></span></button>
-    <p class="muted">تقدر تمسح كل اللي سجلته في أي وقت: ابعت رسالة واتساب على 01040444477 ومعاها الكود اللي هيظهرلك في الآخر.</p>
-    <h2 style="margin-top:8px">عنك (اختياري)</h2>
-    <div class="chips" data-m="who" aria-label="أنا">
-      <button class="chip" aria-pressed="false" data-v="deaf">أصم</button>
-      <button class="chip" aria-pressed="false" data-v="hoh">ضعيف السمع</button>
-      <button class="chip" aria-pressed="false" data-v="hearing">سامع وبعرف إشارة</button>
+  <section id="how" hidden>
+    <div class="slot tall">
+      <div class="pic"><div class="poster">
+        <div class="row"><div><b>٣٥</b><small>جملة</small></div><div><b>×٣</b><small>كل جملة</small></div></div>
+        <div class="row"><div><b>١٥</b><small><span class="ms" style="font-size:22px;width:22px;height:22px;color:#2f4c8f">schedule</span></small></div>
+          <div class="times" aria-hidden="true"><i></i><i></i><i></i></div></div>
+        <div class="row" aria-hidden="true"><span class="ms" style="font-size:32px;color:#9a4a00">pause</span><span class="ms fliprtl" style="font-size:28px">arrow_forward</span><span class="ms" style="font-size:32px;color:#1e6b3a">play_arrow</span></div>
+      </div></div>
+      <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
     </div>
-    <div class="chips" data-m="sex" aria-label="النوع">
-      <button class="chip" aria-pressed="false" data-v="m">راجل</button>
-      <button class="chip" aria-pressed="false" data-v="f">ست</button>
-    </div>
-    <div class="chips" data-m="hand" aria-label="الإيد اللي بتشتغل بيها">
-      <button class="chip" aria-pressed="false" data-v="r">بشتغل بإيدي اليمين</button>
-      <button class="chip" aria-pressed="false" data-v="l">بإيدي الشمال</button>
-    </div>
-    <label class="f">المحافظة
-      <select id="gov"><option value="">اختار</option></select></label>
-    <button class="btn" id="go2" disabled><span class="ms">videocam</span>افتح الكاميرا</button>
+    <p class="cap">تقدر توقف وتكمّل بعدين</p>
+    <div class="dock"><button type="button" class="go" id="goHow"><span class="ms fliprtl">arrow_forward</span><span>التالي</span></button></div>
   </section>
 
-  <!-- 2: record -->
-  <section id="s2" hidden style="display:flex;flex-direction:column;gap:12px">
-    <div class="progress"><span class="muted" id="count"></span><div class="bar"><i id="barFill"></i></div></div>
-    <p class="muted" style="text-align:center">اعمل الجملة دي بالإشارة زي ما بتقولها في المصلحة</p>
-    <p class="sent" id="sentence"></p>
-    <div class="stage">
+  <section id="priv" hidden>
+    <div class="slot tall">
+      <div class="pic" id="picPriv"></div>
+      <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
+    </div>
+    <p class="cap">الفيديو يفضل في الموبايل. نقط بس.</p>
+    <div class="dock"><button type="button" class="go" id="goPriv"><span class="ms fliprtl">arrow_forward</span><span>التالي</span></button></div>
+  </section>
+
+  <section id="yes" hidden>
+    <div class="slot tall">
+      <div class="pic" id="picYes"></div>
+      <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
+    </div>
+    <button type="button" class="agree" data-c="adult" role="checkbox" aria-checked="false">
+      <span class="art"><b class="age">١٨</b></span>
+      <span class="txt">عندي ١٨ سنة أو أكتر<span class="req">مطلوب</span></span>
+      <span class="tick" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="agree" data-c="train" role="checkbox" aria-checked="false">
+      <span class="art" id="artDots"></span>
+      <span class="txt">موافق إن نقط حركة إيدي ووشي تتسجل وتستخدم في تعليم «معاك» قراءة الإشارة. الفيديو نفسه مش بيتسجل.<span class="req">مطلوب</span></span>
+      <span class="tick" aria-hidden="true"></span>
+    </button>
+    <div class="hold">
+      <span class="ms">mail</span>
+      <p>تقدر تمسح التسجيل بعدين. احتفظ بالكود. مكان التواصل لسه مش جاهز.</p>
+    </div>
+    <div class="dock"><button type="button" class="go" id="goYes" disabled><span class="ms fliprtl">arrow_forward</span><span>التالي</span></button></div>
+  </section>
+
+  <section id="you" hidden>
+    <div class="slot wide">
+      <div class="pic" id="picYou"></div>
+      <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
+    </div>
+    <p class="cap">اختياري، تقدر تسيبه</p>
+    <div class="grid3 who" data-m="who" role="group" aria-label="أنا">
+      <button type="button" class="choice" data-v="deaf" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="ms">sign_language</span><span class="lab">أصم</span></button>
+      <button type="button" class="choice" data-v="hoh" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="ms">hearing</span><span class="lab">ضعيف السمع</span></button>
+      <button type="button" class="choice" data-v="hearing" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="duo"><span class="ms">hearing</span><span class="ms">sign_language</span></span><span class="lab">سامع وبعرف إشارة</span></button>
+    </div>
+    <div class="grid2 pair" data-m="sex" role="group" aria-label="النوع">
+      <button type="button" class="choice" data-v="m" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="ms">man</span><span class="lab">راجل</span></button>
+      <button type="button" class="choice" data-v="f" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="ms">woman</span><span class="lab">ست</span></button>
+    </div>
+    <div class="grid2 pair" data-m="hand" role="group" aria-label="الإيد اللي بتشتغل بيها">
+      <button type="button" class="choice" data-v="r" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="handwrap"><span class="ms">back_hand</span></span><span class="lab">بشتغل بإيدي اليمين</span></button>
+      <button type="button" class="choice" data-v="l" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span class="handwrap l"><span class="ms">back_hand</span></span><span class="lab">بإيدي الشمال</span></button>
+    </div>
+    <button type="button" class="loc" id="openGov"><span class="ms">location_on</span><b id="govLab">فين تسكن</b></button>
+    <div class="dock"><button type="button" class="go" id="goCam"><span class="ms">videocam</span><span>افتح الكاميرا</span></button></div>
+  </section>
+
+  <section id="rec" hidden>
+    <div class="prog" dir="ltr"><b id="nNow"></b><span>/</span><span id="nAll"></span></div>
+    <div class="barline" aria-hidden="true"><i id="barFill"></i></div>
+    <div class="slot wide" id="sentSlot">
+      <div class="pic" id="sentPic"></div>
+      <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
+    </div>
+    <p class="cap sent" id="sentence"></p>
+    <div class="stage" id="stage">
       <video id="v" playsinline muted autoplay></video>
+      <div id="react" hidden>
+        <video id="good" src="../clips/kg_kwayes.mp4" muted playsinline preload="none"></video>
+        <span class="okmark" aria-hidden="true"><span class="ms">check</span></span>
+      </div>
       <span class="pill" id="pill"><span class="ms">hourglass_top</span><span>بنجهّز الكاميرا…</span></span>
+      <div id="camErr" class="camerr" hidden>
+        <span class="ms">videocam_off</span>
+        <p></p>
+        <button type="button" class="go" id="camRetry"><span class="ms">refresh</span><span>جرب الكاميرا تاني</span></button>
+      </div>
     </div>
     <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-    <p class="muted" style="text-align:center">حط الموبايل واقف، وخلّي باين من راسك لوسطك. ارفع إيدك، اعمل الجملة كلها، ونزّل إيدك.</p>
-    <p class="err" id="camErr" hidden><span class="ms">error</span><span></span></p>
-    <div class="actions">
-      <button class="btn text" id="prev"><span class="ms">arrow_forward</span>اللي قبلها</button>
-      <button class="btn text" id="undo" hidden><span class="ms">undo</span>امسح آخر مرة</button>
-      <button class="btn text" id="skip">مش عارفها<span class="ms">arrow_back</span></button>
+    <div class="slot wide" id="poseSlot">
+    <div class="pic">
+    <div class="poses">
+      <div>
+        <div class="posephone"><span class="phbad"><span class="ms bad">smartphone</span><span class="ms no">close</span></span><span class="phok"><span class="ms">smartphone</span><span class="ms yes">check</span></span></div>
+        <small>موبايل واقف</small>
+      </div>
+      <div>
+        <div class="finder"><span class="fig"></span></div>
+        <small>من الراس للوسط</small>
+      </div>
+      <div>
+        <div class="updown"><span class="ms">arrow_upward</span><span class="ms">front_hand</span><span class="ms">arrow_downward</span></div>
+        <small>ارفع ونزّل</small>
+      </div>
     </div>
-    <button class="btn tonal" id="finish"><span class="ms">check_circle</span>خلصت كده</button>
+    </div>
+    <p class="soon"><span class="lab"><span class="ms">videocam</span><span>إشارة قريباً</span></span></p>
+    </div>
+    <div class="row3">
+      <button type="button" class="sq" id="prev" aria-label="اللي قبلها"><span class="ms fliprtl">chevron_left</span><small>اللي قبلها</small></button>
+      <button type="button" class="sq" id="skip" aria-label="مش عارفها"><span class="pairico"><span class="ms">question_mark</span><span class="ms fliprtl">arrow_forward</span></span><small>مش عارفها</small></button>
+      <button type="button" class="sq" id="undo" hidden aria-label="امسح آخر مرة"><span class="ms">undo</span><small>امسح آخر مرة</small></button>
+    </div>
+    <button type="button" class="go soft" id="finish"><span class="ms">check</span><span>خلصت كده</span></button>
   </section>
 
-  <!-- 3: done -->
-  <section id="s3" class="card" hidden>
-    <div class="done">
-      <div class="big"><span class="ms">favorite</span></div>
-      <h2>شكراً جداً 🤟</h2>
-      <p id="doneCount"></p>
-      <p class="muted">الكود بتاعك (لو حبيت تمسح اللي سجلته):</p>
-      <p class="code" id="code"></p>
-      <p class="err" id="pending" hidden><span class="ms">cloud_off</span><span></span></p>
-      <button class="btn tonal" id="retry" hidden><span class="ms">cloud_upload</span>ابعت الباقي</button>
-      <button class="btn" id="share"><span class="ms">share</span>شارك الصفحة مع صاحبك</button>
-      <button class="btn text" id="more">كمّل جمل تانية</button>
+  <section id="done" hidden>
+    <div class="slot tall live" id="thanksSlot">
+      <video id="thanks" src="../clips/kg_shokran.mp4" muted playsinline loop preload="none"></video>
+      <button type="button" class="replay" id="replay" hidden aria-label="شغّل تاني"><span class="ms">play_arrow</span></button>
     </div>
+    <p class="cap">شكراً</p>
+    <p class="huge" id="doneBig"></p>
+    <p class="cap" id="doneCount"></p>
+    <p class="cap">الكود بتاعك (لو حبيت تمسح اللي سجلته):</p>
+    <p class="code" id="code"></p>
+    <button type="button" class="sq" id="copy" aria-label="انسخ"><span class="ms">content_copy</span><small>انسخ</small></button>
+    <div class="hold">
+      <span class="ms">mail</span>
+      <p>تقدر تمسح التسجيل بعدين. احتفظ بالكود. مكان التواصل لسه مش جاهز.</p>
+    </div>
+    <p class="err" id="pending" hidden><span class="ms">cloud_off</span><span></span></p>
+    <button type="button" class="go soft" id="retry" hidden><span class="ms">cloud_upload</span><span>ابعت الباقي</span></button>
+    <button type="button" class="go" id="share"><span class="ms">share</span><span>شارك الصفحة مع صاحبك</span></button>
+    <button type="button" class="go soft" id="more"><span class="ms">add</span><span>كمّل جمل تانية</span></button>
   </section>
-</main>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="فين تسكن">
+  <div class="panel" id="govList"></div>
+</div>
+
 <script src="../deep/deep.js"></script>
 <script>
 const SB='https://lkvdivexgzhavuijydsb.supabase.co',KEY='sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0';
@@ -170,15 +388,121 @@ const S=store.get('maak_try',null)||{session:newCode(),consent:null,meta:{},i:0,
 const save=()=>store.set('maak_try',S);
 const queue=()=>store.get('maak_try_q',[]);
 
+/* Picture posters. One icon language: blue bank/phone, green money/yes, peach card, red stop, lilac health. */
+function story(items,col){
+  const h=items.map(it=>{
+    if(it.arr){
+      const name=it.arr==='up'?'arrow_upward':it.arr==='down'?'arrow_downward':'arrow_forward';
+      const flip=it.arr==='right'?' fliprtl':'';
+      return `<span class="ms arr${flip}">${name}</span>`;
+    }
+    return `<div class="beat ${it.t||'blue'}${it.xl?' xl':''}${it.crack?' crack':''}"><span class="ms">${it.i}</span>${it.lock?'<span class="ms mini">lock</span>':''}${it.n?`<b class="n">${it.n}</b>`:''}</div>`;
+  }).join('');
+  return `<div class="story${col?' col':''}">${h}</div>`;
+}
+const PIC=[
+  [{i:'waving_hand',t:'peach'},{i:'person',t:'blue'}],
+  [{i:'thumb_up',t:'green',xl:1}],
+  [{i:'question_mark',t:'lilac'},{i:'edit',t:'blue'}],
+  [{i:'payments',t:'green'},{arr:'down'},{i:'account_balance',t:'blue'}],
+  [{i:'receipt_long',t:'blue',xl:1},{i:'account_balance',t:'blue'}],
+  [{i:'credit_card_off',t:'peach'},{arr:'right'},{i:'credit_card',t:'green'}],
+  [{i:'credit_card',t:'green',xl:1}],
+  [{i:'account_balance',t:'blue'},{i:'back_hand',t:'peach'},{i:'credit_card',t:'green'}],
+  [{i:'credit_card',t:'peach'},{i:'cancel',t:'red'}],
+  [{i:'pin_drop',t:'blue'},{i:'support_agent',t:'peach'},{i:'question_mark',t:'lilac'}],
+  [{i:'payments',t:'green'},{i:'question_mark',t:'lilac'}],
+  [{i:'calendar_month',t:'peach',xl:1}],
+  [{i:'call',t:'blue',xl:1}],
+  [{i:'local_hospital',t:'lilac',xl:1}],
+  [{i:'waving_hand',t:'peach'},{i:'waving_hand',t:'blue'}],
+  [{i:'replay',t:'blue',xl:1}],
+  [{i:'credit_card_off',t:'peach'},{i:'question_mark',t:'lilac'}],
+  [{i:'credit_card',t:'peach'},{i:'front_hand',t:'red'}],
+  [{i:'credit_card',t:'peach',crack:1},{arr:'right'},{i:'credit_card',t:'green'}],
+  [{i:'password',t:'peach'},{i:'question_mark',t:'lilac'}],
+  [{i:'badge',t:'peach'},{i:'content_copy',t:'blue'}],
+  [{i:'draw',t:'blue',xl:1}],
+  [{i:'person',t:'blue'},{i:'badge',t:'peach'}],
+  [{i:'groups',t:'blue'},{i:'schedule',t:'peach'},{i:'question_mark',t:'lilac'}],
+  [{i:'timer',t:'peach',xl:1,n:'١'}],
+  [{i:'waving_hand',t:'peach'},{i:'door_open',t:'blue'}],
+  [{i:'check_circle',t:'green',xl:1}],
+  [{i:'cancel',t:'red',xl:1}],
+  [{i:'person',t:'blue'},{i:'volunteer_activism',t:'green'}],
+  [{i:'volunteer_activism',t:'green'},{i:'question_mark',t:'lilac'}],
+  [{i:'sign_language',t:'blue',xl:1},{i:'hearing_disabled',t:'lilac'}],
+  [{i:'account_balance',t:'blue'},{i:'add',t:'green'}],
+  [{i:'account_balance',t:'blue'},{arr:'up'},{i:'payments',t:'green'}],
+  [{i:'sick',t:'peach'},{i:'local_hospital',t:'lilac'}],
+  [{i:'front_hand',t:'peach',xl:1},{i:'hourglass_top',t:'blue'}]
+];
+const PICCOL=new Set([3,32]);
+function sentArt(i){return story(PIC[i],PICCOL.has(i))}
+$('#picWhat').innerHTML=story([{i:'sign_language',t:'blue'},{arr:'down'},{i:'smartphone',t:'peach'},{arr:'down'},{i:'support_agent',t:'green'}],true);
+$('#picPriv').innerHTML=story([{i:'videocam_off',t:'red'},{i:'smartphone',t:'blue',lock:1},{arr:'down'},{i:'grain',t:'green'}],true);
+$('#picYes').innerHTML=story([{i:'person',t:'blue',xl:1,n:'١٨'},{i:'back_hand',t:'peach'},{i:'lock',t:'green'}],true);
+$('#picYou').innerHTML=story([{i:'person',t:'blue'},{i:'back_hand',t:'peach'},{i:'location_on',t:'lilac'}]);
+$('#artDots').innerHTML='<span class="ms" style="font-size:44px;width:44px;height:44px;color:#2f4c8f">grain</span>';
+
 /* ---------- screens ---------- */
-function show(id){['s0','s1','s2','s3'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)}
-GOVS.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('#gov').append(o)});
-$('#go1').onclick=()=>show('s1');
+const ORDER=['what','how','priv','yes','you'];
+let cur='what';
+function show(id){
+  cur=id;
+  ['what','how','priv','yes','you','rec','done'].forEach(s=>$('#'+s).hidden=s!==id);
+  const i=ORDER.indexOf(id);
+  $('#back').hidden=i<=0;
+  $('#stepDots').hidden=i<0;
+  if(i>=0) $('#stepDots').querySelectorAll('i').forEach((d,n)=>d.classList.toggle('on',n<=i));
+  window.scrollTo(0,0);
+}
+$('#back').onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)show(ORDER[i-1])};
+$('#goWhat').onclick=()=>show('how');
+$('#goHow').onclick=()=>show('priv');
+$('#goPriv').onclick=()=>show('yes');
 const consentOk=()=>['adult','train'].every(k=>document.querySelector(`[data-c="${k}"]`).getAttribute('aria-checked')==='true');
-document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');$('#go2').disabled=!consentOk()});
-document.querySelectorAll('[data-m]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));S.meta[g.dataset.m]=on?b.dataset.v:undefined;save()}));
-$('#gov').onchange=()=>{S.meta.gov=$('#gov').value||undefined;save()};
-$('#go2').onclick=()=>{S.consent={adult:true,train:true,at:new Date().toISOString(),v:1};save();startRecording()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');$('#goYes').disabled=!consentOk()});
+$('#goYes').onclick=()=>{
+  if(!consentOk())return;
+  S.consent={adult:true,train:true,at:new Date().toISOString(),v:1};
+  save();show('you');
+};
+document.querySelectorAll('[data-m]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  const on=b.getAttribute('aria-pressed')!=='true';
+  g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed',String(on));
+  S.meta[g.dataset.m]=on?b.dataset.v:undefined;save();
+}));
+function paintGov(){
+  const g=S.meta.gov;
+  $('#govLab').textContent=g||'فين تسكن';
+  $('#openGov').classList.toggle('set',!!g);
+  document.querySelectorAll('#govList .gv[data-g]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===g)));
+}
+function closeGov(){$('#sheet').hidden=true;document.body.classList.remove('sheetopen')}
+$('#openGov').onclick=()=>{$('#sheet').hidden=false};
+$('#sheet').onclick=e=>{if(e.target===$('#sheet'))closeGov()};
+(function(){
+  const list=$('#govList');
+  const skip=document.createElement('button');
+  skip.type='button';skip.className='gv';
+  skip.innerHTML='<span class="ms">close</span><span>تخطي</span>';
+  skip.onclick=()=>{S.meta.gov=undefined;save();paintGov();closeGov()};
+  list.append(skip);
+  GOVS.forEach(g=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='gv';b.dataset.g=g;
+    b.innerHTML='<span class="ms">location_on</span><span></span>';
+    b.lastElementChild.textContent=g;
+    b.onclick=()=>{S.meta.gov=g;save();paintGov();closeGov()};
+    list.append(b);
+  });
+})();
+$('#goCam').onclick=()=>{
+  if(!S.consent){S.consent={adult:true,train:true,at:new Date().toISOString(),v:1};save()}
+  startRecording();
+};
 
 /* ---------- upload (hand and face points only) ---------- */
 let busy=false;
@@ -191,9 +515,18 @@ function enqueue(it){const q=queue();q.push(it);store.set('maak_try_q',q);flush(
 const cid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
 
 /* ---------- camera + tracker ---------- */
-let holistic=null,stream=null,running=false,lastTs=0,TS=0;
+let holistic=null,stream=null,running=false,lastTs=0,TS=0,hold=0;
 const nextTs=t=>(TS=Math.max(TS+1,Math.floor(t)));
-const pill=(icon,text,cls)=>{const p=$('#pill');p.className='pill'+(cls?' '+cls:'');p.innerHTML=`<span class="ms">${icon}</span><span>${text}</span>`};
+const pill=(icon,text,cls)=>{
+  const p=$('#pill');p.className='pill'+(cls?' '+cls:'');
+  p.innerHTML=`<span class="ms">${icon}</span><span>${text}</span>`;
+  $('#stage').classList.toggle('onrec',cls==='rec');
+};
+function hideGood(){const g=$('#good');try{g.pause()}catch(e){}$('#react').hidden=true}
+function showGood(){
+  const g=$('#good');$('#react').hidden=false;
+  try{g.currentTime=0;g.play().catch(()=>{})}catch(e){}
+}
 async function bootTracker(){
   const V=await import('../vendor/vision_bundle.mjs');
   const fs=await V.FilesetResolver.forVisionTasks(new URL('../vendor/wasm',location.href).href);
@@ -202,20 +535,23 @@ async function bootTracker(){
   catch(e){holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'CPU'},runningMode:'VIDEO'})}
 }
 async function startRecording(){
-  show('s2');renderSentence();pill('hourglass_top','بنجهّز الكاميرا… أول مرة بس بتاخد دقيقة');
+  show('rec');renderSentence();pill('hourglass_top','بنجهّز الكاميرا… أول مرة بس بتاخد دقيقة');
+  $('#camErr').hidden=true;
   try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
     $('#v').srcObject=stream;await $('#v').play().catch(()=>{});
   }catch(e){camError('مقدرناش نفتح الكاميرا. اسمح للصفحة تستخدم الكاميرا من إعدادات المتصفح، وبعدين جرّب تاني.');return}
   try{if(!holistic)await bootTracker()}catch(e){camError('الموبايل ده مش قادر يشغّل قراءة الحركة. جرّب من Chrome أو موبايل تاني.');return}
   running=true;arm();requestAnimationFrame(loop);
 }
-function camError(t){$('#camErr').hidden=false;$('#camErr').lastElementChild.textContent=t;pill('error','الكاميرا مش شغالة')}
+function camError(t){$('#camErr').hidden=false;$('#camErr').querySelector('p').textContent=t;pill('error','الكاميرا مش شغالة')}
+$('#camRetry').onclick=()=>startRecording();
 
 /* one take = hands up ... hands down (same rule as training: build_pairs crop) */
 const FPS=12,STEP=1000/FPS,PRE=3,POST=4,MAXMS=12000,DOWN_MS=600,UP_MS=150,MIN_UP=5;
 let st='idle',pre=[],take=null,upSince=0,downSince=0,cool=0;
-function arm(){st='wait';pre=[];take=null;upSince=0;downSince=0;cool=performance.now()+700;pill('front_hand','ارفع إيدك وابدأ الجملة')}
+function arm(){hideGood();st='wait';pre=[];take=null;upSince=0;downSince=0;cool=performance.now()+700;pill('front_hand','ارفع إيدك وابدأ الجملة')}
 function loop(ts){
   if(!running)return;requestAnimationFrame(loop);
   const v=$('#v');if(!holistic||v.readyState<2||ts-lastTs<STEP-4)return;lastTs=ts;
@@ -236,13 +572,13 @@ function loop(ts){
 }
 function finishTake(tooLong){
   const fr=take.frames;st='saved';
-  if(take.ups<MIN_UP){pill('help','قصيرة أوي، جرّب تاني');setTimeout(arm,1200);return}
+  if(take.ups<MIN_UP){pill('replay','قصيرة أوي، جرّب تاني');clearTimeout(hold);hold=setTimeout(arm,1200);return}
   const t0=fr[0].t;const frames=fr.map(f=>{const o={t:+((f.t-t0)/1000).toFixed(2)};for(const k of ['L','R','F'])if(f[k])o[k]=f[k];if(f.hipY!==undefined)o.hipY=f.hipY;return o});
   const key=KEYS[S.i];const n=(S.takes[key]||0)+1;S.takes[key]=n;save();
   const id=cid();lastTake={id,key};
   enqueue({session:S.session,sentence:key,take:n,client_id:id,frames,meta:{...S.meta,consent:S.consent,cap:tooLong?'max':'down',ua:navigator.userAgent.slice(0,120),w:$('#v').videoWidth,h:$('#v').videoHeight}});
-  renderSentence();pill('check_circle',n>=TAKES?'تمام، الجملة اللي بعدها':'اتسجلت ✓ اعملها تاني','ok');
-  setTimeout(()=>{if(n>=TAKES){go(1)}else arm()},1100);
+  renderSentence();showGood();pill('check_circle',n>=TAKES?'تمام، الجملة اللي بعدها':'اتسجلت ✓ اعملها تاني','ok');
+  clearTimeout(hold);hold=setTimeout(()=>{if(n>=TAKES){go(1)}else arm()},1600);
 }
 let lastTake=null;
 $('#undo').onclick=()=>{if(!lastTake)return;const k=lastTake.key;S.takes[k]=Math.max(0,(S.takes[k]||0)-1);save();
@@ -251,30 +587,45 @@ $('#undo').onclick=()=>{if(!lastTake)return;const k=lastTake.key;S.takes[k]=Math
 /* ---------- sentences ---------- */
 function renderSentence(){
   const key=KEYS[S.i],n=S.takes[key]||0;
-  $('#sentence').textContent='«'+SENTENCES[S.i]+'»';
-  $('#count').textContent='جملة '+ar(S.i+1)+' من '+ar(SENTENCES.length);
+  $('#sentence').textContent=SENTENCES[S.i];
+  $('#sentPic').innerHTML=sentArt(S.i);
+  $('#sentSlot').setAttribute('aria-label',SENTENCES[S.i]);
+  $('#nNow').textContent=String(S.i+1);
+  $('#nAll').textContent=String(SENTENCES.length);
   $('#barFill').style.width=(100*Object.values(S.takes).filter(x=>x>=TAKES).length/SENTENCES.length)+'%';
   document.querySelectorAll('.dots span').forEach((d,i)=>d.classList.toggle('on',i<n));
   $('#prev').disabled=S.i===0;$('#undo').hidden=!lastTake||lastTake.key!==key;
 }
-function go(step){const j=S.i+step;if(j<0)return;if(j>=SENTENCES.length){finish();return}S.i=j;save();lastTake=null;renderSentence();if(running)arm()}
+function go(step){
+  clearTimeout(hold);hideGood();
+  const j=S.i+step;if(j<0)return;if(j>=SENTENCES.length){finish();return}
+  S.i=j;save();lastTake=null;renderSentence();if(running)arm();
+}
 $('#prev').onclick=()=>go(-1);
 $('#skip').onclick=()=>go(1);
 $('#finish').onclick=finish;
+function playThanks(){
+  const v=$('#thanks');
+  v.play().then(()=>{$('#replay').hidden=true}).catch(()=>{$('#replay').hidden=false});
+}
+$('#replay').onclick=playThanks;
 async function finish(){
+  clearTimeout(hold);hideGood();
   running=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
-  show('s3');$('#code').textContent=S.session;
+  show('done');$('#code').textContent=S.session;playThanks();
   const left=await flush();const done=Object.values(S.takes).filter(x=>x>0).length;
+  $('#doneBig').textContent=String(done);
   $('#doneCount').textContent='سجّلت '+ar(done)+' جملة. ده هيساعد «معاك» يفهم الإشارة أحسن.';
   $('#pending').hidden=!left;$('#retry').hidden=!left;if(left)$('#pending').lastElementChild.textContent=ar(left)+' تسجيل لسه ما اتبعتش. اتأكد من النت ودوس «ابعت الباقي».';
 }
 $('#retry').onclick=async()=>{$('#retry').disabled=true;await flush();$('#retry').disabled=false;finish()};
 $('#more').onclick=()=>{const i=SENTENCES.findIndex((_,k)=>(S.takes[KEYS[k]]||0)<TAKES);S.i=i<0?0:i;save();startRecording()};
 $('#share').onclick=async()=>{const url='https://maaksign.com/try/';try{if(navigator.share){await navigator.share({title:'ساعد «معاك» يفهم الإشارة',url});return}}catch(e){return}
-  try{await navigator.clipboard.writeText(url);$('#share').lastChild.textContent='اتنسخ اللينك ✓'}catch(e){}};
+  try{await navigator.clipboard.writeText(url);$('#share').querySelector('span:last-child').textContent='اتنسخ اللينك ✓'}catch(e){}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.session);$('#copy').querySelector('small').textContent='اتنسخ'}catch(e){}};
 
-/* resume where they left off */
-if(S.consent){$('#go1').lastChild.textContent='كمّل من مكانك'; $('#go1').onclick=()=>startRecording()}
+show('what');paintGov();
+if(S.consent){$('#goWhatTx').textContent='كمّل من مكانك';$('#goWhatI').textContent='videocam';$('#goWhatI').classList.remove('fliprtl');$('#goWhat').onclick=()=>startRecording()}
 flush();
 </script>
 </body>
