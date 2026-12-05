@@ -1,4 +1,6 @@
 // Maak Sign agent brain.
+// v31: English mode: the letter prompt's Arabic addressee examples are switched to English, and the place gets its
+//      official English name (Banque Misr, not "Bank of Egypt"). Limits and Origin check unchanged.
 // v30: plan answers are cached for 24 h per (goal, place, lang) in public.plan_cache (plus an in-memory Map per worker),
 //      so a repeated plan comes back at once without a model call. The limits and the Origin check are unchanged.
 // v29: the smart model (plan, read) runs without up-front thinking (thinking: between_tools). Sonnet 5.5 thinks by
@@ -297,12 +299,23 @@ const SCHEMAS: Record<string, any> = {
   },
 };
 
+// English names of the places (English mode): use these, never a word-for-word translation (بنك مصر = Banque Misr).
+const PLACE_EN: Record<string, string> = {
+  bank_misr: "Banque Misr", nbe: "National Bank of Egypt", civil_registry: "Civil Registry office",
+  social_solidarity: "Social Unit (Ministry of Social Solidarity)", hospital: "Hospital",
+};
+
 // English mode: the same prompt with its Arabic wording and examples switched to English.
 function toEnglish(s: string): string {
   return s.replace(/polite Egyptian Arabic/g, "polite plain English").replace(/Egyptian Arabic/g, "plain English")
     .replace(/simple Modern Standard Arabic/g, "simple plain English").replace(/very simple Egyptian words/g, "very simple English words")
     .replace(/\u00ab\u0647\u0627\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u00bb, \u00ab\u062a\u0639\u0627\u0644\u0649 \u0628\u0643\u0631\u0629\u00bb, \u00ab\u0634\u0628\u0627\u0643 \u0663\u00bb/g, '"Bring your ID", "Come tomorrow", "Window 3"')
-    .replace(/no formal Arabic/g, "no jargon");
+    .replace(/no formal Arabic/g, "no jargon")
+    // v31: the letter's Arabic examples were copied word for word in English mode (live 5 Dec, 4 of 4 runs)
+    .replace('(\"السيد مأمور قسم الشرطة\")', '("The Police Station Chief")')
+    .replace('(محضر فقد)', '(a loss report)')
+    .replace('(e.g. \"السيد مدير فرع بنك مصر\", \"السيد رئيس الوحدة الاجتماعية\", \"السيد مأمور القسم\")', '(e.g. "The Branch Manager, Banque Misr", "The Head of the Social Unit", "The Police Station Chief"), in English')
+    .replace('«أنا أصم، اكتب لي»', '"I am deaf, please write"');
 }
 
 // Forced tool call: the model can only answer with the fields in SCHEMAS[task].
@@ -320,7 +333,7 @@ async function ask(key: string, task: string, content: unknown, signal: AbortSig
       max_tokens: task === "plan" ? 1800 : AGENT_TASKS.includes(task) ? 1200 : 400,
       // The agent model does not accept a forced tool choice, so it is told to call the tool and
       // a plain-JSON reply is still parsed by firstObject.
-      system: (en ? "ANSWER IN ENGLISH. " + toEnglish(PROMPTS[task]) : PROMPTS[task]) + (AGENT_TASKS.includes(task) ? " Always reply only by calling the answer tool, once, filling every field." : "") + (en ? " LANGUAGE OVERRIDE: the app is in English mode. Every text a person will read must be in short, plain English, never Arabic: sentences, the plan title, steps, questions to the staff, what to bring, the fee text (e.g. \"100 EGP\"), picture cards (at most 3 English words, e.g. \"Bring your ID\", \"Come tomorrow\", \"Window 3\"), replies, facts, letters and summaries. Keep every fact id (from) and every number exactly as the rules say. Sign keys stay as given." : ""),
+      system: (en ? "ANSWER IN ENGLISH. " + toEnglish(PROMPTS[task]) : PROMPTS[task]) + (AGENT_TASKS.includes(task) ? " Always reply only by calling the answer tool, once, filling every field." : "") + (en ? " LANGUAGE OVERRIDE: the app is in English mode. Every text a person will read must be in short, plain English, never Arabic: sentences, the plan title, steps, questions to the staff, what to bring, the fee text (e.g. \"100 EGP\"), picture cards (at most 3 English words, e.g. \"Bring your ID\", \"Come tomorrow\", \"Window 3\"), replies, facts, letters and summaries. Use place_name_in_english for the place name, and write the \"to\" line of the paper in English too. Keep every fact id (from) and every number exactly as the rules say. Sign keys stay as given." : ""),
       tools: [{ name: "answer", description: "Return the answer.", input_schema: SCHEMAS[task] }],
       tool_choice: agent ? { type: "auto" } : { type: "tool", name: "answer" },
       // v29: Sonnet 5.5 thinks before answering when no thinking field is sent (hidden tokens: slow plans of
@@ -376,7 +389,10 @@ function buildInput(task: string, p: any): unknown {
     vocabulary: (p.vocab || []).map((v: any) => `${v.k}: ${v.ar}`),
     icons: ICONS,
   };
-  if (p.lang === "en") base.answer_language = "English: every text field must be in plain English, even if the goal or conversation is in Arabic";
+  if (p.lang === "en") {
+    base.answer_language = "English: every text field must be in plain English, even if the goal or conversation is in Arabic";
+    if (p.place && PLACE_EN[p.place]) base.place_name_in_english = PLACE_EN[p.place];
+  }
   if (task === "next" || task === "summary" || task === "letter") Object.assign(base, { steps: p.steps || [], conversation: p.turns || [], facts_so_far: p.facts || [] });
   if (task === "next") base.last_staff_message = [...(p.turns || [])].reverse().find((t: any) => t.who === "staff")?.text || "";
   if (task === "summary") base.today = p.today;
