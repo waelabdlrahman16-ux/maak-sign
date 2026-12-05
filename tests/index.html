@@ -120,7 +120,7 @@ document.getElementById('agent').innerHTML=agent.map(r=>`<tr><td>${r[0]}</td><td
 const fails=[
  ['2 Dec','Plans took up to 13 s because the planning model thought before answering (hidden tokens).','Turned up-front thinking off for planning and reading. Re-test on 4 Dec: plans 4.3–7.8 s, paper reads 3.1–4.2 s.','fixed'],
  ['2 Dec','With the second hand hidden (signing one-handed, phone in the other hand), 31 of 303 clips were stated wrong (10%), not 4.','One-hand rule: when only one hand is seen, Maak never states a sign and always asks with 3 choices. Same test: 0 wrong, the right sign still among the choices for 224 of 303; normal two-handed clips unchanged. Live since 4 Dec.','fixed'],
- ['1 Dec','The first new model read "stop my card" as «لأ» (no): the opposite meaning.','Added the "not sure" rule, set on held-out signers: state a sign only at ≥ 95% and well ahead of the next; otherwise ask with 3 choices.','fixed'],
+ ['1 Dec','The first new model read "stop my card" as "no": the opposite meaning.','Added the "not sure" rule, set on held-out signers: state a sign only at ≥ 95% and well ahead of the next; otherwise ask with 3 choices.','fixed'],
  ['28 Nov','2 of 10 visit plans were cut off by the length limit; 1 needed the backup call (12.2 s).','Raised the plan limit from 1,200 to 1,800 tokens. Re-test: 0 of 10 cut off, 0 backups.','fixed'],
  ['27 Nov','Our earlier accuracy figures counted 63 duplicate clips.','Removed the copies, re-tested, and retired the old figures.','fixed'],
  ['25 Nov','A letter written by the agent said the customer had paid the fee, which the staff never said.','Added an honesty rule: Maak never claims something was paid, done or stopped unless the staff said so.','fixed'],

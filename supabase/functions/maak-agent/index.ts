@@ -320,7 +320,7 @@ async function ask(key: string, task: string, content: unknown, signal: AbortSig
       max_tokens: task === "plan" ? 1800 : AGENT_TASKS.includes(task) ? 1200 : 400,
       // The agent model does not accept a forced tool choice, so it is told to call the tool and
       // a plain-JSON reply is still parsed by firstObject.
-      system: (en && task === "letter" ? PROMPTS[task] + " ENGLISH MODE: the paper itself (to, subject, lines) stays in simple Modern Standard Arabic for the Egyptian staff; only the cards are in short plain English (e.g. \"I'm deaf, write please\", \"New bank card\")." : en ? "ANSWER IN ENGLISH. " + toEnglish(PROMPTS[task]) : PROMPTS[task]) + (AGENT_TASKS.includes(task) ? " Always reply only by calling the answer tool, once, filling every field." : "") + (en && task !== "letter" ? " LANGUAGE OVERRIDE: the app is in English mode. Every text a person will read must be in short, plain English, never Arabic: sentences, the plan title, steps, questions to the staff, what to bring, the fee text (e.g. \"100 EGP\"), picture cards (at most 3 English words, e.g. \"Bring your ID\", \"Come tomorrow\", \"Window 3\"), replies, facts, letters and summaries. Keep every fact id (from) and every number exactly as the rules say. Sign keys stay as given." : ""),
+      system: (en ? "ANSWER IN ENGLISH. " + toEnglish(PROMPTS[task]) : PROMPTS[task]) + (AGENT_TASKS.includes(task) ? " Always reply only by calling the answer tool, once, filling every field." : "") + (en && task !== "letter" ? " LANGUAGE OVERRIDE: the app is in English mode. Every text a person will read must be in short, plain English, never Arabic: sentences, the plan title, steps, questions to the staff, what to bring, the fee text (e.g. \"100 EGP\"), picture cards (at most 3 English words, e.g. \"Bring your ID\", \"Come tomorrow\", \"Window 3\"), replies, facts, letters and summaries. Keep every fact id (from) and every number exactly as the rules say. Sign keys stay as given." : ""),
       tools: [{ name: "answer", description: "Return the answer.", input_schema: SCHEMAS[task] }],
       tool_choice: agent ? { type: "auto" } : { type: "tool", name: "answer" },
       // v29: Sonnet 5.5 thinks before answering when no thinking field is sent (hidden tokens: slow plans of
@@ -376,8 +376,7 @@ function buildInput(task: string, p: any): unknown {
     vocabulary: (p.vocab || []).map((v: any) => `${v.k}: ${v.ar}`),
     icons: ICONS,
   };
-  if (p.lang === "en" && task === "letter") base.answer_language = "cards in short plain English; to, subject and lines in simple Modern Standard Arabic";
-  else if (p.lang === "en") base.answer_language = "English: every text field must be in plain English, even if the goal or conversation is in Arabic";
+  if (p.lang === "en") base.answer_language = "English: every text field must be in plain English, even if the goal or conversation is in Arabic";
   if (task === "next" || task === "summary" || task === "letter") Object.assign(base, { steps: p.steps || [], conversation: p.turns || [], facts_so_far: p.facts || [] });
   if (task === "next") base.last_staff_message = [...(p.turns || [])].reverse().find((t: any) => t.who === "staff")?.text || "";
   if (task === "summary") base.today = p.today;
