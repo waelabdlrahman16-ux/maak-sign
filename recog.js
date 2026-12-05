@@ -17,7 +17,15 @@ function bootModel(){
   return booting;
 }
 let TEMPL=store.get('wasel_templates',{});const saveT=()=>store.set('wasel_templates',TEMPL);
-let BUILTIN={};fetch('templates.json').then(r=>r.ok?r.json():{}).then(j=>{BUILTIN=j&&typeof j==='object'?j:{}}).catch(()=>{});
+let BUILTIN={};
+/* 5 Dec: the old reader's data (templates 14.4 MB, rejects 5.7 MB, sentences 0.6 MB) is fetched only when the old reader is really needed,
+   i.e. the new reader (deep/) is missing or failed to load. Before, every /agent visit downloaded it (~3.9 MB gzipped). */
+let backupData=null;
+function loadBackupData(){if(backupData)return backupData;backupData=Promise.all([
+  fetch('templates.json').then(r=>r.ok?r.json():{}).then(j=>{BUILTIN=j&&typeof j==='object'?j:{}}).catch(()=>{}),
+  fetch('rejects.json').then(r=>r.ok?r.json():[]).then(j=>{NONSIGN=Array.isArray(j)?j:[]}).catch(()=>{}),
+  fetch('sentences.json').then(r=>r.ok?r.json():[]).then(j=>{SENT=Array.isArray(j)?j:[]}).catch(()=>{})]);return backupData}
+const needBackup=()=>!(window.MaakLive&&MaakLive.ready);
 const allTemplates=()=>{const m={...BUILTIN};for(const [k,arr] of Object.entries(TEMPL))if(arr&&arr.length)m[k]=arr;return m};
 const POSW=0.6;
 function frameRaw(r,W,H){const asp=W/H;const P=r.poseLandmarks&&r.poseLandmarks[0];if(!P)return null;const sh=[P[11],P[12]];const mid=[(sh[0].x+sh[1].x)/2*asp,(sh[0].y+sh[1].y)/2];const w=Math.hypot((sh[0].x-sh[1].x)*asp,sh[0].y-sh[1].y)||1;const hand=h=>h&&h.length?h.map(p=>[(p.x*asp-mid[0])/w,(p.y-mid[1])/w]):null;return {L:hand(r.leftHandLandmarks&&r.leftHandLandmarks[0]),R:hand(r.rightHandLandmarks&&r.rightHandLandmarks[0]),hipY:P[23]?(P[23].y-mid[1])/w:2.5}}
@@ -40,13 +48,13 @@ function stripped(t){if(_scache.has(t))return _scache.get(t);const s=wpos(t.map(
    teaching channels and our collected clips; hand-point numbers only, no video). If the closest of them beats the closest real sign,
    the result is marked nonSign and the app asks «did you mean?» instead of guessing. Tested with each channel left out: unknown
    signs guessed as a real word fell from about 46% to 26%; real signs: 95.4% end right (was 94.9%), 1.9% wrong slips (was 2.3%). */
-let NONSIGN=[];fetch('rejects.json').then(r=>r.ok?r.json():[]).then(j=>{NONSIGN=Array.isArray(j)?j:[]}).catch(()=>{});
+let NONSIGN=[];
 /* Whole sentences (30 Nov): sentences.json holds whole signed sentences (hand-point numbers only, no video). While the hands stay up the
    word pieces are held back; when the hands rest, the whole stretch is lined up against the stored sentences (sent.js). A sure match is
    given as the sentence; otherwise the held words go through exactly as before. Hold-out test on one signer, 18 sentences:
    held-out repeats run through the real page code: 16 of 22 right first; 6 stated, all right; 0 wrong.
    44 clips of other signers and other words: 0 sentences stated, every word still read as before. */
-let SENT=[];fetch('sentences.json').then(r=>r.ok?r.json():[]).then(j=>{SENT=Array.isArray(j)?j:[]}).catch(()=>{});
+let SENT=[];
 let sess=null,held=[];
 function sentFeed(f,now){const up=raised(f),w=wrist(f);
   if(!sess){if(up)sess={fr:[f],t:[now],still:0,down:0,pw:w};return}
@@ -71,13 +79,13 @@ const nextTs=t=>(TS=Math.max(TS+1,Math.floor(t)));
 const PERF={fps:0,ms:0,last:0};
 function attach(v,c,pill,perf,onSign,onSentence){hideWarn();CAM.v=v;CAM.c=c;CAM.pill=pill;CAM.perf=perf;CAM.onSign=onSign;CAM.onSentence=onSentence||null;buf=[];signing=false;upSince=0;sess=null;held=[];}
 async function startCam(){
-  await bootModel();if(window.MaakLive)await MaakLive.boot();if(window.MaakLive&&MaakLive.ready)MaakLive.reset();
+  await bootModel();if(window.MaakLive)await MaakLive.boot();if(window.MaakLive&&MaakLive.ready)MaakLive.reset();if(needBackup())await loadBackupData();
   if(!CAM.stream) CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   CAM.v.removeAttribute('src');CAM.v.srcObject=CAM.stream;CAM.v.style.transform='';CAM.c.style.transform='';CAM.v.loop=false;await CAM.v.play();CAM.startAt=performance.now();
   if(!CAM.running){CAM.running=true;requestAnimationFrame(loop)}
 }
 async function useFile(file){
-  await bootModel();if(window.MaakLive)await MaakLive.boot();if(window.MaakLive&&MaakLive.ready)MaakLive.reset();
+  await bootModel();if(window.MaakLive)await MaakLive.boot();if(window.MaakLive&&MaakLive.ready)MaakLive.reset();if(needBackup())await loadBackupData();
   if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}
   const v=CAM.v,onSign=CAM.onSign;v.srcObject=null;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.loop=false;v.style.transform='none';CAM.c.style.transform='none';
   v.src=URL.createObjectURL(file);
