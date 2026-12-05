@@ -270,7 +270,7 @@ en:{maak:'Maak',welcomeTitle:'Help Maak learn sign language',youSign:'You sign',
  finish:'Finish',previous:'Previous',dontKnow:"I don't know it",stop:'Stop',saveTake:'Save take',recordAgain:'Record again',
  gettingReady:'Getting ready…',camOffChip:'Camera is off',noTrackChip:'Can’t read signs here',tryAgain:'Try again',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Too short, try again',saved:'Saved',
  camBlocked:'Allow the camera in your browser settings, then try again.',camUnsupported:"This phone can't read movement. Try Chrome or another phone.",
- thankYou:'Thank you!',done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,
+ thankYou:'Thank you!',doneOf:(a,b)=>`${a} of ${b} sentences done`,done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,
  mySessions:'My sessions',code:'YOUR CODE',keepCode:'Keep this code. To delete your recordings later, send it to the Maak team.',deleteRight:'You can ask to delete your recordings at any time with your code.',copy:'Copy',copied:'Copied',deleteSession:'Delete this session',noSessions:'No sessions',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
  deleteQ:'Delete this session?',cantUndo:"Can't be undone",delete:'Delete',keep:'Keep it',noInternet:"Couldn't delete. Check the internet and try again.",sessionDeleted:'Session deleted',
  signSoon:'Sign video coming soon',back:'Back',watchSign:'Watch in sign',playTake:'Play your take',langBtn:'عربي'},
@@ -280,7 +280,7 @@ ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشار�
  finish:'خلصت',previous:'اللي قبلها',dontKnow:'مش عارفها',stop:'وقّف',saveTake:'احفظ',recordAgain:'سجّل تاني',
  gettingReady:'بنجهّز…',camOffChip:'الكاميرا مقفولة',noTrackChip:'مش قادر يقرا الإشارة هنا',tryAgain:'جرّب تاني',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'قصيرة أوي، جرّب تاني',saved:'اتحفظت',
  camBlocked:'اسمح للكاميرا من إعدادات المتصفح وجرّب تاني.',camUnsupported:'الموبايل ده مش قادر يقرا الحركة. جرّب Chrome أو موبايل تاني.',
- thankYou:'شكراً!',done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,
+ thankYou:'شكراً!',doneOf:(a,b)=>`${a} من ${b} جملة خلصوا`,done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,
  mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك بعدين، ابعته لفريق «معاك».',deleteRight:'تقدر تطلب مسح تسجيلاتك في أي وقت بالكود بتاعك.',copy:'انسخ',copied:'اتنسخ',deleteSession:'امسح التسجيل ده',noSessions:'مفيش تسجيلات',recordMore:'سجّل جمل تانية',sentences:n=>`${n} جملة`,today:'النهارده',
  deleteQ:'تمسح التسجيل ده؟',cantUndo:'مش هينفع ترجّعه',delete:'امسح',keep:'سيبه',noInternet:'معرفناش نمسح. اتأكد من النت وجرّب تاني.',sessionDeleted:'التسجيل اتمسح',
  signSoon:'فيديو الإشارة قريب',back:'رجوع',watchSign:'اتفرج بالإشارة',playTake:'شغّل تسجيلك',langBtn:'English'}};
@@ -311,6 +311,9 @@ const save=()=>store.set('maak_try',S);
 const queue=()=>store.get('maak_try_q',[]);
 const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
 const recorded=()=>Object.values(S.takes).filter(x=>x>0).length;
+const doneN=()=>KEYS.filter(k=>(S.takes[k]||0)>=TAKES).length;
+/* resume on the first sentence not done yet (Continue used to reopen the last position, even a finished one) */
+const firstOpen=()=>{const i=KEYS.findIndex(k=>(S.takes[k]||0)<TAKES);return i<0?0:i};
 
 /* ---------- screens ---------- */
 let current='welcome',sessFrom='welcome';
@@ -320,7 +323,7 @@ let toastT=0;function toast(msg,ok){$('#toastT').textContent=msg;$('#toast').que
 /* sign videos not filmed yet: cards are not tappable (play icons hidden) */
 /* (the sentence cards are plain headings until the sign videos exist) */
 
-$('#start').onclick=()=>{preload().catch(()=>{});show(S.consent?'camera':'consent')};
+$('#start').onclick=()=>{preload().catch(()=>{});if((S.takes[KEYS[S.i]]||0)>=TAKES){S.i=firstOpen();save()}show(S.consent?'camera':'consent')};
 const consentOk=()=>[...$$('[data-c]')].every(b=>b.getAttribute('aria-checked')==='true');
 $$('[data-c]').forEach(b=>{const tog=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');$('#next').disabled=!consentOk()};b.onclick=tog;b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}}});
 $$('#who [data-v]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';$$('#who [data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));S.meta.who=on?b.dataset.v:undefined;save()});
@@ -435,8 +438,9 @@ function renderDots(){const n=S.takes[KEYS[S.i]]||0;$$('.dots span').forEach((d,
 function renderSentence(){
   if(!$('#sentence'))return;
   $('#sentence').textContent=(LANG==='ar'?SENT_AR:SENT_EN)[S.i];
-  $('#count').textContent=num(S.i+1)+' / '+num(N);
-  $('#barFill').style.width=(100*Object.values(S.takes).filter(x=>x>=TAKES).length/N)+'%';
+  /* header and bar show the same thing: sentences done (all takes) out of the total (was: position vs done, so a resume showed 35 / 35 over an empty bar) */
+  const dn=doneN();$('#count').textContent=num(dn)+' / '+num(N);$('#count').setAttribute('aria-label',t('doneOf',num(dn),num(N)));
+  $('#barFill').style.width=(100*dn/N)+'%';
   $('#prev').disabled=S.i===0;renderDots();
 }
 function go(step){const j=S.i+step;if(j<0)return;if(j>=N){finish();return}stopAuto();pending=null;S.i=j;save();renderSentence();if(running)arm()}
@@ -466,7 +470,7 @@ function renderSessions(){
 }
 $('#sessBack').onclick=()=>show(sessFrom==='sessions'?'welcome':sessFrom);
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(fmtCode(S.session));toast(t('copied'),true)}catch(e){}};
-$('#more').onclick=()=>{preload().catch(()=>{});const i=KEYS.findIndex(k=>(S.takes[k]||0)<TAKES);S.i=i<0?0:i;save();if(S.consent)show('camera');else show('consent')};
+$('#more').onclick=()=>{preload().catch(()=>{});S.i=firstOpen();save();if(S.consent)show('camera');else show('consent')};
 const openSheet=o=>{$('#dim').hidden=!o;$('#sheet').hidden=!o;$('#delErr').hidden=true};
 $('#askDelete').onclick=()=>openSheet(true);
 $('#keep').onclick=()=>openSheet(false);$('#dim').onclick=()=>openSheet(false);

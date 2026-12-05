@@ -1,4 +1,6 @@
 // Maak Sign agent brain.
+// v30: plan answers are cached for 24 h per (goal, place, lang) in public.plan_cache (plus an in-memory Map per worker),
+//      so a repeated plan comes back at once without a model call. The limits and the Origin check are unchanged.
 // v29: the smart model (plan, read) runs without up-front thinking (thinking: between_tools). Sonnet 5.5 thinks by
 //      default when no thinking field is sent; 2 Dec live plans had up to ~700 hidden tokens and took 10-13 s.
 // v28: _u also carries t (free-text characters) and j (answer characters), sizes only, to find what makes long plans slow.
@@ -91,6 +93,54 @@ async function underLimit(req: Request, bucket: string, perCaller: number, total
     } catch { return false; }
   };
   return (await hit(bucket + ":" + who, perCaller)) && (await hit(bucket + ":all", total));
+}
+
+// ---------- plan cache (v30) ----------
+// Key = SHA-256 of goal, place, lang + what shapes the answer (this place's KNOWLEDGE facts, the plan prompt, the vocabulary
+// keys), so a knowledge or prompt change starts a fresh cache by itself. Stored in public.plan_cache (service role only,
+// pruned daily) and in a per-worker Map. Only shaped plans are stored; fallbacks never are. No caller data is stored.
+const PLAN_TTL_MS = 24 * 3600 * 1000;
+const planMem = new Map<string, { at: number; body: unknown }>();
+async function planKey(p: any): Promise<string> {
+  const sig = JSON.stringify([
+    "v30", String(p.goal || "").trim(), p.place || "", p.lang === "en" ? "en" : "ar",
+    p.place ? KNOWLEDGE[p.place] ?? null : null, PROMPTS.plan,
+    (p.vocab || []).map((v: any) => v.k + ":" + v.ar),
+  ]);
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sig));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function planGet(key: string): Promise<unknown | null> {
+  const m = planMem.get(key);
+  if (m && Date.now() - m.at < PLAN_TTL_MS) return m.body;
+  const url = Deno.env.get("SUPABASE_URL"), sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !sk) return null;
+  try {
+    const since = new Date(Date.now() - PLAN_TTL_MS).toISOString();
+    const r = await fetch(`${url}/rest/v1/plan_cache?key=eq.${key}&created_at=gte.${encodeURIComponent(since)}&select=body,created_at`, {
+      headers: { apikey: sk, Authorization: "Bearer " + sk },
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!r.ok) return null;
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows[0]?.body) return null;
+    planMem.set(key, { at: Date.parse(rows[0].created_at) || Date.now(), body: rows[0].body });
+    return rows[0].body;
+  } catch { return null; }
+}
+async function planPut(key: string, body: unknown): Promise<void> {
+  planMem.set(key, { at: Date.now(), body });
+  if (planMem.size > 500) planMem.delete(planMem.keys().next().value as string);
+  const url = Deno.env.get("SUPABASE_URL"), sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !sk) return;
+  try {
+    await fetch(`${url}/rest/v1/plan_cache?on_conflict=key`, {
+      method: "POST",
+      headers: { apikey: sk, Authorization: "Bearer " + sk, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ key, body, created_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(1500),
+    });
+  } catch { /* a cache write that fails only costs speed */ }
 }
 
 const str = (v: unknown, max: number, min = 0) => typeof v === "string" && v.length >= min && v.length <= max;
@@ -465,6 +515,13 @@ Deno.serve(async (req) => {
   const U: any[] = [];
   const reply = (b: any) => json({ ...b, _u: U }, 200, h);
 
+  // v30: a plan asked for in the last 24 h (same goal, place, lang) comes from the cache, with no model call
+  const pk = task === "plan" ? await planKey(p) : "";
+  if (pk) {
+    const hit = await planGet(pk);
+    if (hit) return reply({ ...(hit as any), cached: true });
+  }
+
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), agent ? 25000 : 9000);
@@ -489,9 +546,9 @@ Deno.serve(async (req) => {
         if (res2.usage) U.push(res2.usage);
         clearTimeout(t2);
         if (res2.status === 200 && res2.out) shaped = shape(task, res2.out, p);
-        if (shaped) return reply({ ...shaped, backup: true });
+        if (shaped) { if (pk) await planPut(pk, { ...shaped, backup: true }); return reply({ ...shaped, backup: true }); }
       }
-      if (shaped) return reply(shaped);
+      if (shaped) { if (pk) await planPut(pk, shaped); return reply(shaped); }
       return reply({ fallback: true, reason: "shape", ...(p.debug === true ? { raw: out } : {}) });
     }
     if (task === "compose") {

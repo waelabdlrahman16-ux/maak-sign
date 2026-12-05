@@ -195,6 +195,22 @@ html[dir=ltr] .turn .tph .ms{--dir:-1}
 #sSign:has(#sgPh[hidden]) .steps3 .st{animation:none;opacity:.35}
 #sSign:has(#sgPh[hidden]):has(#sgPill:not(.rec)) .steps3 .s1,#sSign:has(#sgPh[hidden]):has(#sgPill.rec) .steps3 .s2{opacity:1}
 .how{gap:0;padding:12px 4px}.how li{min-width:0;flex:1 1 0;padding:0 2px}.how .ha{width:0;display:flex;justify-content:center;font-size:12px}
+/* iPhone fixes (5 Dec): header stays on screen (safe-area inset moves from the page into the header); collapsed sections show a chevron + Show/Hide; waiting shows what the AI is doing; Send looks off until there is a reply */
+:root{padding-top:0}
+.bar{position:sticky;top:0;z-index:5;background:#f4f6fc;height:auto;min-height:calc(64px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+details.more>summary{list-style:none;justify-content:space-between;gap:8px;padding:0 12px;border-radius:14px;background:var(--low);color:var(--primary);font-weight:600}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"اعرض";display:inline-flex;align-items:center;gap:4px;flex:none;font-size:14px;padding-inline-end:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23485e92'%3E%3Cpath d='M12 15.4 6.6 10 8 8.6l4 4 4-4 1.4 1.4z'/%3E%3C/svg%3E") no-repeat right center/20px;min-height:24px}
+html[dir=rtl] details.more>summary::after{background-position:left center}
+details.more[open]>summary::after{content:"اخفي";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23485e92'%3E%3Cpath d='M12 8.6 17.4 14 16 15.4l-4-4-4 4L6.6 14z'/%3E%3C/svg%3E")}
+html[lang=en] details.more>summary::after{content:"Show"}html[lang=en] details.more[open]>summary::after{content:"Hide"}
+details.more[open]>summary{margin-bottom:8px}
+.load>div{flex-direction:column;align-items:stretch;gap:8px;max-width:calc(100% - 48px)}.load .lrow{display:flex;align-items:center;gap:16px}
+.load #loadTx2{font-size:14px;color:var(--var);margin:0;max-width:260px}
+.staff #stSend.off{opacity:.45;background:#44464f}
+.pendrow{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--var);padding:6px 2px}.pendrow .spin{width:20px;height:20px;border-width:2px}
+.penderr{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:14px;background:var(--warn-c);color:var(--warn);font-size:15px}
+#cuStaffTx{margin:0;font-size:20px;line-height:1.45;font-weight:600}
 </style>
 </head>
 <body>
@@ -207,6 +223,7 @@ function tr(t){if(!t||!/[؀-ۿ]/.test(t))return dg(t||'');var k=t.trim();if(D[k]
 window.T=tr;var AT=['aria-label','placeholder','title','alt'];
 function node(n){if(n.nodeType===3){var pe=n.parentNode;if(pe&&(pe.nodeName==='SCRIPT'||pe.nodeName==='STYLE'||pe.nodeName==='TEXTAREA'))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;AT.forEach(function(a){if(n.hasAttribute&&n.hasAttribute(a)){var v=n.getAttribute(a),w=tr(v);if(w!==v)n.setAttribute(a,w)}});if(n.tagName==='INPUT'&&/button|submit/.test(n.type)&&n.value)n.value=tr(n.value);for(var c=n.firstChild;c;c=c.nextSibling)node(c)}
 var de=document.documentElement;de.lang='en';de.dir='ltr';var st=document.createElement('style');st.textContent='.ms[data-i="arrow_forward"],.ms[data-i="chevron_left"],.ms[data-i="arrow_back"],.ms[data-i="chevron_right"]{transform:scaleX(-1)!important}';document.head.appendChild(st);document.title='Maak Agent';
+/* iPhone fixes (5 Dec): waiting and staff-reply texts (kept on their own line so the English-only branch merges cleanly) */Object.assign(D,{"بقرا صفحة البنك الرسمية…": "Reading the bank's official page…", "بقرا الصفحة الرسمية…": "Reading the official page…", "بكتب خطواتك…": "Writing your steps…", "معاك بيبسّط الكلام…": "Making it simple…", "بكتب الورقة…": "Writing the paper…", "بكتب الملخص…": "Writing your summary…", "بقرا الورقة…": "Reading the paper…", "لسه شغال، ممكن ياخد لحد ٢٠ ثانية.": "Still working — this can take up to 20 seconds.", "الموظف كتب": "The staff wrote", "مش قادر أوصل للمساعد دلوقتي.": "Can't reach the assistant now.", "جرّب تاني": "Try again", "مش قادر أوصل للمساعد دلوقتي. جرّب تاني.": "Can't reach the assistant now. Try again."});keys=Object.keys(D).filter(function(k){return k.length>=4}).sort(function(a,b){return b.length-a.length});
 var oc=window.confirm,oa=window.alert;window.confirm=function(m){return oc.call(window,tr(String(m)))};window.alert=function(m){return oa.call(window,tr(String(m)))};
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')node(m.target);else if(m.type==='attributes')node(m.target);else m.addedNodes.forEach(node)})}).observe(de,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
 document.addEventListener('DOMContentLoaded',function(){node(document.body);document.querySelectorAll('.langBtn,#langBtn').forEach(function(b){b.textContent='عربي'})});})();</script>
@@ -275,7 +292,7 @@ document.addEventListener('DOMContentLoaded',function(){node(document.body);docu
 <section class="screen" id="sCust" hidden>
   <div class="bar"><button class="ib" data-home aria-label="إنهاء"><span aria-hidden="true" class="ms">close</span></button><h1>مع الموظف</h1><span class="dots" id="cuProg" hidden></span><button class="tbtn" id="cuDone" type="button">خلصت</button></div>
   <div class="body">
-    <div class="card"><span class="note" style="font-size:13px"><span aria-hidden="true" class="ms">support_agent</span>الموظف قال</span><video class="sign" id="cuVid" playsinline muted hidden></video><div class="vctl"><button type="button" id="vFull" aria-label="ملء الشاشة"><span aria-hidden="true" class="ms">fullscreen</span>ملء الشاشة</button><button type="button" id="vSlow" aria-label="شغّل أبطأ"><span aria-hidden="true" class="ms">slow_motion_video</span>0.5×</button></div><div class="pcards" id="cuCards"></div><details class="more" id="cuMore"><summary>الكلام كامل</summary><p class="big" id="cuTell"></p><div class="chips" id="cuWords"></div></details></div>
+    <div class="card"><span class="note" style="font-size:13px"><span aria-hidden="true" class="ms">support_agent</span><span id="cuWho">الموظف قال</span></span><div id="cuPend" hidden><p id="cuStaffTx" dir="auto"></p><div class="pendrow" id="cuPendRow" role="status"><span class="spin" aria-hidden="true"></span><span>معاك بيبسّط الكلام…</span></div><div class="penderr" id="cuPendErr" role="alert" hidden><span>مش قادر أوصل للمساعد دلوقتي.</span><button class="btn tonal sm" id="cuRetry" type="button"><span aria-hidden="true" class="ms">replay</span>جرّب تاني</button></div></div><video class="sign" id="cuVid" playsinline muted hidden></video><div class="vctl"><button type="button" id="vFull" aria-label="ملء الشاشة"><span aria-hidden="true" class="ms">fullscreen</span>ملء الشاشة</button><button type="button" id="vSlow" aria-label="شغّل أبطأ"><span aria-hidden="true" class="ms">slow_motion_video</span>0.5×</button></div><div class="pcards" id="cuCards"></div><details class="more" id="cuMore"><summary>الكلام كامل</summary><p class="big" id="cuTell"></p><div class="chips" id="cuWords"></div></details></div>
     <div><span class="sub">قول بلمسة</span><div class="chips" id="cuReplies" style="margin-top:6px"></div></div>
     <div id="cuFacts" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="card" id="cuAskBox" hidden><span class="note"><span aria-hidden="true" class="ms">help</span>معاك هيسأل الموظف بدالك</span><b id="cuAsk"></b></div>
@@ -295,7 +312,7 @@ document.addEventListener('DOMContentLoaded',function(){node(document.body);docu
     <div class="steps3" aria-label="ارفع إيدك، اعمل الإشارة، نزّل إيدك"><span class="st s1"><span aria-hidden="true" class="ms">arrow_upward</span>ارفع</span><span class="st s2"><span aria-hidden="true" class="ms">sign_language</span>إشارة</span><span class="st s3"><span aria-hidden="true" class="ms">arrow_downward</span>نزّل</span></div><div class="media"><span class="lockb"><span aria-hidden="true" class="ms">lock</span>الفيديو بيفضل هنا</span><video id="sgV" playsinline muted></video><canvas id="sgC"></canvas>
       <div class="ph" id="sgPh"><span class="handloop" aria-hidden="true"><span class="ms">front_hand</span></span><button class="btn" id="sgStart"><span aria-hidden="true" class="ms">videocam</span>شغّل الكاميرا</button></div>
       <span class="pill" id="sgPill">ارفع إيدك</span><span id="sgPerf" hidden></span></div>
-    <label class="btn text" style="min-height:44px;align-self:center"><span aria-hidden="true" class="ms">videocam</span>صوّر فيديو بدل كده<input type="file" id="sgFile" accept="video/*" capture="user" hidden></label>
+    <label class="btn text" style="min-height:44px;align-self:center"><span aria-hidden="true" class="ms">videocam</span>صوّر فيديو بدل كده<input type="file" id="sgFile" accept="video/*" hidden></label>
     
     <div class="card" id="sgAlts" hidden><b>قصدك أنهي؟</b><div class="chips" id="sgAltList"></div></div>
     <div><span class="sub">اللي قلته</span><div class="chips" id="sgWords" style="margin-top:6px"><span class="slot"></span><span class="slot"></span><span class="slot"></span></div></div>
@@ -352,14 +369,14 @@ document.addEventListener('DOMContentLoaded',function(){node(document.body);docu
 </section>
 
 </div>
-<div class="load" id="load" hidden><div><span class="spin"></span><span id="loadTx">معاك بيفكّر…</span></div></div>
+<div class="load" id="load" hidden><div role="status" aria-live="polite"><span class="lrow"><span class="spin"></span><span id="loadTx">معاك بيفكّر…</span></span><p id="loadTx2" hidden>لسه شغال، ممكن ياخد لحد ٢٠ ثانية.</p></div></div>
 
 <script>
 /* Agent server on the Maak-only Supabase project. A list, so a backup server can be added later. */
 const SERVERS=[
  {url:'https://lkvdivexgzhavuijydsb.supabase.co/functions/v1/maak-agent',key:'sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0'}];
 let srvSkip=0;
-async function post(task,payload,signal){
+async function post1(task,payload,signal){
   let last=null;
   for(let i=srvSkip;i<SERVERS.length;i++){
     const s=SERVERS[i];
@@ -367,11 +384,22 @@ async function post(task,payload,signal){
       const r=await fetch(s.url,{method:'POST',signal,headers:{'content-type':'application/json',apikey:s.key,authorization:'Bearer '+s.key},body:JSON.stringify({task,payload:Object.assign({},payload,window.MAAK_LANG==='en'?{lang:'en'}:{})})});
       const j=await r.json();
       if(j&&j.fallback&&j.reason==='no_key'&&i<SERVERS.length-1){srvSkip=i+1;last=j;continue}
-      return {ok:r.ok,j};
+      return {ok:r.ok,status:r.status,j};
     }catch(e){if(e.name==='AbortError')throw e;last=null}
   }
   if(last)return {ok:true,j:last};
   throw new Error('net');
+}
+/* One automatic retry (iPhone fixes 5 Dec): a network error, HTTP 429/5xx, or the model service busy (upstream 429/5xx)
+   is tried once more after 1.5 s before the app shows «Can't reach the assistant». */
+const busyAgain=r=>r.status===429||r.status>=500||!!(r.j&&r.j.fallback&&/^upstream_(429|5\d\d)$/.test(String(r.j.reason||'')));
+const wait=(ms,signal)=>new Promise((ok,no)=>{const t=setTimeout(ok,ms);if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);no(new DOMException('aborted','AbortError'))},{once:true})});
+async function post(task,payload,signal){
+  for(let a=0;;a++){
+    try{const r=await post1(task,payload,signal);if(a||!busyAgain(r))return r}
+    catch(e){if(e.name==='AbortError'||a)throw e}
+    await wait(1500,signal);
+  }
 }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -419,29 +447,60 @@ const fresh=()=>({goal:'',place:'',plan:null,steps:[],turns:[],facts:[],ask:'',s
 if(!S||!S.screen)S=fresh();
 
 /* ---------- server ---------- */
-async function call(task,payload){
-  $('#loadTx').textContent=task==='plan'?'معاك بيجهّز الزيارة…':'معاك بيفكّر…';$('#load').hidden=false;
+/* the waiting box says what the AI is doing for this task; after 10 s a second line says it can take up to 20 s */
+const BANKS=['bank_misr','nbe'];
+const LOAD_TX={next:'معاك بيبسّط الكلام…',letter:'بكتب الورقة…',summary:'بكتب الملخص…',read:'بقرا الورقة…'};
+let loadTm=[];
+function loadOn(task,place){
+  loadTm.forEach(clearTimeout);loadTm=[];
+  const t1=$('#loadTx'),t2=$('#loadTx2');t2.hidden=true;
+  if(task==='plan'){t1.textContent=BANKS.includes(place)?'بقرا صفحة البنك الرسمية…':'بقرا الصفحة الرسمية…';loadTm.push(setTimeout(()=>{t1.textContent='بكتب خطواتك…'},2500))}
+  else t1.textContent=LOAD_TX[task]||'معاك بيفكّر…';
+  loadTm.push(setTimeout(()=>{t2.hidden=false},10000));
+  $('#load').hidden=false;
+}
+function loadOff(){loadTm.forEach(clearTimeout);loadTm=[];$('#load').hidden=true;$('#loadTx2').hidden=true;$('#loadTx').textContent='معاك بيفكّر…'}
+/* quiet: no waiting box and no snack (the staff reply shows its own waiting and error state on the customer screen) */
+async function call(task,payload,quiet){
+  if(!quiet)loadOn(task,payload&&payload.place);
   try{
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
     const {ok,j}=await post(task,payload,ctl.signal);
     clearTimeout(tm);
     if(!ok||j.fallback||j.error)throw new Error(j.reason||j.error||'fail');
     return j;
-  }catch(e){snack('مش قادر أوصل للمساعد دلوقتي. جرّب تاني.');return null}
-  finally{$('#load').hidden=true}
+  }catch(e){if(!quiet)snack('مش قادر أوصل للمساعد دلوقتي. جرّب تاني.');return null}
+  finally{if(!quiet)loadOff()}
 }
 
 /* ---------- navigation ---------- */
 const hist=[];
 function turnTo(cb){const d=document.createElement('div');d.className='turn';d.setAttribute('role','img');d.setAttribute('aria-label',window.MAAK_LANG==='en'?'Turn the phone to the staff':'لف الموبايل للموظف');d.innerHTML='<span class="tp me"><span aria-hidden="true" class="ms">person</span></span><span class="tph"><span aria-hidden="true" class="ms">smartphone</span></span><span class="tp st"><span aria-hidden="true" class="ms">support_agent</span></span>';document.body.appendChild(d);const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{d.remove();cb()},rm?700:1700)}
 function signSlots(root){root.querySelectorAll('[data-sign]').forEach(b=>{if(b.closest('.sgw')||!canSign(b.dataset.sign))return;const w=document.createElement('div');w.className='sgw';b.replaceWith(w);w.append(b);const x=document.createElement('button');x.className='sgn';x.type='button';x.setAttribute('aria-label',window.MAAK_LANG==='en'?'Watch it signed':'شوف بالإشارة');x.innerHTML='<span aria-hidden="true" class="ms">play_arrow</span><span aria-hidden="true" class="ms">sign_language</span>';x.onclick=e=>{e.stopPropagation();playSign(b.dataset.sign)};w.append(x)})}
-function go(id,push=true){document.querySelectorAll('.snack').forEach(x=>x.remove());if(push&&S.screen!==id)hist.push(S.screen);document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);S.screen=id;save();window.scrollTo(0,0);render[id]&&render[id]();try{signSlots(document.getElementById(id))}catch(e){}}
+/* Browser back (iPhone fixes 5 Dec): every in-app move adds a browser history entry with its screen id, so Safari's back
+   (button or swipe) goes to the previous screen instead of leaving the visit. HN = entries we added above the page's own entry;
+   at the home screen back leaves the page as usual. */
+let HN=0,HIGN=false;
+function go(id,push=true,fromPop=false){document.querySelectorAll('.snack').forEach(x=>x.remove());const nav=push&&S.screen!==id;if(nav)hist.push(S.screen);document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);S.screen=id;save();
+  if(!fromPop){try{if(nav){history.pushState({maak:id},'');HN++}else history.replaceState({maak:id},'')}catch(e){}}
+  window.scrollTo(0,0);render[id]&&render[id]();try{signSlots(document.getElementById(id))}catch(e){}}
+/* the in-app history was cleared (visit ended or a saved visit opened): drop the browser entries too, so back from home leaves */
+function rewind(){if(HN>0){const n=HN;HN=0;HIGN=true;history.go(-n)}}
+addEventListener('popstate',e=>{
+  if(HIGN){HIGN=false;try{history.replaceState({maak:S.screen},'')}catch(_){}return}
+  ['#bankBox','#endBox','#signSheet'].forEach(q=>{const el=$(q);if(el)el.hidden=true});
+  if(S.screen==='sSign')try{stopCam()}catch(_){}
+  if(HN>0){HN--;go(hist.pop()||(e.state&&e.state.maak)||'sGoal',false,true);return}
+  /* no entry of ours left: on the home screen keep going back (leave the page); elsewhere show the entry's screen */
+  if(S.screen==='sGoal'){history.back();return}
+  go((e.state&&e.state.maak)||(S.turns.length?'sCust':'sGoal'),false,true);
+});
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-back]')){go(hist.pop()||'sCust',false)}
+  if(e.target.closest('[data-back]')){if(HN>0&&hist.length)history.back();else go(hist.pop()||'sCust',false)}
   if(e.target.closest('[data-home]')){if(S.screen!=='sSum'&&S.turns.length){openEnd();return}endVisit()}
 });
 /* End the visit: in-page sheet (native confirm() is blocked in some browsers). An ended visit's open case is closed so its card leaves the home. */
-function endVisit(){if(S.caseId){const c=CASES.find(x=>x.id===S.caseId);if(c&&c.status==='open')closeCase(c.id)}S=fresh();hist.length=0;go('sGoal',false)}
+function endVisit(){if(S.caseId){const c=CASES.find(x=>x.id===S.caseId);if(c&&c.status==='open')closeCase(c.id)}S=fresh();hist.length=0;go('sGoal',false);rewind()}
 function openEnd(){$('#endBox').hidden=false;$('#endX').focus({preventScroll:true})}
 const endX=()=>{$('#endBox').hidden=true};$('#endX').onclick=endX;$('#endOk').onclick=()=>{endX();endVisit()};$('#endBox').onclick=e=>{if(e.target.id==='endBox')endX()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#endBox').hidden)endX()});
 
@@ -479,7 +538,7 @@ async function startPlan(goal,place){
   if(S&&S.caseId){const o=CASES.find(x=>x.id===S.caseId);if(o&&o.status==='open')closeCase(o.id)} // a new visit replaces an unfinished one
   S=fresh();S.caseId=newId();S.goal=goal;S.place=place;if(carry){S.facts=carry.facts||[];S.prev=carry.prev||null}save();
   const p=await call('plan',{goal,place,vocab:VOCAB});
-  if(!p){go('sGoal',false);return}
+  if(!p){if(!$('#sGoal').hidden)render.sGoal();else go('sGoal',false);return} // already on the home: re-render without go(), which would clear the «Can't reach the assistant» snack
   S.plan=p;S.steps=p.steps.map(s=>({id:s.id,text:s.text,status:'open',ask:s.ask,icon:s.icon}));S.words=p.words||[];
   S.ask=(p.steps.find(s=>s.ask)||{}).ask||'';
   go('sPlan');
@@ -493,7 +552,9 @@ render.sPlan=()=>{
   $('#planFee').hidden=!(p.fee.text&&p.fee.sure);$('#planFeeTx').textContent=p.fee.text;
   $('#planFeeTag').innerHTML='';
   const st=p.steps.filter(sure).length?p.steps.filter(sure):p.steps;
-  $('#planSteps').innerHTML='<div class="pstrip">'+st.map((x,i)=>`<div class="pst" role="group" aria-label="${ar(i+1)}: ${esc(x.text)}"><span class="pi"><span aria-hidden="true" class="ms">${esc(x.icon||'help')}</span></span><b class="n">${ar(i+1)}</b><span class="t">${esc(x.text)}</span></div>`).join('')+'</div>';
+  /* the step grid fits the number of steps: 2x2 for 4, one row for 2 or 3, 3+2 for 5 (no step left alone on a row) */
+  const cols=st.length===4?2:Math.min(3,st.length);
+  $('#planSteps').innerHTML=`<div class="pstrip" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">`+st.map((x,i)=>`<div class="pst" role="group" aria-label="${ar(i+1)}: ${esc(x.text)}"><span class="pi"><span aria-hidden="true" class="ms">${esc(x.icon||'help')}</span></span><b class="n">${ar(i+1)}</b><span class="t">${esc(x.text)}</span></div>`).join('')+'</div>';
   const br=p.bring;
   $('#planBring').hidden=!br.length;
   $('#planBringList').innerHTML=br.map(b=>`<span class="bring"><span aria-hidden="true" class="ms">${esc(b.icon)}</span>${esc(b.text)}</span>`).join('');
@@ -512,7 +573,7 @@ render.sStaff=()=>{
   $('#stSaid').hidden=!S.said;$('#stSaid').textContent=S.said?'العميل بيقول: «'+S.said+'»':'';
   $('#stAsk').textContent=S.ask||'اتفضل، اكتب الرد أو الخطوة الجاية للعميل.';
   if(S.ask&&!(S.turns.length&&S.turns[S.turns.length-1].who==='maak'&&S.turns[S.turns.length-1].text===S.ask)){addTurn('maak',S.ask);save()}
-  $('#stIn').value='';
+  $('#stIn').value='';stSendLook();
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('#stMic').hidden=!SR;
 };
 $('#stMic').onclick=()=>{
@@ -521,7 +582,7 @@ $('#stMic').onclick=()=>{
   /* one sentence per recognizer run (continuous mode repeats words on Android Chrome), so after a short pause
      the mic starts again and keeps the words so far; it stops on a run with no speech, on a tap, or after 60 s */
   const base=$('#stIn').value.trim();let done='';const t0=Date.now();
-  const show=cur=>{$('#stIn').value=[base,done,cur].filter(Boolean).join(' ')};
+  const show=cur=>{$('#stIn').value=[base,done,cur].filter(Boolean).join(' ');stSendLook()};
   const run=()=>{
     const r=new SR();rec=r;r.keep=true;r.heard=false;r.lang=window.MAAK_LANG==='en'?'en-US':'ar-EG';r.interimResults=true;r.continuous=false;
     r.onresult=e=>{let fin='',cur='';for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else cur+=x[0].transcript}
@@ -535,22 +596,41 @@ $('#stMic').onclick=()=>{
   const stopUi=()=>{rec=null;$('#stMic').style.background='';$('#stSend').disabled=false};
   $('#stMic').style.background='#ffb4ab';$('#stSend').disabled=true;run();
 };
-$('#staffBack').onclick=()=>go('sCust',false);
-$('#stSend').onclick=async()=>{
+$('#staffBack').onclick=()=>{if(HN>0&&hist[hist.length-1]==='sCust')history.back();else go('sCust',false)};
+/* Send looks off until there is a reply (tapping it empty still says «type the reply first») */
+const stSendLook=()=>{const off=!$('#stIn').value.trim();$('#stSend').classList.toggle('off',off);$('#stSend').setAttribute('aria-disabled',String(off))};
+$('#stIn').addEventListener('input',stSendLook);
+/* Staff -> customer (iPhone fixes 5 Dec): the customer screen opens at once with the staff's own words; the simple cards
+   replace them when the AI answers. If the AI fails, the staff's words stay, with the error and Try again. */
+let NEXT_ID=0,NEXT_BUSY=false;
+$('#stSend').onclick=()=>{
   if(rec)return;
   const t=$('#stIn').value.trim();if(!t){snack('اكتب الرد الأول');return}
-  addTurn('staff',t);S.said='';save();
-  const n=await call('next',{goal:S.goal,place:S.place,vocab:VOCAB,steps:stepsForServer(),turns:S.turns,facts:S.facts.map(f=>({label:f.label,value:f.value}))});
-  if(!n){S.turns.pop();save();return}
-  S.steps.forEach(s=>{if(n.done.includes(s.id))s.status='done';else if((n.todo||[]).includes(s.id))s.status='todo'});
-  mergeFacts(n.facts);S.tell=n.tell_customer||t;S.words=n.words||[];S.replies=n.replies||[];S.cards=n.cards||[];S.ask=n.ask_staff||'';S.finished=!!n.finished;
-  save();go('sCust');
+  addTurn('staff',t);S.said='';S.pend={t};S.tell=t;S.cards=[];S.words=[];S.replies=[];S.ask='';save();
+  go('sCust');runNext();
 };
+async function runNext(){
+  if(!S.pend)return;const id=++NEXT_ID,cid=S.caseId;NEXT_BUSY=true;if(S.screen==='sCust')render.sCust();
+  const n=await call('next',{goal:S.goal,place:S.place,vocab:VOCAB,steps:stepsForServer(),turns:S.turns,facts:S.facts.map(f=>({label:f.label,value:f.value}))},true);
+  if(id!==NEXT_ID)return; // a newer staff message took over
+  NEXT_BUSY=false;
+  if(S.caseId!==cid||!S.pend)return; // the visit changed meanwhile
+  if(n){
+    S.steps.forEach(s=>{if(n.done.includes(s.id))s.status='done';else if((n.todo||[]).includes(s.id))s.status='todo'});
+    mergeFacts(n.facts);S.tell=n.tell_customer||S.pend.t;S.words=n.words||[];S.replies=n.replies||[];S.cards=n.cards||[];S.ask=n.ask_staff||'';S.finished=!!n.finished;S.pend=null;
+  }
+  save();if(S.screen==='sCust')render.sCust();
+}
+$('#cuRetry').onclick=()=>runNext();
 
 /* customer side */
 render.sCust=()=>{
   const done=S.steps.filter(s=>s.status==='done').length;$('#cuProg').innerHTML=S.steps.map((s,i)=>`<i class="${i<done?'on':''}"></i>`).join('');$('#cuProg').setAttribute('aria-label',ar(done)+' من '+ar(S.steps.length));$('#cuProg').setAttribute('role','img');
   $('#cuTell').textContent=S.tell;$('#cuVid').hidden=true;wordChips($('#cuWords'),S.words);cardsHtml($('#cuCards'),S.cards||[]);$('#cuMore').open=!(S.cards||[]).length;
+  /* waiting for the AI (or it failed): the staff's own words, then «Making it simple…» or the error + Try again */
+  const pend=!!S.pend;$('#cuPend').hidden=!pend;$('#cuWho').textContent=pend?'الموظف كتب':'الموظف قال';
+  $('#cuCards').hidden=pend;$('#cuMore').hidden=pend;$('#cuReplies').parentNode.hidden=pend;
+  if(pend){$('#cuStaffTx').textContent=S.pend.t;$('#cuPendRow').hidden=!NEXT_BUSY;$('#cuPendErr').hidden=NEXT_BUSY}
   $('#cuFacts').innerHTML=S.facts.map(factHtml).join('');$('#cuFacts').hidden=(S.cards||[]).length>0;
   $('#cuAskBox').hidden=!S.ask;$('#cuAsk').textContent=S.ask;
   $('#cuSteps').innerHTML=progHtml();
@@ -678,7 +758,7 @@ async function openLetter(want){
 }
 render.sLetter=()=>{
   const l=S.letter;if(!l)return go('sGoal',false);
-  cardsHtml($('#ltCards'),(l.cards&&l.cards.length)?l.cards:[{icon:'sign_language',text:'أنا أصم، اكتب لي',word:'asam'}]);$('#ltFold').open=false;
+  cardsHtml($('#ltCards'),(l.cards&&l.cards.length)?l.cards:[{icon:'sign_language',text:'أنا أصم، اكتب لي',word:'asam'}]);$('#ltFold').open=true;
   $('#ltName').value=store.get('maak_name','');
   $('#ltKinds').hidden=S.place!=='civil_registry';
   $('#ltKinds').querySelectorAll('.chip').forEach(b=>{b.style.background=b.dataset.want===l.kind?'var(--pc)':'';b.onclick=()=>{if(b.dataset.want!==l.kind)openLetter(b.dataset.want)}});
@@ -711,7 +791,7 @@ render.sGoal=(orig=>()=>{orig();
     const c=CASES.find(x=>x.id===el.dataset.c);if(!c)return;const a=b.dataset.a;
     if(a==='got'){closeCase(c.id);snack('تمام! الزيارة اتقفلت');render.sGoal()}
     if(a==='del'){CASES=CASES.filter(x=>x.id!==c.id);store.set('maak_cases',CASES);cancelPush(c);render.sGoal()}
-    if(a==='go'){S={...fresh(),...c.state};hist.length=0;go(S.turns.length?'sCust':'sPlan',false)}
+    if(a==='go'){S={...fresh(),...c.state};hist.length=0;const r=HN>0;rewind();go(S.turns.length?'sCust':'sPlan',!r)}
     if(a==='back'){S={...fresh(),carry:{facts:(c.state.facts||[]),prev:c.id}};closeCase(c.id);startPlan('رجعت أستلم: '+c.goal,c.place)}
   }));
   if(FOCUS){const el=document.querySelector(`.casecard[data-c="${FOCUS}"]`);if(el){el.style.outline='3px solid var(--primary)';el.scrollIntoView()}FOCUS=null}
