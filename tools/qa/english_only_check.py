@@ -137,7 +137,9 @@ def agent_flow(b):
     # letter from the plan
     p.locator("#planPaper").click(); p.wait_for_selector("#sLetter:not([hidden])"); p.wait_for_timeout(400)
     scan(p, P, "sLetter (fold closed)", shot="a4-letter")
-    p.locator("#ltFold summary").click(); p.fill("#ltName", "Wael"); p.wait_for_timeout(300)
+    # the paper opens by default since the iPhone fixes (PR #18); only click the summary if it is closed
+    if not p.evaluate("()=>document.getElementById('ltFold').open"): p.locator("#ltFold summary").click()
+    p.fill("#ltName", "Wael"); p.wait_for_timeout(300)
     scan(p, P, "sLetter (paper open)", shot="a5-letter-paper")
     p.locator("#sLetter [data-back]").click(); p.wait_for_selector("#sPlan:not([hidden])")
     p.locator("#toCounter").click(); p.wait_for_selector("#sStaff:not([hidden])", timeout=5000); p.wait_for_timeout(300)
@@ -147,7 +149,8 @@ def agent_flow(b):
     p.locator("#cuDone").click(); snack_check(p, P, "finish before staff replied")
     p.set_input_files("#cuFile", {"name": "bad.jpg", "mimeType": "image/jpeg", "buffer": b"not an image"}); p.wait_for_timeout(600); snack_check(p, P, "unreadable photo")
     p.locator("#cuShow").click(); p.wait_for_selector("#sStaff:not([hidden])", timeout=5000)
-    p.locator("#stSend").click(); snack_check(p, P, "staff: empty send")
+    # Send is aria-disabled while empty (PR #18) but a tap still shows the hint
+    p.locator("#stSend").click(force=True); snack_check(p, P, "staff: empty send")
     p.fill("#stIn", "Do you have your national ID with you?"); p.locator("#stSend").click()
     p.wait_for_selector("#sCust:not([hidden])", timeout=8000); p.wait_for_timeout(500)
     scan(p, P, "sCust (cards)", shot="a7-cust")
