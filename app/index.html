@@ -284,8 +284,8 @@ function cardYear(out){
   const isBirth = l => /birth|born|ميلاد/i.test(l);
   const iss = facts.find(f => !isBirth(f.label) && /issue|issued|إصدار|اصدار/i.test(f.label) && yearOf(f.value));
   const exp = facts.find(f => !isBirth(f.label) && /expir|valid|سارية|انتهاء/i.test(f.label) && yearOf(f.value));
-  if (iss && yearOf(iss.value) <= YEAR){ S.year = yearOf(iss.value); S.yearFrom = 'photo_issue'; S.yearSeen = en(iss.value); }
-  else if (exp && yearOf(exp.value) - 7 <= YEAR){ S.year = yearOf(exp.value) - 7; S.yearFrom = 'photo_expiry'; S.yearSeen = en(exp.value); }
+  if (iss && yearOf(iss.value) <= YEAR){ S.year = yearOf(iss.value); S.yearFrom = 'photo_issue'; S.yearSeen = firstDate(en(iss.value)); }
+  else if (exp && yearOf(exp.value) - 7 <= YEAR){ S.year = yearOf(exp.value) - 7; S.yearFrom = 'photo_expiry'; S.yearSeen = firstDate(en(exp.value)); }
   else S.sawFront = !!out && (facts.some(f => isBirth(f.label) || /name|اسم|address|عنوان/i.test(f.label)) || /front|الوش|الأمامي|birth|ميلاد/i.test((out.next || '') + ' ' + (out.title || '')));
 }
 
@@ -304,7 +304,11 @@ const FALLBACK = {
 const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, text:T(t)}));
 const STAFF_QUICK = ['هات البطاقة القديمة', 'هات صورة شخصية حديثة', 'ادفع الرسوم في الشباك', 'استنى دورك شوية', 'تعالى بكرة', 'خلصنا، كده تمام'];
 const CARDPIC = {payments:'pay', event:'calendar', schedule:'calendar', badge:'id', id_card:'id', description:'form', edit_document:'form', location_on:'registry', storefront:'registry', hourglass_top:'chair', photo_camera:'idzoom', home:'house', local_hospital:'hospital', medication:'medicine', account_balance:'bank', receipt_long:'receipt', inventory_2:'box', local_police:'roomsign', credit_card:'id', person:'id', task_alt:'form', check_circle:'form'};
-const ICONMAP = {badge:'id', credit_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', task_alt:'form', person:'id'};
+const firstDate = v => { const m = String(v || '').match(/\d{4}(?:[\/\-.]\d{1,2}){0,2}|\d{1,2}(?:[\/\-.]\d{1,2})?[\/\-.]\d{4}/); return m ? m[0] : String(v || ''); };
+const ICONMAP = {badge:'id', credit_card:'id', credit_card_off:'id', id_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', storefront:'registry', task_alt:'form', person:'id', call:'phone', password:'phone', support_agent:'phone', account_balance:'bank', local_hospital:'hospital', medication:'medicine', hourglass_top:'chair', inventory_2:'box', school:'book'};
+// the step's own words pick the picture first (the agent often gives every step the same icon); the icon is the backup
+const STEPWORDS = [[/police|شرطة|قسم|محضر/i,'roomsign'],[/\bpay\b|fee|ادفع|رسوم|الدفع/i,'pay'],[/photo|صورة/i,'idzoom'],[/deliver|address|home|توصيل|عنوان|البيت/i,'house'],[/portal|online|digital egypt|website|sign in|log in|account|app\b|call|اتصل|البوابة|مصر الرقمية|الموقع|حسابك|سجّل|سجل الدخول/i,'phone'],[/wait|turn|queue|استنى|انتظر|دور/i,'chair'],[/office|registry|branch|مكتب|السجل المدني|الفرع/i,'registry'],[/form|fill|استمارة|نموذج|املا/i,'form'],[/\bid\b|card|بطاقة/i,'id']];
+const stepPic = (icon, text) => { const hit = STEPWORDS.find(w => w[0].test(String(text || ''))); return hit ? hit[1] : (ICONMAP[icon] || 'form'); };
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
 const LIST_FIELDS = new Set(['Governorate','District']);
 
@@ -526,7 +530,7 @@ async function makeVisit(kind){
   const ar = LANG === 'ar' ? out : outAr;
   if (out && Array.isArray(out.steps) && out.steps.length && (!out.status || out.status === 'ok')){
     // the server keeps a fee only when a fact backs it
-    S.visit.plan = {from:'agent', log: Array.isArray(out.log) ? out.log : [], steps: out.steps.slice(0, 4).map(x => ({pic: ICONMAP[x.icon] || 'form', text: x.text})),
+    S.visit.plan = {from:'agent', log: Array.isArray(out.log) ? out.log : [], steps: out.steps.slice(0, 4).map(x => ({pic: stepPic(x.icon, x.text), text: x.text})),
       bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: out.fee && out.fee.text ? out.fee.text : ''};
   } else S.visit.plan = {from:'saved', log: out && Array.isArray(out.log) ? out.log : [], steps: v.fb.map(([p, t]) => ({pic:p, text:T(t)})), bring: v.bring.map(T), fee:''};
   const asks = ar && Array.isArray(ar.steps) ? ar.steps.map(x => x.ask).filter(a => a && a.trim()) : [];
@@ -542,7 +546,7 @@ async function makePlan(){
   const out = await agent('plan', {goal, place:'civil_registry'});
   S.planLog = out && Array.isArray(out.log) ? out.log : [];
   if (out && Array.isArray(out.steps) && out.steps.length && (!out.status || out.status === 'ok')){
-    S.plan = out.steps.slice(0, 5).map(s => ({pic: ICONMAP[s.icon] || 'form', text: s.text})); S.planFrom = 'agent';
+    S.plan = out.steps.slice(0, 5).map(s => ({pic: stepPic(s.icon, s.text), text: s.text})); S.planFrom = 'agent';
   } else { S.plan = fallbackPlan(); S.planFrom = 'saved'; }
   save(); if (S.scr === 'plan') render();
 }
