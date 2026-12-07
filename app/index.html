@@ -302,6 +302,7 @@ const FALLBACK = {
   damaged: [['idzoom','Photo of card back'],['form','Fill the form'],['house','Home delivery'],['pay','Pay 175 EGP']],
   lost:    [['roomsign','Report to the police'],['form','Apply on Digital Egypt'],['house','Home delivery'],['pay','Pay the fee']]};
 const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, text:T(t)}));
+const STAFF_QUICK = ['هات البطاقة القديمة', 'هات صورة شخصية حديثة', 'ادفع الرسوم في الشباك', 'استنى دورك شوية', 'تعالى بكرة', 'خلصنا، كده تمام'];
 const CARDPIC = {payments:'pay', event:'calendar', schedule:'calendar', badge:'id', id_card:'id', description:'form', edit_document:'form', location_on:'registry', storefront:'registry', hourglass_top:'chair', photo_camera:'idzoom', home:'house', local_hospital:'hospital', medication:'medicine', account_balance:'bank', receipt_long:'receipt', inventory_2:'box', local_police:'roomsign', credit_card:'id', person:'id', task_alt:'form', check_circle:'form'};
 const ICONMAP = {badge:'id', credit_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', task_alt:'form', person:'id'};
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
@@ -390,7 +391,8 @@ const screens = {
  },
 
  staff_type: () => `${topbar('ID card')}${head('For the staff.', 'Type your reply.')}
-   <div class="field"><div class="desk" lang="ar" style="font-size:22px">اكتب ردك هنا، وبعدين دوس «ابعت».</div><textarea id="staffmsg" lang="ar" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"></textarea></div>
+   <div class="replies" lang="ar" dir="rtl">${STAFF_QUICK.map((x, k) => `<button class="btn s" data-a="sq_${k}">${esc(x)}</button>`).join('')}</div>
+   <div class="field"><div class="desk" lang="ar" style="font-size:20px">دوس على رد جاهز، أو اكتب ردك، وبعدين «ابعت».</div><textarea id="staffmsg" lang="ar" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"></textarea></div>
    ${bottom({main:{a:'staff_send', l: LANG === 'ar' ? 'Send' : 'Send · ابعت'}})}`,
 
  staff_said: () => { const r = S.visit.reply; const busy = !r;
@@ -571,6 +573,7 @@ app.addEventListener('click', async e => {
   if (a === 'visit_done') return go('home');
   if (a === 'staff_type'){ go('staff_type'); const t = document.getElementById('staffmsg'); if (t) t.focus(); return; }
   if (a === 'staff_send') return sendStaff();
+  if (a.startsWith('sq_')){ const t = document.getElementById('staffmsg'); const x = STAFF_QUICK[+a.slice(3)]; if (t && x){ t.value = (t.value.trim() ? t.value.trim() + '، ' : '') + x; t.focus(); } return; }
   if (a === 'staff_next'){ const v = S.visit; v.staff.push(v.reply.askAr); v.turns.push({who:'maak', text:v.reply.askAr}); S.askI = v.staff.length - 1; return go('visit_desk'); }
   if (a.startsWith('reply_')){ const v = S.visit; const x = v.reply.replies[+a.slice(6)]; if (!x) return; v.turns.push({who:'customer', text:x}); v.staff.push(x); S.askI = v.staff.length - 1; return go('visit_desk'); }
   if (a === 'visit_remind'){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
