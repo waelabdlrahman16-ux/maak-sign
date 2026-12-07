@@ -18,9 +18,9 @@ Pass rules were written before the build and are not changed to fit results.
 
 Time per answer: 4.3–7.5 s, 1 model call each.
 
-## v32 (branch `agent-loop`) — mock test only so far
+## v32 (branch `agent-loop`) — mock test (after review fixes)
 
-Server code run locally against fake model replies (`/tmp/dchk/mock_test.ts`, not a live model): 14/14 checks pass —
+Server code run locally against fake model replies (`/tmp/dchk/mock_test.ts`, not a live model): 16/16 checks pass —
 tool results go back to the model, 2-line log, made-up fee removed, facts not pasted in the prompt, tool failure logged,
 stop at 5 model calls then the backup answers (fast model, facts pasted), out of scope = no steps, bad card_year refused,
-Origin check still on. **Live run: after Wael's "merge" and deploy from main.**
+Origin check still on, planner model error → backup still answers. **Live run: after Wael's "merge" and deploy from main.**

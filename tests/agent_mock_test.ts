@@ -7,11 +7,11 @@ const script: any[] = []; const seen: any[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url: any, init: any) => {
   const u = String(url);
-  if (u.includes("anthropic")) { const body = JSON.parse(init.body); seen.push(body); const next = script.shift(); return new Response(JSON.stringify(next(body)), { status: 200 }); }
+  if (u.includes("anthropic")) { const body = JSON.parse(init.body); seen.push(body); const next = script.shift(); const o = next(body); return new Response(JSON.stringify(o), { status: o.__status || 200 }); }
   if (u.includes("rate_hit")) return new Response("true", { status: 200 });
   return new Response("[]", { status: 200 }); // plan cache: empty
 };
-await import("./index.ts"); // the copied server code
+await import("./index.ts");
 const call = async (payload: any) => {
   const r = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://maaksign.com", "content-type": "application/json" }, body: JSON.stringify({ task: "plan", payload }) }));
   return await r.json();
@@ -57,4 +57,11 @@ const bad1 = await handler(new Request("http://x/", { method: "POST", headers: {
 check("validate: card_year 3000 refused", bad1.status === 400);
 const bad2 = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }));
 check("origin check still on", bad2.status === 403);
+// 6. planner model error -> backup still answers, log says so
+seen.length = 0;
+script.push(() => ({ __status: 500, error: { message: "boom" } }));
+script.push(() => ans(good));
+o = await call({ goal: "Damaged ID #6", place: "civil_registry", lang: "ar" });
+check("upstream error: backup answered", o.backup === true && o.steps?.length === 2, JSON.stringify(o.log));
+check("upstream error: log has model + backup", o.log?.[0]?.tool === "model" && o.log?.at(-1)?.tool === "backup");
 console.log(results.join("\n"));
