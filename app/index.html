@@ -332,7 +332,7 @@ const screens = {
   if (!y && S.read && S.readFor === 'card'){   // photo did not give a date: ask for the back again, typing is the fallback
    return `${topbar('ID card')}${head(S.sawFront ? 'This is the front.' : 'Hard to read.', S.sawFront ? 'Photo the back.' : 'Photo the back again.')}${chip()}
     <div class="pic-c">${artMove('idzoom')}</div>
-    <div class="priv">${ico('lock', 14)} ${esc(T('The back has the dates.'))}</div>
+    <div class="priv">${esc(T('The back has the dates.'))}</div>
     ${bottom({st:{t: S.sawFront ? 'Maak needs the date on the back' : 'Maak could not read the year'}, sec:{a:'year_type', l:'Type the year instead'}, main:{a:'photo_card', l:'Photo the back'}})}`;
   }
   return `${topbar('ID card')}${head('Your card.', y ? `${T('Issued:')} ${num(y)}?` : T('Type the year'))}${chip()}
