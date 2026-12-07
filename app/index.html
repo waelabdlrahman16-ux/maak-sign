@@ -90,6 +90,9 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .field{background:var(--surface);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:6px}
 .field .val{font-size:30px;font-weight:700;direction:rtl;text-align:right}
 .field .btn.s{background:#fff}
+.field textarea{border:1px solid var(--border);border-radius:10px;min-height:120px;padding:10px 12px;background:#fff;direction:rtl;text-align:right;font:inherit;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:20px;line-height:1.4;resize:none}
+.cards .tile{cursor:default}.cards .tile span{font-size:18px;text-align:center;color:var(--text,#1a1a1a)}
+.replies{display:flex;flex-wrap:wrap;gap:8px}.replies .btn{min-height:44px}
 .field input{border:1px solid var(--border);border-radius:10px;height:44px;padding:0 12px;background:#fff;direction:rtl;text-align:right;font-size:18px}
 .progress{display:flex;gap:6px}.progress i{flex:1;height:6px;border-radius:3px;background:var(--surface2)}.progress i.on{background:var(--primary)}
 .priv{align-self:flex-start;font-size:13px;color:#525252;background:var(--surface);border-radius:999px;padding:6px 12px}
@@ -147,7 +150,7 @@ const AR = {
  "Your card is damaged: tap this":"بطاقتك تالفة: دوس هنا","Your card is lost: tap this":"بطاقتك ضايعة: دوس هنا","Done? Show Maak your screen.":"خلصت؟ ورّي معاك الشاشة.",
  "Maak picked this from your card check":"معاك اختار ده من فحص البطاقة","Open Digital Egypt":"افتح مصر الرقمية",
  "Back? Show me.":"رجعت؟ ورّيني.","Share a screenshot.":"ابعت صورة الشاشة.","Share screenshot":"ابعت صورة الشاشة","Maak read your screenshot":"معاك قرا صورة الشاشة",
- "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","What Maak checked":"معاك راجع إيه","Your registry visit.":"زيارة السجل المدني.","Your police visit.":"زيارة القسم.","steps.":"خطوات.","Bring":"هات معاك","Fee":"الرسوم","Ask the fee at the desk":"اسأل عن الرسوم عند الشباك","Remind me":"فكّرني","I'm at the counter":"أنا عند الشباك","For the staff.":"للموظف.","Show this screen.":"ورّيله الشاشة دي.","Next sentence":"الجملة اللي بعدها","Done":"خلصت","of":"من","Maak checked Civil Registry facts":"معاك راجع معلومات السجل المدني","Plan from Maak's saved rules.":"الخطة من القواعد المحفوظة.","Old ID card":"البطاقة القديمة","Police report number":"رقم المحضر","Reminder added for tomorrow 9:00. Change it in your calendar.":"اتضاف تذكير بكرة ٩ الصبح. غيّره من التقويم.","Maak is making your visit plan…":"معاك بيجهّز خطة الزيارة…","This is the front.":"دي الوش.","Photo the back.":"صوّر الضهر.","Hard to read.":"مش واضحة.","Photo the back again.":"صوّر الضهر تاني.","Maak needs the date on the back":"معاك محتاج التاريخ اللي على الضهر","Type the year instead":"أو اكتب السنة","Wait.":"استنى.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
+ "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","Staff types a reply":"الموظف يكتب الرد","Type your reply.":"اكتب ردك.","Send":"ابعت","Staff said.":"الموظف قال.","In pictures.":"بالصور.","Reading the reply.":"بقرا الرد.","Maak is reading the reply…":"معاك بيقرا الرد…","Maak turned the reply into pictures":"معاك حوّل الرد لصور","Maak could not read it now. This is what the staff wrote.":"معاك ماقدرش يقراه دلوقتي. ده اللي الموظف كتبه.","Next question":"السؤال اللي بعده","Staff types again":"الموظف يكتب تاني","Your answer":"ردّك","Type something first":"اكتب حاجة الأول","What Maak checked":"معاك راجع إيه","Your registry visit.":"زيارة السجل المدني.","Your police visit.":"زيارة القسم.","steps.":"خطوات.","Bring":"هات معاك","Fee":"الرسوم","Ask the fee at the desk":"اسأل عن الرسوم عند الشباك","Remind me":"فكّرني","I'm at the counter":"أنا عند الشباك","For the staff.":"للموظف.","Show this screen.":"ورّيله الشاشة دي.","Next sentence":"الجملة اللي بعدها","Done":"خلصت","of":"من","Maak checked Civil Registry facts":"معاك راجع معلومات السجل المدني","Plan from Maak's saved rules.":"الخطة من القواعد المحفوظة.","Old ID card":"البطاقة القديمة","Police report number":"رقم المحضر","Reminder added for tomorrow 9:00. Change it in your calendar.":"اتضاف تذكير بكرة ٩ الصبح. غيّره من التقويم.","Maak is making your visit plan…":"معاك بيجهّز خطة الزيارة…","This is the front.":"دي الوش.","Photo the back.":"صوّر الضهر.","Hard to read.":"مش واضحة.","Photo the back again.":"صوّر الضهر تاني.","Maak needs the date on the back":"معاك محتاج التاريخ اللي على الضهر","Type the year instead":"أو اكتب السنة","Wait.":"استنى.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
  "Your job?":"شغلك؟","Pick a picture.":"اختار صورة.","Office":"مكتب","Crafts":"صنايعي","Student":"طالب","At home":"في البيت","Other":"تاني",
  "Maak points to the same item on Digital Egypt":"معاك بيشاور على نفس الاختيار في مصر الرقمية",
  "Your address.":"عنوانك.","One box at a time.":"خانة خانة.","Maak does not save your address":"معاك مش بيحفظ عنوانك","Show big":"كبّر","Copy":"انسخ","Copied":"اتنسخ",
@@ -299,6 +302,8 @@ const FALLBACK = {
   damaged: [['idzoom','Photo of card back'],['form','Fill the form'],['house','Home delivery'],['pay','Pay 175 EGP']],
   lost:    [['roomsign','Report to the police'],['form','Apply on Digital Egypt'],['house','Home delivery'],['pay','Pay the fee']]};
 const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, text:T(t)}));
+const STAFF_QUICK = ['هات البطاقة القديمة', 'هات صورة شخصية حديثة', 'ادفع الرسوم في الشباك', 'استنى دورك شوية', 'تعالى بكرة', 'خلصنا، كده تمام'];
+const CARDPIC = {payments:'pay', event:'calendar', schedule:'calendar', badge:'id', id_card:'id', description:'form', edit_document:'form', location_on:'registry', storefront:'registry', hourglass_top:'chair', photo_camera:'idzoom', home:'house', local_hospital:'hospital', medication:'medicine', account_balance:'bank', receipt_long:'receipt', inventory_2:'box', local_police:'roomsign', credit_card:'id', person:'id', task_alt:'form', check_circle:'form'};
 const ICONMAP = {badge:'id', credit_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', task_alt:'form', person:'id'};
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
 const LIST_FIELDS = new Set(['Governorate','District']);
@@ -382,7 +387,23 @@ const screens = {
  visit_desk: () => { const all = (S.visit && S.visit.staff) || []; const i = Math.min(S.askI || 0, all.length - 1);
   return `${topbar('ID card')}${head('For the staff.', 'Show this screen.')}${chip()}
    <div class="card"><div class="lbl">${LANG === 'ar' ? num(i + 1) : i + 1} ${esc(T('of'))} ${LANG === 'ar' ? num(all.length) : all.length}</div><div class="desk" lang="ar">${esc(all[i] || '')}</div></div>
-   ${bottom({sec: i < all.length - 1 ? {a:'visit_next', l:'Next sentence'} : null, main:{a:'visit_done', l:'Done'}})}`;
+   ${bottom({sec: i < all.length - 1 ? {a:'visit_next', l:'Next sentence'} : {a:'visit_done', l:'Done'}, main:{a:'staff_type', l:'Staff types a reply'}})}`;
+ },
+
+ staff_type: () => `${topbar('ID card')}${head('For the staff.', 'Type your reply.')}
+   <div class="replies" lang="ar" dir="rtl">${STAFF_QUICK.map((x, k) => `<button class="btn s" data-a="sq_${k}">${esc(x)}</button>`).join('')}</div>
+   <div class="field"><div class="desk" lang="ar" style="font-size:20px">دوس على رد جاهز، أو اكتب ردك، وبعدين «ابعت».</div><textarea id="staffmsg" lang="ar" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"></textarea></div>
+   ${bottom({main:{a:'staff_send', l: LANG === 'ar' ? 'Send' : 'Send · ابعت'}})}`,
+
+ staff_said: () => { const r = S.visit.reply; const busy = !r;
+  if (busy) return `${topbar('ID card')}${head('One moment.', 'Reading the reply.')}<div class="pic-c">${artMove('phone')}</div>${bottom({st:{t:'Maak is reading the reply…', busy:true}, interp:false})}`;
+  const cards = (r.cards || []).map(c => `<div class="tile">${art(CARDPIC[c.icon] || 'more')}<span>${esc(c.text)}</span></div>`).join('');
+  return `${topbar('ID card')}${head('Staff said.', cards ? 'In pictures.' : (r.raw ? '' : ''))}${chip()}
+   ${cards ? `<div class="tiles cards${(r.cards || []).length > 2 ? ' three' : ''}">${cards}</div>` : ''}
+   ${r.tell && !cards ? `<div class="card" style="font-size:18px;font-weight:600">${esc(r.tell)}</div>` : ''}
+   ${r.raw ? `<div class="card"><div class="desk" lang="ar" style="font-size:22px">${esc(r.raw)}</div></div>` : ''}
+   ${r.replies && r.replies.length ? `<div class="replies">${r.replies.slice(0, 2).map((x, k) => `<button class="btn s" data-a="reply_${k}">${esc(x)}</button>`).join('')}</div>` : ''}
+   ${bottom({st:{t: r.raw ? 'Maak could not read it now. This is what the staff wrote.' : 'Maak turned the reply into pictures'}, sec:{a:'staff_type', l:'Staff types again'}, main: r.askAr ? {a:'staff_next', l:'Next question'} : {a:'visit_done', l:'Done'}})}`;
  },
 
  lost: () => `${topbar('ID card')}${head('Card lost?', 'Police report first.')}${chip()}
@@ -482,8 +503,24 @@ const VISIT = {
   police: {goal:'Lost national ID: get a police loss report (محضر فقد) at the police station before applying online.',
     fb:[['roomsign','Report it at the police station'],['form','Keep the report number'],['id','Then apply online']], bring:['Police report number'],
     staff:['أنا أصم وبتكلم بلغة الإشارة. من فضلك اكتب لي الرد.','بطاقتي الشخصية ضاعت، وعايز أعمل محضر فقد.']}};
+async function sendStaff(){
+  const t = document.getElementById('staffmsg'); const text = t ? t.value.trim().slice(0, 300) : '';
+  if (!text) return toast(T('Type something first'));
+  const v = S.visit; v.turns = v.turns || [];
+  const shown = v.staff[Math.min(S.askI || 0, v.staff.length - 1)];
+  if (shown && !v.turns.some(x => x.who === 'maak' && x.text === shown)) v.turns.push({who:'maak', text:shown});
+  v.turns.push({who:'staff', text}); v.turns = v.turns.slice(-30);
+  v.reply = null; go('staff_said');
+  const steps = (v.plan.steps || []).slice(0, 8).map((x, k) => ({id:'s' + (k + 1), text:String(x.text).slice(0, 80), status:'open'}));
+  const base = {goal: VISIT[v.kind].goal, place:'civil_registry', steps, turns: v.turns};
+  const [out, outAr] = await Promise.all([agent('next', base), LANG === 'ar' ? null : agent('next', Object.assign({}, base, {lang:'ar'}))]);
+  const ar = LANG === 'ar' ? out : outAr;
+  v.reply = out ? {cards: (out.cards || []).slice(0, 3), tell: out.tell_customer || '', replies: (out.replies || []).slice(0, 3), askAr: ar && ar.ask_staff ? ar.ask_staff : '', finished: !!out.finished}
+                : {raw: text, cards: [], replies: [], askAr: ''};
+  save(); if (S.scr === 'staff_said') render();
+}
 async function makeVisit(kind){
-  const v = VISIT[kind]; S.visit = {kind, plan:null}; S.askI = 0; go('visit');
+  const v = VISIT[kind]; S.visit = {kind, plan:null, turns:[]}; S.askI = 0; go('visit');
   const yr = kind === 'registry' && S.year ? {card_year: S.year} : {};
   const [out, outAr] = await Promise.all([agent('plan', Object.assign({goal:v.goal, place:'civil_registry'}, yr)), LANG === 'ar' ? null : agent('plan', Object.assign({goal:v.goal, place:'civil_registry', lang:'ar'}, yr))]);
   const ar = LANG === 'ar' ? out : outAr;
@@ -534,6 +571,11 @@ app.addEventListener('click', async e => {
   if (a === 'visit_desk'){ S.askI = 0; return go('visit_desk'); }
   if (a === 'visit_next'){ S.askI = (S.askI || 0) + 1; save(); return render(); }
   if (a === 'visit_done') return go('home');
+  if (a === 'staff_type'){ go('staff_type'); const t = document.getElementById('staffmsg'); if (t) t.focus(); return; }
+  if (a === 'staff_send') return sendStaff();
+  if (a.startsWith('sq_')){ const t = document.getElementById('staffmsg'); const x = STAFF_QUICK[+a.slice(3)]; if (t && x){ t.value = (t.value.trim() ? t.value.trim() + '، ' : '') + x; t.focus(); } return; }
+  if (a === 'staff_next'){ const v = S.visit; v.staff.push(v.reply.askAr); v.turns.push({who:'maak', text:v.reply.askAr}); S.askI = v.staff.length - 1; return go('visit_desk'); }
+  if (a.startsWith('reply_')){ const v = S.visit; const x = v.reply.replies[+a.slice(6)]; if (!x) return; v.turns.push({who:'customer', text:x}); v.staff.push(x); S.askI = v.staff.length - 1; return go('visit_desk'); }
   if (a === 'visit_remind'){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
     ics(S.visit && S.visit.kind === 'police' ? 'Maak: police station, lost ID report' : 'Maak: Civil Registry, ID renewal (bring old card)', d);
     return toast(T('Reminder added for tomorrow 9:00. Change it in your calendar.')); }
@@ -588,6 +630,7 @@ async function afterCheck(){
 window.addEventListener('offline', render); window.addEventListener('online', render);
 if (S.scr === 'plan' && !S.plan){ if (S.kind) makePlan(); else S.scr = 'kind'; }
 if (S.scr.startsWith('reading')) S.scr = S.hist.pop() || 'home';
+if (S.scr === 'staff_said' && !(S.visit && S.visit.reply)) S.scr = 'visit_desk';   // reload while the reply was being read
 render();
 </script>
 </body>
