@@ -484,7 +484,7 @@ async function makeVisit(kind){
   const ar = LANG === 'ar' ? out : outAr;
   if (out && Array.isArray(out.steps) && out.steps.length){
     S.visit.plan = {from:'agent', steps: out.steps.slice(0, 4).map(x => ({pic: ICONMAP[x.icon] || 'form', text: x.text})),
-      bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: out.fee && out.fee.text && out.fee.from ? out.fee.text : ''};
+      bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: out.fee && out.fee.text ? out.fee.text : ''   // the server keeps a fee only when a fact backs it};
   } else S.visit.plan = {from:'saved', steps: v.fb.map(([p, t]) => ({pic:p, text:T(t)})), bring: v.bring.map(T), fee:''};
   const asks = ar && Array.isArray(ar.steps) ? ar.steps.map(x => x.ask).filter(a => a && a.trim()) : [];
   S.visit.staff = [v.staff[0], ...(asks.length ? asks.slice(0, 3) : v.staff.slice(1))];
