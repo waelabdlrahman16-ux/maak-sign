@@ -54,7 +54,7 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .tile{background:var(--surface);border:0;border-radius:var(--r-card);padding:14px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--primary);font-weight:600;cursor:pointer;min-height:120px}
 .tile img{width:96px;height:96px}.tiles.three .tile img{width:72px;height:72px}
 .tile.sel{outline:1.5px solid var(--primary);background:var(--asoft)}
-.tile .glyph{font-size:32px;line-height:1;color:var(--text)}
+.tile .glyph{min-height:44px}.tile .glyph.age{font-size:24px;font-weight:700;color:var(--text);flex:1}
 .card{background:var(--surface);border-radius:var(--r-card);padding:18px}
 .steps{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r-card);padding:6px 16px 6px 12px;min-height:84px}
@@ -99,6 +99,9 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .bigshow .w{font-size:72px;font-weight:700;direction:rtl;text-align:center;line-height:1.3}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#262626;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:11}
 .ic{width:20px;height:20px;display:inline-block;vertical-align:middle}
+.ico{display:inline-block;vertical-align:middle;flex:none}
+.glyph{color:var(--primary);display:grid;place-items:center}
+.priv{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -172,6 +175,18 @@ const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr)
 const back = () => { S.scr = S.hist.pop() || 'home'; save(); render(); };
 
 /* ---------- small parts (match Figma components) ---------- */
+const IC = {
+  hand:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V5a1.5 1.5 0 0 1 3 0v5.5"/><path d="M14 10.5V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L3.5 14.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>',
+  del:'<path d="M9 5h11v14H9l-6-7z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/>',
+  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>', cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', sos:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>', right:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+// line icons (same set as Figma "Line icon/*"): 24 grid, 2 px line, round ends, colour from the text around them
+const ico = (n, size = 20, w = 2) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const art = n => `<img src="art/${n}.svg" alt="" draggable="false">`;
 const topbar = (title) => `<div class="top"><button class="iconbtn" data-a="back" aria-label="Back">${svgBack}</button><span class="t">${esc(T(title))}</span>${langBtn()}</div>`;
@@ -179,10 +194,10 @@ const langBtn = () => `<button class="lang" data-a="lang">${LANG === 'ar' ? 'Eng
 const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span><span class="l2">${esc(T(l2))}</span></h1>`;
 const chip = (label = 'Watch in sign') => `<button class="chip pulse" data-a="sign"><span class="play">${svgPlay}</span>${esc(T(label))}</button>`;
 const stat = (t, busy) => `<div class="status${busy ? ' busy' : ''}" role="status"><span class="dot"></span>${esc(T(t))}</div>`;
-const arr = '<span class="arr">→</span>';
+const arr = `<span class="arr">${'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'}</span>`;
 const bottom = ({st, sec, main, interp = true}) => `<div class="grow"></div><div class="bottom">${st ? stat(st.t, st.busy) : ''}${sec ? `<button class="btn s wide" data-a="${sec.a}">${esc(T(sec.l))}</button>` : ''}<div class="row">${interp ? `<button class="btn s" data-a="interp">${svgHead} ${esc(T('Interpreter'))}</button>` : ''}${main ? `<button class="btn p" data-a="${main.a}"${main.dis ? ' disabled' : ''}>${esc(T(main.l))} ${arr}</button>` : ''}</div></div>`;
 const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><span class="n">${num(i)}</span><span class="pic">${art(pic)}</span><span><div class="tx">${esc(t)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span></div>`;
-const chk = (state, html) => `<div class="chk ${state}"><span class="b">${state === 'ok' ? '✓' : ''}</span><span>${html}</span></div>`;
+const chk = (state, html) => `<div class="chk ${state}"><span class="b">${state === 'ok' ? ico('check', 14, 3) : ''}</span><span>${html}</span></div>`;
 const svgBack = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
 const svgPlay = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="#fff"/></svg>';
 const svgHead = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>';
@@ -197,7 +212,7 @@ async function agent(task, payload){
     return j;
   }catch(e){ clearTimeout(tm); return null; }
 }
-// photo → jpeg base64, longest side 1600 px (keeps it under the agent's 3 MB limit)
+// photo to jpeg base64, longest side 1600 px (keeps it under the agent's 3 MB limit)
 function shrink(file){
   return new Promise((ok, bad) => {
     const img = new Image(); const u = URL.createObjectURL(file);
@@ -265,8 +280,8 @@ const screens = {
    <button class="tile" data-a="soon">${art('more')}${esc(T('Something else'))}</button>
   </div>
   <div class="grow"></div>
-  <button class="btn s wide" data-a="signin">✋ ${esc(T('Sign it instead'))}</button>
-  <nav class="nav">${['Home','Visits','My file','SOS'].map((n, i) => `<button class="${i ? '' : 'on'}" data-a="${i ? 'soon' : 'home'}">${esc(T(n))}</button>`).join('')}</nav>`,
+  <button class="btn s wide" data-a="signin">${ico('hand')} ${esc(T('Sign it instead'))}</button>
+  <nav class="nav">${[['Home','home'],['Visits','cal'],['My file','file'],['SOS','sos']].map(([n, ic], i) => `<button class="${i ? '' : 'on'}" data-a="${i ? 'soon' : 'home'}">${ico(ic, 22)}${esc(T(n))}</button>`).join('')}</nav>`,
 
  plan: () => {
   const busy = !S.plan;
@@ -281,7 +296,7 @@ const screens = {
   ${bottom({})}`,
 
  card_photo: () => `${topbar('ID card')}${head('Photo of your card.', 'Front side, flat.')}${chip()}
-  <div class="pic-c">${art('idzoom')}</div><div class="priv">🔒 ${esc(T('Maak reads it once and does not save it'))}</div>
+  <div class="pic-c">${art('idzoom')}</div><div class="priv">${ico('lock', 14)} ${esc(T('Maak reads it once and does not save it'))}</div>
   ${bottom({main:{a:'photo_card', l:'Take photo'}})}`,
 
  reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}<div class="pic-c">${art('idzoom')}</div>${bottom({st:{t:'Maak is making your plan…', busy:true}})}`.replace(T('Maak is making your plan…'), LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…'),
@@ -303,7 +318,7 @@ const screens = {
     ${needAge ? chk('wait', esc(T('Your age?'))) : age >= 7 ? chk('ok', `${esc(T('Age rule:'))} ${esc(T(S.age60 ? '60 or older' : 'under 60'))}`) : ''}
     ${needAge ? '' : chk('wait', esc(T('Updating your plan…')))}
    </div>
-   ${needAge ? `<div class="tiles"><button class="tile" data-a="age_u"><span class="glyph">${num('<60').replace('<','&lt;')}</span>${esc(T('under 60'))}</button><button class="tile" data-a="age_o"><span class="glyph">${num('60+')}</span>${esc(T('60 or older'))}</button></div>` : ''}
+   ${needAge ? `<div class="tiles"><button class="tile" data-a="age_u"><span class="glyph age">${LANG === 'ar' ? 'أقل من ٦٠' : 'Under 60'}</span></button><button class="tile" data-a="age_o"><span class="glyph age">${LANG === 'ar' ? '٦٠ أو أكتر' : '60 or older'}</span></button></div>` : ''}
    ${bottom({st:{t:'From Digital Egypt rules'}})}`;
  },
 
@@ -325,7 +340,7 @@ const screens = {
   <div class="card"><div class="lbl">Digital Egypt · ${esc(T('ID card'))}</div>
    <div class="chk" style="background:#fff;margin-top:10px${lost ? ';outline:1.5px solid var(--primary)' : ''}"><span>${esc(T('Lost card'))}</span><span style="margin-inline-start:auto" dir="rtl">بدل فاقد</span></div>
    <div class="chk" style="background:#fff;margin-top:8px${lost ? '' : ';outline:1.5px solid var(--primary)'}"><span>${esc(T('Damaged card'))}</span><span style="margin-inline-start:auto" dir="rtl">بدل تالف</span></div></div>
-  <div class="status" style="background:var(--primary);color:#fff">↑ ${esc(T(lost ? 'Your card is lost: tap this' : 'Your card is damaged: tap this'))}</div>
+  <div class="status" style="background:var(--primary);color:#fff">${ico('up', 16)} ${esc(T(lost ? 'Your card is lost: tap this' : 'Your card is damaged: tap this'))}</div>
   <div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>
   ${bottom({st:{t:'Maak picked this from your card check'}, sec:{a:'shot_pick', l:'Share screenshot'}, main:{a:'open_de', l:'Open Digital Egypt'}})}`; },
 
@@ -340,7 +355,7 @@ const screens = {
   ${bottom({st:{t:'Maak points to the same item on Digital Egypt'}, main:{a:'address', l:'Next', dis:!S.job}})}`,
 
  address: () => { const i = S.addrI, f = ADDR[i], v = S.addr[f] || '', list = LIST_FIELDS.has(f);
-  return `${topbar('ID card')}${head('Your address.', 'One box at a time.')}${chip()}<div class="priv">🔒 ${esc(T('Maak does not save your address'))}</div>
+  return `${topbar('ID card')}${head('Your address.', 'One box at a time.')}${chip()}<div class="priv">${ico('lock', 14)} ${esc(T('Maak does not save your address'))}</div>
   <div class="progress">${ADDR.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
   <div class="field"><div class="lbl">${esc(T(f))}</div>
    ${v ? `<div class="val">${esc(v)}</div>` : ''}<input id="addr" placeholder="${esc(T('Type it here'))}" value="${esc(v)}" ${v ? 'hidden' : ''}>
@@ -360,7 +375,7 @@ const screens = {
   ${bottom({st:{t:'Maak checked the total. You pay.'}, main:{a:'pay_open', l:'Open payment'}})}`,
 
  pay_check: () => `${topbar('ID card')}${head('Time to pay.', 'Did it work?')}${chip()}<div class="pic-c">${art('pay')}</div>
-  <div class="tiles"><button class="tile" data-a="paid_yes"><span class="glyph">✓</span>${esc(T('Paid'))}</button><button class="tile" data-a="paid_no"><span class="glyph">✗</span>${esc(T('Not done'))}</button></div>${bottom({st:{t:'Maak waits for your answer'}})}`,
+  <div class="tiles"><button class="tile" data-a="paid_yes"><span class="glyph">${ico('check', 40, 2.6)}</span>${esc(T('Paid'))}</button><button class="tile" data-a="paid_no"><span class="glyph">${ico('x', 40, 2.6)}</span>${esc(T('Not done'))}</button></div>${bottom({st:{t:'Maak waits for your answer'}})}`,
 
  pay_fail: () => `${topbar('ID card')}${head('Payment not done.', 'Try once more.')}${chip()}<div class="pic-c">${art('pay')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(T('Your card was declined.'))}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(T('Try again, or pay with a Fawry code.'))}</div></div></div></div>
@@ -392,7 +407,7 @@ const screens = {
 function keypad(kind){
   const v = kind === 'year' ? (S._kyear || '') : (S._kreq || '');
   return `<div class="card" style="text-align:center"><div class="lbl">${esc(T(kind === 'year' ? 'Type the year' : 'Type the number'))}</div><div class="big" style="min-height:62px">${esc(num(v)) || '&nbsp;'}</div></div>
-  <div class="keypad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k => `<button data-a="kp_${kind}_${k}" class="${k === '✓' ? 'ok' : ''}">${k === '⌫' || k === '✓' ? k : num(k)}</button>`).join('')}</div>`;
+  <div class="keypad">${[1,2,3,4,5,6,7,8,9,'del',0,'ok'].map(k => `<button data-a="kp_${kind}_${k}" class="${k === 'ok' ? 'ok' : ''}" aria-label="${k === 'del' ? 'Delete' : k === 'ok' ? 'Done' : k}">${k === 'del' ? ico('del', 24) : k === 'ok' ? ico('check', 24, 2.6) : num(k)}</button>`).join('')}</div>`;
 }
 
 /* ---------- render + actions ---------- */
@@ -465,7 +480,7 @@ app.addEventListener('click', async e => {
   if (a === 'retry') return render();
   if (a === 'reset'){ S = Object.assign({}, S0, {hist:[]}); save(); return render(); }
   if (a.startsWith('kp_')){ const [, kind, k] = a.split('_'); const key = kind === 'year' ? '_kyear' : '_kreq'; let v = S[key] || '';
-    if (k === '⌫') v = v.slice(0, -1); else if (k === '✓'){
+    if (k === 'del') v = v.slice(0, -1); else if (k === 'ok'){
       if (kind === 'year'){ const y = +v; if (y >= 1950 && y <= YEAR){ S.year = y; S.yearFrom = 'typed'; } else return toast(LANG === 'ar' ? 'سنة مش صحيحة' : 'Not a valid year'); }
       else { if (v.length >= 4){ S.req = v; S.reqFrom = 'typed'; } else return; }
     } else if (v.length < (kind === 'year' ? 4 : 10)) v += k;
