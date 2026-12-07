@@ -15,7 +15,7 @@ let anyHand=0,twoHands=0;   /* frames since the last phrase with at least one ha
 L.boot=function(){
   if(booting)return booting;
   booting=(async()=>{
-    const base=new URL('./deep/',location.href).href;
+    const base=window.MAAK_DEEP_BASE||new URL('./deep/',location.href).href; /* /app sets MAAK_DEEP_BASE (7 Dec) */
     const ort=await import(base+'ort/ort.wasm.bundle.min.mjs');
     ort.env.wasm.wasmPaths={wasm:base+'ort/ort-wasm-simd-threaded.wasm'};ort.env.wasm.numThreads=1;
     meta=await (await fetch(base+'meta.json')).json();
