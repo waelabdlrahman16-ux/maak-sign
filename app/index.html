@@ -191,8 +191,10 @@ const IC = {
 // line icons (same set as Figma "Line icon/*"): 24 grid, 2 px line, round ends, colour from the text around them
 const ico = (n, size = 20, w = 2) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ART_V = '7dec-2'; // bump when any picture changes, so phones never show an old cached copy
-const art = n => `<img src="art/${n}.svg?v=${ART_V}" alt="" draggable="false">`;
+const ART_V = '7dec-3'; // bump when any picture changes, so phones never show an old cached copy
+// art(): still picture (lists, tiles, steps). artMove(): the screen's main picture, breathes twice then rests.
+const art = n => `<img src="art/still/${n}.svg?v=${ART_V}" alt="" draggable="false">`;
+const artMove = n => `<img src="art/${n}.svg?v=${ART_V}" alt="" draggable="false">`;
 const topbar = (title) => `<div class="top"><button class="iconbtn" data-a="back" aria-label="Back">${svgBack}</button><span class="t">${esc(T(title))}</span>${langBtn()}</div>`;
 const langBtn = () => `<button class="lang" data-a="lang">${LANG === 'ar' ? 'English' : 'عربي'}</button>`;
 const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span><span class="l2">${esc(T(l2))}</span></h1>`;
@@ -300,22 +302,22 @@ const screens = {
   ${bottom({})}`,
 
  card_photo: () => `${topbar('ID card')}${head('Photo of your card.', 'Front side, flat.')}${chip()}
-  <div class="pic-c">${art('idzoom')}</div><div class="priv">${ico('lock', 14)} ${esc(T('Maak reads it once and does not save it'))}</div>
+  <div class="pic-c">${artMove('idzoom')}</div><div class="priv">${ico('lock', 14)} ${esc(T('Maak reads it once and does not save it'))}</div>
   ${bottom({main:{a:'photo_card', l:'Take photo'}})}`,
 
- reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}<div class="pic-c">${art('idzoom')}</div>${bottom({st:{t:'Maak is making your plan…', busy:true}})}`.replace(T('Maak is making your plan…'), LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…'),
+ reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}<div class="pic-c">${artMove('idzoom')}</div>${bottom({st:{t:'Maak is making your plan…', busy:true}})}`.replace(T('Maak is making your plan…'), LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…'),
 
  card_year: () => {
   const y = S.year;
   return `${topbar('ID card')}${head('Your card.', y ? `${T('Issued:')} ${num(y)}?` : T('Type the year'))}${chip()}
-   ${y ? `<div class="pic-c">${art('idzoom')}</div>` : ''}
+   ${y ? `<div class="pic-c">${artMove('idzoom')}</div>` : ''}
    ${y ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T('Issue year'))}</div><div class="big">${num(y)}</div></div>` : keypad('year')}
    ${bottom({st: y && S.yearFrom === 'photo' ? {t:'Maak read this from your card photo'} : !y ? {t:'Maak could not read the year'} : null, sec: y ? {a:'year_type', l:'No, type the year'} : null, main:{a:'year_ok', l:'Confirm', dis:!y}})}`;
  },
 
  checking: () => {
   const age = YEAR - S.year; const needAge = age >= 7 && S.age60 == null;
-  return `${topbar('ID card')}${head('One moment.', 'Checking the rules.')}${chip()}<div class="pic-c">${art('idzoom')}</div>
+  return `${topbar('ID card')}${head('One moment.', 'Checking the rules.')}${chip()}<div class="pic-c">${artMove('idzoom')}</div>
    <div class="checks">
     ${chk('ok', `${esc(T('Card year read:'))} ${num(S.year)}`)}
     ${chk('ok', `${esc(T('7-year rule:'))} ${esc(T('card is'))} ${num(age)} ${esc(T('years old'))}`)}
@@ -327,7 +329,7 @@ const screens = {
  },
 
  online: () => { const age = YEAR - S.year;
-  return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}<div class="pic-c">${art('phone-burst')}</div>
+  return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}<div class="pic-c">${artMove('phone-burst')}</div>
   <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T(age >= 7 ? '60 or older: no new photo needed' : 'Under 7 years: no new photo needed'))}</div></div></div></div>
   ${bottom({st:{t:'Maak checked the 7-year rule'}, main:{a:'portal', l:'Next'}})}`; },
 
@@ -348,9 +350,9 @@ const screens = {
   <div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>
   ${bottom({st:{t:'Maak picked this from your card check'}, sec:{a:'shot_pick', l:'Share screenshot'}, main:{a:'open_de', l:'Open Digital Egypt'}})}`; },
 
- reading_screen: () => `${topbar('ID card')}${head('One moment.', 'Reading your screenshot.')}${chip()}<div class="pic-c">${art('phone')}</div>${bottom({st:{t: LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…', busy:true}})}`,
+ reading_screen: () => `${topbar('ID card')}${head('One moment.', 'Reading your screenshot.')}${chip()}<div class="pic-c">${artMove('phone')}</div>${bottom({st:{t: LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…', busy:true}})}`,
 
- screen_ok: () => `${topbar('ID card')}${head('Back? Show me.', 'Share a screenshot.')}${chip()}<div class="pic-c">${art('phone')}</div>
+ screen_ok: () => `${topbar('ID card')}${head('Back? Show me.', 'Share a screenshot.')}${chip()}<div class="pic-c">${artMove('phone')}</div>
   <div class="checks">${chk(S.picked ? 'ok' : 'wait', S.picked ? `${esc(T('You picked:'))} ${esc(T(S.picked))}` : esc((S.read && S.read.title) || ''))}</div>
   ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_pick', l:'Share another screenshot'}, main:{a:'job', l:'Next'}})}`,
 
@@ -367,7 +369,7 @@ const screens = {
   <div class="hint">${esc(T(list ? 'Find this word in the list.' : 'Tap Copy. Paste it on Digital Egypt.'))}</div>
   ${bottom({st: S.addrFrom === 'card' && v ? {t:'Maak read this from your ID card'} : null, main:{a:'addr_next', l:'Next line'}})}`; },
 
- request: () => `${topbar('ID card')}${head('Sent.', 'Got your number.')}${chip()}<div class="pic-c">${art('receipt')}</div>
+ request: () => `${topbar('ID card')}${head('Sent.', 'Got your number.')}${chip()}<div class="pic-c">${artMove('receipt')}</div>
   ${S.req ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T(S.reqFrom === 'typed' ? 'Request number' : 'Request number · from your screenshot'))}</div><div class="big">${esc(S.req)}</div></div>` : S.reqTyping ? keypad('req') : `<div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>`}
   ${bottom(S.req ? {st:{t:'Under review · Maak will tell you when to pay'}, sec:{a:'req_type', l:'Wrong? Type it'}, main:{a:'pay', l:'Save'}}
      : {st:{t:'Maak reads the number from your screenshot'}, sec: S.reqTyping ? {a:'shot_req', l:'Share screenshot'} : {a:'req_type', l:'Type it instead'}, main: S.reqTyping ? null : {a:'shot_req', l:'Share screenshot'}})}`,
@@ -378,14 +380,14 @@ const screens = {
   <div class="approval"><b>${esc(T('Your OK first'))}</b><span>${esc(T('Maak opens the page. You pay. Maak never pays.'))}</span></div>
   ${bottom({st:{t:'Maak checked the total. You pay.'}, main:{a:'pay_open', l:'Open payment'}})}`,
 
- pay_check: () => `${topbar('ID card')}${head('Time to pay.', 'Did it work?')}${chip()}<div class="pic-c">${art('pay')}</div>
+ pay_check: () => `${topbar('ID card')}${head('Time to pay.', 'Did it work?')}${chip()}<div class="pic-c">${artMove('pay')}</div>
   <div class="tiles"><button class="tile" data-a="paid_yes"><span class="glyph">${ico('check', 40, 2.6)}</span>${esc(T('Paid'))}</button><button class="tile" data-a="paid_no"><span class="glyph">${ico('x', 40, 2.6)}</span>${esc(T('Not done'))}</button></div>${bottom({st:{t:'Maak waits for your answer'}})}`,
 
- pay_fail: () => `${topbar('ID card')}${head('Payment not done.', 'Try once more.')}${chip()}<div class="pic-c">${art('pay')}</div>
+ pay_fail: () => `${topbar('ID card')}${head('Payment not done.', 'Try once more.')}${chip()}<div class="pic-c">${artMove('pay')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(T('Your card was declined.'))}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(T('Try again, or pay with a Fawry code.'))}</div></div></div></div>
   ${bottom({st:{t:'You said it did not go through'}, sec:{a:'pay_open', l:'Get Fawry code'}, main:{a:'pay_open', l:'Try again'}})}`,
 
- done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}<div class="pic-c sm">${art('box-burst')}</div>
+ done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}<div class="pic-c sm">${artMove('box-burst')}</div>
   <div class="info">
    <div class="it">${art('calendar')}<div><div>${esc(T('Track it on Digital Egypt'))}</div><div class="sub">${esc(T('No date yet'))}</div></div></div>
    <div class="it">${art('phone')}<div><div>${esc(T('Maak reminds you'))}</div><div class="sub">${esc(T('In 3 days, to check'))}</div></div></div>
@@ -395,15 +397,15 @@ const screens = {
   ${bottom({st:{t:'Maak saved your request number'}, sec:{a:'ics', l:'Add reminder'}, main:{a:'reset', l:'Back to home'}})}`,
 
  error: () => { const r = S.read || {};
-  return `${topbar('ID card')}${head('Digital Egypt error.', 'Maak read it.')}${chip()}<div class="pic-c">${art('phone')}</div>
+  return `${topbar('ID card')}${head('Digital Egypt error.', 'Maak read it.')}${chip()}<div class="pic-c">${artMove('phone')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(r.title || '')}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(r.next || '')}</div></div></div></div>
   ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_' + (S.readFor || 'pick'), l:'Share another screenshot'}, main:{a:'remind10', l:'Remind me in 10 min'}})}`; },
 
- unclear: () => `${topbar('ID card')}${head('Hard to read.', 'Try one more.')}${chip()}<div class="pic-c">${art('idzoom')}</div>
+ unclear: () => `${topbar('ID card')}${head('Hard to read.', 'Try one more.')}${chip()}<div class="pic-c">${artMove('idzoom')}</div>
   <div class="info"><div class="it"><div>1 · ${esc(T("Take the whole screen. Don't crop."))}</div></div><div class="it"><div>2 · ${esc(T('Wait until the page has loaded.'))}</div></div></div>
   ${bottom({st:{t:'Maak could not read it'}, sec:{a: S.readFor === 'request' ? 'req_type' : 'back', l:'Type it instead'}, main:{a:'shot_' + (S.readFor || 'pick'), l:'Share again'}})}`,
 
- offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}<div class="pic-c">${art('box')}</div>
+ offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}<div class="pic-c">${artMove('box')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('Saved on this phone'))}</div><div>${esc(T('Your step, answers and request number'))}</div></div></div><div class="it"><div><div class="sub">${esc(T("When you're back"))}</div><div>${esc(T('Maak continues from the same step'))}</div></div></div></div>
   ${bottom({st:{t:'Waiting for internet…', busy:true}, main:{a:'retry', l:'Try again'}})}`
 };
