@@ -343,15 +343,17 @@ const SENT_PIC=['','','','','id','damaged','roomsign','damaged','roomsign','id',
 /* 8 Dec: "Watch in sign" chip under every headline, like the app. Plays try/signs/<key>.mp4 when that clip exists
    (welcome = intro, consent, camera, thanks, delete; the sentence screen plays signs/<sentence key>.mp4);
    until then it says the video is being recorded and to ask the helper. Clips are added once recorded with consent. */
+/* Clips that really exist in try/signs/ (key -> file key.mp4). Empty until signers record them with consent;
+   a chip shows only when its clip is listed here, so no button ever promises a video we don't have. */
+const SIGN_CLIPS=[];
 function signKey(el){const k=el.dataset.sign;return k==='sentence'?KEYS[S.i]:k}
-async function playSign(key){const url='signs/'+key+'.mp4';let ok=false;try{const r=await fetch(url,{method:'HEAD',cache:'no-store'});ok=r.ok&&/video/.test(r.headers.get('content-type')||'')}catch(e){}
-  if(!ok){toast(t('askHelper'));return}
+function playSign(key){if(!SIGN_CLIPS.includes(key))return;const url='signs/'+key+'.mp4';
   const d=document.createElement('div');d.className='sgv';d.innerHTML='<video src="'+url+'" autoplay muted loop playsinline controls></video><button class="btn s" style="max-width:430px">'+t('back')+'</button>';
   d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
 function addSignChips(){document.querySelectorAll('h1.sc[data-sign],h2.sc[data-sign]').forEach(h=>{if(h.nextElementSibling&&h.nextElementSibling.classList.contains('wsign'))return;
   const b=document.createElement('button');b.className='wsign';b.dataset.sign=h.dataset.sign;b.innerHTML='<span class="pc"><svg class="i"><use href="#i-play"/></svg></span><span data-t="watchSign"></span>';
-  b.onclick=()=>playSign(signKey(b));h.after(b)})}
-addSignChips();
+  b.onclick=()=>playSign(signKey(b));h.after(b)});syncSignChips()}
+function syncSignChips(){document.querySelectorAll('.wsign').forEach(b=>{b.hidden=!SIGN_CLIPS.includes(signKey(b))})}
 const KEYS=SENT_AR.map((_,i)=>'s'+String(i+1).padStart(2,'0'));
 const TAKES=3,N=SENT_AR.length;
 
@@ -374,6 +376,7 @@ const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const
 const fresh=()=>({session:newCode(),consent:null,meta:{},i:0,takes:{},sent:0,started:null});
 let S=store.get('maak_try',null)||fresh();
 const save=()=>store.set('maak_try',S);
+addSignChips(); /* after KEYS and S exist */
 const queue=()=>store.get('maak_try_q',[]);
 const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
 const recorded=()=>Object.values(S.takes).filter(x=>x>0).length;
@@ -504,6 +507,7 @@ function renderDots(){const n=S.takes[KEYS[S.i]]||0;$$('.dots span').forEach((d,
 function renderSentence(){
   if(!$('#sentence'))return;
   $('#sentence').textContent=(LANG==='ar'?SENT_AR:SENT_EN)[S.i];
+  if(typeof syncSignChips==='function')syncSignChips();
   {const th=$('#sentence').parentElement.querySelector('.th'),pic=SENT_PIC[S.i];if(th){th.hidden=!pic;const im=th.querySelector('img');if(im&&pic)im.src='../app/art/still/'+pic+'.svg'}}
   /* header and bar show the same thing: sentences done (all takes) out of the total (was: position vs done, so a resume showed 35 / 35 over an empty bar) */
   const dn=doneN();$('#count').textContent=num(dn)+' / '+num(N);$('#count').setAttribute('aria-label',t('doneOf',num(dn),num(N)));
