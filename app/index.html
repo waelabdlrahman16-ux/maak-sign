@@ -183,7 +183,7 @@ const num = n => LANG === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧
 const S0 = {scr:'home', hist:[], kind:null, plan:null, planFrom:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0, read:null, readFor:null, paid:null};
 let S = Object.assign({}, S0); try{ Object.assign(S, JSON.parse(localStorage.getItem('maakApp') || '{}')) }catch(e){}
 const save = () => { try{ localStorage.setItem('maakApp', JSON.stringify(S)) }catch(e){} };
-const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr); S.scr = scr; save(); render(); if (scr === 'visit') warmSign(); window.scrollTo(0, 0); };
+const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr); S.scr = scr; save(); render(); if (scr === 'visit') warmSign(); ttScreen(scr); window.scrollTo(0, 0); };
 const back = () => { S.scr = S.hist.pop() || 'home'; save(); render(); };
 
 /* ---------- small parts (match Figma components) ---------- */
@@ -500,6 +500,36 @@ function render(){
   app.innerHTML = `<div class="scr">${(screens[S.scr] || screens.home)()}</div>`;
 }
 function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+/* Task timer (7 Dec, test mode only: open maaksign.com/?test, turn off with ?notest). Times each ID errand on this
+   phone: start = "Your card?", end = Digital Egypt reached (online), police info shown (lost), or Done at the desk.
+   Counts taps, signs and how long Maak's agent took. Stays on the phone; Copy gives the results to paste. */
+const TEST = (() => { try { if (/[?&]notest\b/.test(location.search)) localStorage.removeItem('maakTest'); else if (/[?&]test\b/.test(location.search)) localStorage.setItem('maakTest', '1'); return localStorage.getItem('maakTest') === '1'; } catch (e) { return false; } })();
+const TT = {runs: [], cur: null};
+try { const j = JSON.parse(localStorage.getItem('maakTestRuns') || '{}'); TT.runs = j.runs || []; TT.cur = j.cur || null; } catch (e) {}
+function ttSave(){ try { localStorage.setItem('maakTestRuns', JSON.stringify({runs: TT.runs.slice(-60), cur: TT.cur})); } catch (e) {} }
+const mmss = ms => { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function ttEnd(how){ const c = TT.cur; if (!c) return; c.end = Date.now(); c.how = how; c.ms = c.end - c.start; TT.runs.push(c); TT.cur = null; ttSave(); ttPill(); }
+function ttScreen(scr){ if (!TEST) return;
+  if (scr === 'kind' && !TT.cur){ TT.cur = {n: TT.runs.length + 1, start: Date.now(), path: '', taps: 0, signs: 0, wait: 0, screens: []}; }
+  const c = TT.cur; if (!c) return;
+  c.screens.push([scr, Date.now() - c.start]);
+  if (scr === 'online') c.path = 'online'; if (scr === 'registry') c.path = 'desk'; if (S.kind === 'lost' && !c.path) c.path = 'lost';
+  ttSave(); ttPill();
+  if (scr === 'portal') return ttEnd('reached Digital Egypt');
+  if (scr === 'lost') return ttEnd('saw police info');
+  if (scr === 'home' && c.screens.length > 1) return ttEnd(c.path === 'desk' && c.screens.some(x => x[0] === 'visit_desk') ? 'done at the desk' : 'stopped (back home)');
+}
+if (TEST){ const f0 = window.fetch.bind(window); window.fetch = async (u, i) => { const t = performance.now(); try { return await f0(u, i); } finally { if (TT.cur && String(u).includes('maak-agent')){ TT.cur.wait += performance.now() - t; ttSave(); } } }; }
+function ttPill(){ if (!TEST) return; let p = document.getElementById('ttpill');
+  if (!p){ p = document.createElement('button'); p.id = 'ttpill'; p.style.cssText = 'position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:2px 10px;font:600 11px/16px system-ui;background:#262626;color:#fff;opacity:.85';
+    p.onclick = ttShow; document.body.appendChild(p); setInterval(ttPill, 1000); }
+  p.textContent = 'TEST' + (TT.cur ? ' · task ' + TT.cur.n + ' · ' + mmss(Date.now() - TT.cur.start) : ' · ' + TT.runs.length + ' done'); }
+function ttText(){ return TT.runs.map(r => `#${r.n} ${r.path || '?'} · ${mmss(r.ms)} · ${r.taps} taps · ${r.signs} signs · Maak ${(r.wait / 1000).toFixed(1)} s · ${r.how}`).join('\n') || 'No tasks yet.'; }
+function ttShow(){ sheet(`<div style="font-weight:600">Task timer (test mode)</div><pre style="white-space:pre-wrap;font-size:13px;margin:0">${esc(ttText())}</pre>
+  <div class="row"><button class="btn s" id="ttcopy">Copy results</button><button class="btn s" id="ttclear">Clear</button></div>`);
+  document.getElementById('ttcopy').onclick = () => { const t = ttText() + '\n\n' + JSON.stringify(TT.runs); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied.'), () => toast('Copy failed.')); };
+  document.getElementById('ttclear').onclick = () => { if (confirm('Clear all timed tasks?')){ TT.runs = []; TT.cur = null; ttSave(); ttPill(); document.querySelector('.sheet').remove(); } }; }
+if (TEST) setTimeout(ttPill, 0);
 /* Sign reading (7 Dec): sign.js loads the counter model only when the customer opens it. She confirms before anything is used. */
 function loadSign(cb){ if (window.MaakSign) return cb(true);
   const q = loadSign.q || (loadSign.q = []); q.push(cb); if (q.length > 1) return; /* one script, however many taps */
@@ -507,7 +537,7 @@ function loadSign(cb){ if (window.MaakSign) return cb(true);
   s.onload = () => { loadSign.q = null; q.forEach(f => f(true)); };
   s.onerror = () => { loadSign.q = null; s.remove(); q.forEach(f => f(false)); };
   document.head.appendChild(s); }
-function openSign(o){ if (openSign.wait) return; openSign.wait = true;
+function openSign(o){ if (openSign.wait) return; openSign.wait = true; if (TT.cur){ TT.cur.signs++; ttSave(); }
   loadSign(ok => { openSign.wait = false; if (!ok) return toast(T('Sign reader did not load.')); window.MaakSign.open(Object.assign({T, lang: LANG}, o)); }); }
 /* The reader is about 39 MB the first time. On the desk-visit plan, load it quietly so it is ready at the desk.
    Not on the online path, and not when the phone asks to save data. No camera until the customer taps Sign it. */
@@ -580,6 +610,7 @@ function ics(title, when){
 
 app.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  if (TT.cur){ TT.cur.taps++; ttSave(); }
   const a = b.dataset.a;
   if (a === 'back') return back();
   if (a === 'home' ) return;
