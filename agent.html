@@ -538,7 +538,7 @@ async function startPlan(goal,place){
   if(S&&S.caseId){const o=CASES.find(x=>x.id===S.caseId);if(o&&o.status==='open')closeCase(o.id)} // a new visit replaces an unfinished one
   S=fresh();S.caseId=newId();S.goal=goal;S.place=place;if(carry){S.facts=carry.facts||[];S.prev=carry.prev||null}save();
   const p=await call('plan',{goal,place,vocab:VOCAB});
-  if(!p){if(!$('#sGoal').hidden)render.sGoal();else go('sGoal',false);return} // already on the home: re-render without go(), which would clear the «Can't reach the assistant» snack
+  if(!p||!Array.isArray(p.steps)||!p.steps.length){if(!$('#sGoal').hidden)render.sGoal();else go('sGoal',false);return} // v32 agent: out_of_scope has no steps // already on the home: re-render without go(), which would clear the «Can't reach the assistant» snack
   S.plan=p;S.steps=p.steps.map(s=>({id:s.id,text:s.text,status:'open',ask:s.ask,icon:s.icon}));S.words=p.words||[];
   S.ask=(p.steps.find(s=>s.ask)||{}).ask||'';
   go('sPlan');
