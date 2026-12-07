@@ -515,7 +515,7 @@ async function sendStaff(){
   const base = {goal: VISIT[v.kind].goal, place:'civil_registry', steps, turns: v.turns};
   const [out, outAr] = await Promise.all([agent('next', base), LANG === 'ar' ? null : agent('next', Object.assign({}, base, {lang:'ar'}))]);
   const ar = LANG === 'ar' ? out : outAr;
-  v.reply = out ? {cards: (out.cards || []).slice(0, 3), tell: out.tell_customer || '', replies: (out.replies || []).slice(0, 3), askAr: ar && ar.ask_staff ? ar.ask_staff : '', finished: !!out.finished}
+  v.reply = out ? {cards: (out.cards || []).slice(0, 3), tell: out.tell_customer || '', replies: (out.replies || []).slice(0, 3), repliesAr: (out.replies_ar || []).slice(0, 3), askAr: ar && ar.ask_staff ? ar.ask_staff : '', finished: !!out.finished}
                 : {raw: text, cards: [], replies: [], askAr: ''};
   save(); if (S.scr === 'staff_said') render();
 }
@@ -575,7 +575,7 @@ app.addEventListener('click', async e => {
   if (a === 'staff_send') return sendStaff();
   if (a.startsWith('sq_')){ const t = document.getElementById('staffmsg'); const x = STAFF_QUICK[+a.slice(3)]; if (t && x){ t.value = (t.value.trim() ? t.value.trim() + '، ' : '') + x; t.focus(); } return; }
   if (a === 'staff_next'){ const v = S.visit; v.staff.push(v.reply.askAr); v.turns.push({who:'maak', text:v.reply.askAr}); S.askI = v.staff.length - 1; return go('visit_desk'); }
-  if (a.startsWith('reply_')){ const v = S.visit; const x = v.reply.replies[+a.slice(6)]; if (!x) return; v.turns.push({who:'customer', text:x}); v.staff.push(x); S.askI = v.staff.length - 1; return go('visit_desk'); }
+  if (a.startsWith('reply_')){ const v = S.visit; const k = +a.slice(6); const x = v.reply.replies[k]; if (!x) return; const xs = LANG === 'ar' ? x : ((v.reply.repliesAr || [])[k] || x); v.turns.push({who:'customer', text:x}); v.staff.push(xs); S.askI = v.staff.length - 1; return go('visit_desk'); }
   if (a === 'visit_remind'){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
     ics(S.visit && S.visit.kind === 'police' ? 'Maak: police station, lost ID report' : 'Maak: Civil Registry, ID renewal (bring old card)', d);
     return toast(T('Reminder added for tomorrow 9:00. Change it in your calendar.')); }

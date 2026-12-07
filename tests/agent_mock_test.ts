@@ -73,4 +73,14 @@ script.push(() => ans(good));
 o = await call({ goal: "Damaged ID #6", place: "civil_registry", lang: "ar" });
 check("upstream error: backup answered", o.backup === true && o.steps?.length === 2, JSON.stringify(o.log));
 check("upstream error: log has model + backup", o.log?.[0]?.tool === "model" && o.log?.at(-1)?.tool === "backup");
+// 8. v33: next returns the one-tap replies in Arabic too, same order (the staff screen shows them)
+const callNext = async (payload: any) => (await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://maaksign.com", "content-type": "application/json" }, body: JSON.stringify({ task: "next", payload }) }))).json();
+const nextBase = { goal: "Renew my ID at the Civil Registry", place: "civil_registry", lang: "en", steps: [{ id: "s1", text: "Go to the office", status: "open" }], turns: [{ who: "staff", text: "هات صورة شخصية حديثة" }] };
+const nextOut = { progress: [], facts: [], ask_staff: "", tell_customer: "Bring a photo", words: [], cards: [], finished: false };
+script.push(() => ans({ ...nextOut, replies: ["I have a photo", "How much is the fee?"], replies_ar: ["معايا صورة", "الرسوم كام؟"] }));
+o = await callNext(nextBase);
+check("next: replies_ar kept, same order", o.replies?.[0] === "I have a photo" && o.replies_ar?.[0] === "معايا صورة" && o.replies_ar?.length === 2, JSON.stringify({ r: o.replies, a: o.replies_ar }));
+script.push(() => ans({ ...nextOut, replies: ["I have a photo", "How much is the fee?"], replies_ar: ["معايا صورة"] }));
+o = await callNext({ ...nextBase, goal: "Renew my ID at the Civil Registry #9" });
+check("next: one Arabic missing -> replies_ar empty (app falls back)", o.replies?.length === 2 && o.replies_ar?.length === 0, JSON.stringify(o.replies_ar));
 console.log(results.join("\n"));
