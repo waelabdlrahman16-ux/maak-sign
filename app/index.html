@@ -191,7 +191,8 @@ const IC = {
 // line icons (same set as Figma "Line icon/*"): 24 grid, 2 px line, round ends, colour from the text around them
 const ico = (n, size = 20, w = 2) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const art = n => `<img src="art/${n}.svg" alt="" draggable="false">`;
+const ART_V = '7dec-2'; // bump when any picture changes, so phones never show an old cached copy
+const art = n => `<img src="art/${n}.svg?v=${ART_V}" alt="" draggable="false">`;
 const topbar = (title) => `<div class="top"><button class="iconbtn" data-a="back" aria-label="Back">${svgBack}</button><span class="t">${esc(T(title))}</span>${langBtn()}</div>`;
 const langBtn = () => `<button class="lang" data-a="lang">${LANG === 'ar' ? 'English' : 'عربي'}</button>`;
 const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span><span class="l2">${esc(T(l2))}</span></h1>`;
