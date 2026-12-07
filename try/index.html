@@ -142,6 +142,16 @@ h1.sc,h2.sc{margin:0;font:inherit;color:inherit;cursor:default}
 .vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* 7 Dec (2): app spacing and pictures */
+/* 8 Dec: Watch in sign (same chip as the app) + picture-first consent */
+.wsign{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;background:var(--tint);color:var(--accent);font-size:14px;font-weight:500}
+.wsign .pc{width:28px;height:28px;border-radius:14px;background:var(--accent);display:grid;place-items:center}.wsign .pc svg{width:14px;height:14px;fill:#fff;stroke:#fff}
+.sgv{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.sgv video{width:100%;max-width:430px;max-height:70vh;border-radius:20px;background:#000}
+.ck{min-height:72px;padding:12px 16px;gap:14px}
+.ck .box{width:30px;height:30px;border-radius:8px}
+.ck .ic{width:48px;height:48px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex:none}
+.ck .ic svg{width:28px;height:28px}
+.ck .ic.age{font-weight:800;font-size:18px;letter-spacing:-.02em;direction:ltr;unicode-bidi:isolate}
 .h1{font-size:32px;font-weight:700;line-height:1.2;color:var(--accent)}
 .screen{gap:24px}
 .pic-c{display:grid;place-items:center;background:#F5F5F5;border-radius:20px;height:180px}.pic-c img{height:150px}
@@ -207,9 +217,9 @@ h2.sc .tx{font-size:22px}
 <section class="screen" id="s-consent" hidden>
   <div class="hdr"><button class="circle" data-go="welcome" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" data-t="maak"></span><span class="sp"></span><button class="lang" data-lang></button></div>
   <h1 class="sc" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></h1>
-  <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><svg class="i ic"><use href="#i-user-round-check"/></svg><span class="t" data-t="adult"></span><button class="play" data-sign="adult" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
-  <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><svg class="i ic"><use href="#i-scan-face"/></svg><span class="t" data-t="points"></span><button class="play" data-sign="points" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
-  <div class="small" data-t="deleteRight"></div>
+  <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic age" aria-hidden="true">18+</span><span class="t" data-t="adult"></span><button class="play" data-sign="adult" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
+  <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-scan-face"/></svg></span><span class="t" data-t="points"></span><button class="play" data-sign="points" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
+  <div class="line"><span class="tile sm"><svg class="i"><use href="#i-trash-2"/></svg></span><span data-t="deleteRight"></span></div>
   <div class="lbl" data-t="aboutYou"></div>
   <div class="chips" id="who">
     <button class="chip" aria-pressed="false" data-v="deaf"><svg class="i"><use href="#i-ear-off"/></svg><span data-t="deaf"></span></button>
@@ -312,7 +322,7 @@ en:{maak:'Maak',welcomeTitle:'Help Maak learn sign language',youSign:'You sign',
  thankYou:'Thank you!',doneOf:(a,b)=>`${a} of ${b} sentences done`,done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,
  mySessions:'My sessions',code:'YOUR CODE',keepCode:'Keep this code. To delete your recordings later, send it to the Maak team.',deleteRight:'You can ask to delete your recordings at any time with your code.',copy:'Copy',copied:'Copied',deleteSession:'Delete this session',noSessions:'No sessions',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
  deleteQ:'Delete this session?',cantUndo:"Can't be undone",delete:'Delete',keep:'Keep it',noInternet:"Couldn't delete. Check the internet and try again.",sessionDeleted:'Session deleted',
- signSoon:'Sign video coming soon',back:'Back',watchSign:'Watch in sign',playTake:'Play your take',langBtn:'عربي'},
+ signSoon:'Sign video coming soon',askHelper:'Sign video is being recorded. Ask the helper to sign it for you.',back:'Back',watchSign:'Watch in sign',playTake:'Play your take',langBtn:'عربي'},
 ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشارة',youSign:'انت بتشاور',phoneReads:'الموبايل بيقرا',staffUnderstand:'الموظف يفهم',neverLeaves:'الفيديو مش بيخرج من موبايلك',timeLine:'٣٥ جملة · حوالي ربع ساعة',redoLast:'سجّل آخر مرة تاني',start:'ابدأ',continue:'كمّل',
  beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'ابعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'التالي',
  setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
@@ -322,7 +332,7 @@ ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشار�
  thankYou:'شكراً!',doneOf:(a,b)=>`${a} من ${b} جملة خلصوا`,done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,
  mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك بعدين، ابعته لفريق «معاك».',deleteRight:'تقدر تطلب مسح تسجيلاتك في أي وقت بالكود بتاعك.',copy:'انسخ',copied:'اتنسخ',deleteSession:'امسح التسجيل ده',noSessions:'مفيش تسجيلات',recordMore:'سجّل جمل تانية',sentences:n=>`${n} جملة`,today:'النهارده',
  deleteQ:'تمسح التسجيل ده؟',cantUndo:'مش هينفع ترجّعه',delete:'امسح',keep:'سيبه',noInternet:'معرفناش نمسح. اتأكد من النت وجرّب تاني.',sessionDeleted:'التسجيل اتمسح',
- signSoon:'فيديو الإشارة قريب',back:'رجوع',watchSign:'اتفرج بالإشارة',playTake:'شغّل تسجيلك',langBtn:'English'}};
+ signSoon:'فيديو الإشارة قريب',askHelper:'فيديو الإشارة بيتسجّل. اطلب من اللي معاك يشاورها لك.',back:'رجوع',watchSign:'اتفرج بالإشارة',playTake:'شغّل تسجيلك',langBtn:'English'}};
 /* 7 Dec: list 'id-v2' for the ID card errand (was the bank list 'v1'). Keys stay s01..s35; each take also stores
    the list name and the Arabic sentence in meta, so old and new takes never get mixed up. s35 'استنى' is the same in both. */
 const SENT_LIST='id-v2';
@@ -330,6 +340,18 @@ const SENT_AR=['لو سمحت','حاضر','مش فاهم، اكتبلي','أنا
 const SENT_EN=['Excuse me','OK, will do',"I don't understand, write it for me","I'm deaf","I'm here for my ID card",'My ID card is damaged','I lost my ID card','Damaged card replacement','Lost card replacement','I want a new ID card','I have my ID','Copy of my ID','I have a personal photo','Do you need a photo?','Where do I fill in the form?','Where is the counter?','When is my turn?','I have an appointment','How much?','Where do I pay?','When will it be ready?','Will it be delivered home?','Do I need a police report?','Pickup','Signature','Can you repeat that?','One minute','Yes','No','OK','Thank you','I need help','Hello to you too','Goodbye','Wait'];
 /* App pictures per sentence (7 Dec): the same illustrations as maaksign.com/app; a hint only, empty where none fits. */
 const SENT_PIC=['','','','','id','damaged','roomsign','damaged','roomsign','id','id','idzoom','idzoom','idzoom','form','registry','chair','calendar','pay','pay','calendar','house','roomsign','box','form','','','','','','','','','','chair'];
+/* 8 Dec: "Watch in sign" chip under every headline, like the app. Plays try/signs/<key>.mp4 when that clip exists
+   (welcome = intro, consent, camera, thanks, delete; the sentence screen plays signs/<sentence key>.mp4);
+   until then it says the video is being recorded and to ask the helper. Clips are added once recorded with consent. */
+function signKey(el){const k=el.dataset.sign;return k==='sentence'?KEYS[S.i]:k}
+async function playSign(key){const url='signs/'+key+'.mp4';let ok=false;try{const r=await fetch(url,{method:'HEAD',cache:'no-store'});ok=r.ok&&/video/.test(r.headers.get('content-type')||'')}catch(e){}
+  if(!ok){toast(t('askHelper'));return}
+  const d=document.createElement('div');d.className='sgv';d.innerHTML='<video src="'+url+'" autoplay muted loop playsinline controls></video><button class="btn s" style="max-width:430px">'+t('back')+'</button>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+function addSignChips(){document.querySelectorAll('h1.sc[data-sign],h2.sc[data-sign]').forEach(h=>{if(h.nextElementSibling&&h.nextElementSibling.classList.contains('wsign'))return;
+  const b=document.createElement('button');b.className='wsign';b.dataset.sign=h.dataset.sign;b.innerHTML='<span class="pc"><svg class="i"><use href="#i-play"/></svg></span><span data-t="watchSign"></span>';
+  b.onclick=()=>playSign(signKey(b));h.after(b)})}
+addSignChips();
 const KEYS=SENT_AR.map((_,i)=>'s'+String(i+1).padStart(2,'0'));
 const TAKES=3,N=SENT_AR.length;
 
