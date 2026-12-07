@@ -332,24 +332,24 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 /* ---------- words (English default until the competition ends; Arabic one tap away) ---------- */
 const W={
 en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short sentences.',min15:'About 15 min',stays:'Video stays on your phone',tagSent:'Sent',tagWait:'Waiting to send',tagFail:'Not sent',tryAgain:'Try again',takesN:n=>`${n} of 3 takes`,youSign:'You sign',phoneReads:'Phone reads it',staffUnderstand:'Staff understand',neverLeaves:'The video never leaves your phone',timeLine:'35 sentences · about 15 min',redoLast:'Redo last take',start:'Start',continue:'Continue',
- beforeStart:'Before you start',adult:"I'm 18 or older",points:'Send only my hand and face points',aboutYou:'About you',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Next',
+ beforeStart:'Before you start',adult:"I'm 18 or older",points:'I agree to send only hand and face points',aboutYou:'About you',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Next',
  setupCamera:'Set up your camera',tipUpright:'Phone upright',tipWaist:'Head to waist',tipHands:'Hands up, then down',turnOnCamera:'Turn on camera',
- finish:'Finish',previous:'Previous',dontKnow:"I don't know it",stop:'Stop',saveTake:'Save take',recordAgain:'Record again',
- gettingReady:'Getting ready…',camOffChip:'Camera is off',noTrackChip:'Can’t read signs here',tryAgain:'Try again',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Too short, try again',saved:'Saved',
+ finish:'Stop here',previous:'Previous',dontKnow:'Skip',stop:'Stop',saveTake:'Save take',recordAgain:'Record again',
+ gettingReady:'Getting ready…',camOffChip:'Camera is off',noTrackChip:'This phone can’t read signs',tryAgain:'Try again',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Sign too short, try again',saved:'Saved',
  camBlocked:'Allow the camera in your browser settings, then try again.',camUnsupported:"This phone can't read movement. Try Chrome or another phone.",
  thankYou:'Thank you!',doneOf:(a,b)=>`${a} of ${b} sentences done`,done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,
  mySessions:'My sessions',code:'YOUR CODE',keepCode:'Keep this code. To delete your recordings later, send it to the Maak team.',deleteRight:'You can ask to delete your recordings at any time with your code.',copy:'Copy',copied:'Copied',deleteSession:'Delete this session',noSessions:'No sessions',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
  deleteQ:'Delete this session?',cantUndo:"Can't be undone",delete:'Delete',keep:'Keep it',noInternet:"Couldn't delete. Check the internet and try again.",sessionDeleted:'Session deleted',
  signSoon:'Sign video coming soon',askHelper:'Sign video is being recorded. Ask the helper to sign it for you.',back:'Back',watchSign:'Watch in sign',playTake:'Play your take',langBtn:'عربي'},
-ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم.',welcomeSub:'اعمل ٣٥ جملة قصيرة بالإشارة.',min15:'حوالي ربع ساعة',stays:'الفيديو بيفضل على موبايلك',tagSent:'اتبعت',tagWait:'مستني يتبعت',tagFail:'ماتبعتش',tryAgain:'جرّب تاني',takesN:n=>`${n} من ٣ مرات`,youSign:'انت بتشاور',phoneReads:'الموبايل بيقرا',staffUnderstand:'الموظف يفهم',neverLeaves:'الفيديو مش بيخرج من موبايلك',timeLine:'٣٥ جملة · حوالي ربع ساعة',redoLast:'سجّل آخر مرة تاني',start:'ابدأ',continue:'كمّل',
- beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'ابعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'التالي',
+ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم.',welcomeSub:'سجّل ٣٥ جملة قصيرة بالإشارة.',min15:'حوالي ربع ساعة',stays:'الفيديو بيفضل على موبايلك',tagSent:'اتبعت',tagWait:'مستني يتبعت',tagFail:'ماتبعتش',tryAgain:'جرّب تاني',takesN:n=>`${n} من ٣ مرات`,youSign:'انت بتشاور',phoneReads:'الموبايل بيقرا',staffUnderstand:'الموظف يفهم',neverLeaves:'الفيديو مش بيخرج من موبايلك',timeLine:'٣٥ جملة · حوالي ربع ساعة',redoLast:'سجّل آخر مرة تاني',start:'ابدأ',continue:'كمّل',
+ beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'موافق يتبعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'التالي',
  setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
- finish:'خلصت',previous:'اللي قبلها',dontKnow:'مش عارفها',stop:'وقّف',saveTake:'احفظ',recordAgain:'سجّل تاني',
- gettingReady:'بنجهّز…',camOffChip:'الكاميرا مقفولة',noTrackChip:'مش قادر يقرا الإشارة هنا',tryAgain:'جرّب تاني',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'قصيرة أوي، جرّب تاني',saved:'اتحفظت',
+ finish:'كفاية كده',previous:'اللي قبلها',dontKnow:'عدّيها',stop:'وقّف',saveTake:'احفظ',recordAgain:'سجّل تاني',
+ gettingReady:'بنجهّز…',camOffChip:'الكاميرا مقفولة',noTrackChip:'الموبايل ده مش بيقرا الإشارة',tryAgain:'جرّب تاني',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'الإشارة قصيرة، جرّب تاني',saved:'اتحفظت',
  camBlocked:'اسمح للكاميرا من إعدادات المتصفح وجرّب تاني.',camUnsupported:'الموبايل ده مش قادر يقرا الحركة. جرّب Chrome أو موبايل تاني.',
  thankYou:'شكراً!',doneOf:(a,b)=>`${a} من ${b} جملة خلصوا`,done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,
  mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك بعدين، ابعته لفريق «معاك».',deleteRight:'تقدر تطلب مسح تسجيلاتك في أي وقت بالكود بتاعك.',copy:'انسخ',copied:'اتنسخ',deleteSession:'امسح التسجيل ده',noSessions:'مفيش تسجيلات',recordMore:'سجّل جمل تانية',sentences:n=>`${n} جملة`,today:'النهارده',
- deleteQ:'تمسح التسجيل ده؟',cantUndo:'مش هينفع ترجّعه',delete:'امسح',keep:'سيبه',noInternet:'معرفناش نمسح. اتأكد من النت وجرّب تاني.',sessionDeleted:'التسجيل اتمسح',
+ deleteQ:'تمسح التسجيل ده؟',cantUndo:'التسجيل ده مش هيرجع تاني',delete:'امسح',keep:'سيبه',noInternet:'معرفناش نمسح. اتأكد من النت وجرّب تاني.',sessionDeleted:'التسجيل اتمسح',
  signSoon:'فيديو الإشارة قريب',askHelper:'فيديو الإشارة بيتسجّل. اطلب من اللي معاك يشاورها لك.',back:'رجوع',watchSign:'اتفرج بالإشارة',playTake:'شغّل تسجيلك',langBtn:'English'}};
 /* 7 Dec: list 'id-v2' for the ID card errand (was the bank list 'v1'). Keys stay s01..s35; each take also stores
    the list name and the Arabic sentence in meta, so old and new takes never get mixed up. s35 'استنى' is the same in both. */
