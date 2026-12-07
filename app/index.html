@@ -143,7 +143,7 @@ const AR = {
  "Your card is damaged: tap this":"بطاقتك تالفة: دوس هنا","Your card is lost: tap this":"بطاقتك ضايعة: دوس هنا","Done? Show Maak your screen.":"خلصت؟ ورّي معاك الشاشة.",
  "Maak picked this from your card check":"معاك اختار ده من فحص البطاقة","Open Digital Egypt":"افتح مصر الرقمية",
  "Back? Show me.":"رجعت؟ ورّيني.","Share a screenshot.":"ابعت صورة الشاشة.","Share screenshot":"ابعت صورة الشاشة","Maak read your screenshot":"معاك قرا صورة الشاشة",
- "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:",
+ "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
  "Your job?":"شغلك؟","Pick a picture.":"اختار صورة.","Office":"مكتب","Crafts":"صنايعي","Student":"طالب","At home":"في البيت","Other":"تاني",
  "Maak points to the same item on Digital Egypt":"معاك بيشاور على نفس الاختيار في مصر الرقمية",
  "Your address.":"عنوانك.","One box at a time.":"خانة خانة.","Maak does not save your address":"معاك مش بيحفظ عنوانك","Show big":"كبّر","Copy":"انسخ","Copied":"اتنسخ",
@@ -372,9 +372,10 @@ const screens = {
 
  reading_screen: () => `${topbar('ID card')}${head('One moment.', 'Reading your screenshot.')}${chip()}<div class="pic-c">${artMove('phone')}</div>${bottom({st:{t: LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…', busy:true}})}`,
 
- screen_ok: () => `${topbar('ID card')}${head('Back? Show me.', 'Share a screenshot.')}${chip()}<div class="pic-c">${artMove('phone')}</div>
-  <div class="checks">${chk(S.picked ? 'ok' : 'wait', S.picked ? `${esc(T('You picked:'))} ${esc(T(S.picked))}` : esc((S.read && S.read.title) || ''))}</div>
-  ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_pick', l:'Share another screenshot'}, main:{a:'job', l:'Next'}})}`,
+ screen_ok: () => { const want = S.kind === 'lost' ? 'Lost card' : 'Damaged card'; const match = S.picked === want;
+  return `${topbar('ID card')}${head('Got it.', S.picked ? `${T('You picked:')} ${T(S.picked)}.` : T('Maak read your screen.'))}${chip()}<div class="pic-c">${artMove('phone')}</div>
+  <div class="checks">${S.picked ? chk(match ? 'ok' : 'wait', esc(T(match ? 'Same as your card check' : 'Not your case. Go back and tap the other one.'))) : chk('wait', esc((S.read && S.read.title) || ''))}</div>
+  ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_pick', l:'Share another screenshot'}, main:{a:'job', l:'Next', dis: !!S.picked && !match}})}`; },
 
  job: () => `${topbar('ID card')}${head('Your job?', 'Pick a picture.')}${chip()}
   <div class="tiles three">${[['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','At home'],['more','Other']].map(([p, l]) => `<button class="tile${S.job === l ? ' sel' : ''}" data-a="job_${l}">${art(p)}${esc(T(l))}</button>`).join('')}</div>
