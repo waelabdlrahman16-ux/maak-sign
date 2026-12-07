@@ -213,7 +213,8 @@ const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span><span class="
 const chip = (label = 'Watch in sign') => `<button class="chip pulse" data-a="sign"><span class="play">${svgPlay}</span>${esc(T(label))}</button>`;
 const stat = (t, busy, a) => a ? `<button class="status tap" data-a="${a}"><span class="dot"></span>${esc(T(t))}<span class="more">${ico('right', 14)}</span></button>`
   : `<div class="status${busy ? ' busy' : ''}" role="status"><span class="dot"></span>${esc(T(t))}</div>`;
-const checked = log => (LANG === 'ar' ? `معاك راجع ${num(log.length)} ${log.length > 2 ? 'حاجات' : 'حاجة'}` : `Maak checked ${log.length} thing${log.length === 1 ? '' : 's'}`);
+const checked = log => { const n = log.length; if (LANG !== 'ar') return `Maak checked ${n} thing${n === 1 ? '' : 's'}`;
+  return n === 1 ? 'معاك راجع حاجة واحدة' : n === 2 ? 'معاك راجع حاجتين' : `معاك راجع ${num(n)} ${n <= 10 ? 'حاجات' : 'حاجة'}`; };
 const arr = `<span class="arr">${ico('right', 16)}</span>`;
 const bottom = ({st, sec, main, interp = true}) => `<div class="grow"></div><div class="bottom">${st ? stat(st.t, st.busy, st.a) : ''}${sec ? `<button class="btn s wide" data-a="${sec.a}">${esc(T(sec.l))}</button>` : ''}<div class="row">${interp ? `<button class="btn s" data-a="interp">${svgHead} ${esc(T('Interpreter'))}</button>` : ''}${main ? `<button class="btn p" data-a="${main.a}"${main.dis ? ' disabled' : ''}>${esc(T(main.l))} ${arr}</button>` : ''}</div></div>`;
 const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><span class="n">${num(i)}</span><span class="pic">${art(pic)}</span><span><div class="tx">${esc(t)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span></div>`;
@@ -319,7 +320,7 @@ const screens = {
   const busy = !S.plan;
   const steps = S.plan || fallbackPlan();
   return `${topbar('ID card')}${head('Your plan.', LANG === 'ar' ? num(steps.length) + ' خطوات.' : steps.length + ' steps.')}${chip()}
-   <div class="steps">${steps.map((s, i) => step(i + 1, s.pic, s.text, i === 0)).join('')}</div>
+   <div class="steps${steps.length > 4 ? ' tight' : ''}">${steps.map((s, i) => step(i + 1, s.pic, s.text, i === 0)).join('')}</div>
    ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : (S.planLog && S.planLog.length ? {t: checked(S.planLog), a:'checks_plan'} : {t: S.planFrom === 'agent' ? 'Maak checked Digital Egypt rules' : "Plan from Maak's saved rules"}), main:{a:'plan_go', l:'Start', dis:busy}})}`;
  },
 
