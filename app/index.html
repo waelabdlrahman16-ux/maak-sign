@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Tokens from Figma "Maak 2", mode "White + Plum" (7 Dec): neutral greys, plum actions, sage = Maak checked, apricot pictures */
 :root{--bg:#fff;--surface:#F5F5F5;--surface2:#E5E5E5;--text:#171717;--muted:#707070;--border:#E5E5E5;
 --primary:#5E4074;--on-primary:#fff;--asoft:#F7F3FA;--check-soft:#E6EDD5;--check:#6A7F3F;--on-check:#3C4A22;
 --r-btn:12px;--r-card:20px;--pad:24px;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.4}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.4}
+[lang=ar] body,[lang=ar] button,[lang=ar] input{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+button,input{font-family:inherit}
+/* Type = Figma text styles: Display 32, Headline 22, Heading 18, Body 16, Button 15, Label 14, Caption 14, Small 13, Number 40 */
 button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 #app{max-width:430px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top,0px)) var(--pad) calc(24px + env(safe-area-inset-bottom,0px))}
@@ -22,20 +25,20 @@ button,input{font:inherit;color:inherit}
 .bottom{display:flex;flex-direction:column;gap:12px}
 /* top bar */
 .top{display:flex;align-items:center;gap:12px;min-height:44px}
-.top .brand{font-weight:700;font-size:18px}
+.top .brand{font-weight:700;font-size:22px;line-height:1.25}
 .iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--surface);display:grid;place-items:center;cursor:pointer}
 .top .t{font-weight:600}
 .lang{margin-inline-start:auto;border:0;background:none;color:var(--muted);font-size:14px;min-height:44px;cursor:pointer}
 /* headline: two tones, line 1 plum */
-h1{margin:0;font-size:28px;line-height:1.35;font-weight:700}
+h1{margin:0;font-size:32px;line-height:1.2;font-weight:700}
 h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .banner{display:flex;gap:8px;align-items:center;background:var(--surface2);color:#525252;border-radius:8px;padding:6px 12px;font-size:13px}
 /* chips and status */
-.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 16px 0 6px;border-radius:999px;border:0;background:var(--asoft);color:var(--primary);font-size:14px;cursor:pointer;position:relative}
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 16px 0 6px;border-radius:999px;border:0;background:var(--asoft);color:var(--primary);font-size:14px;font-weight:500;cursor:pointer;position:relative}
 .chip .play{width:28px;height:28px;border-radius:14px;background:var(--primary);display:grid;place-items:center}
 .chip.pulse{animation:pulse 1.2s ease-out 1}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(94,64,116,.45)}100%{box-shadow:0 0 0 14px rgba(94,64,116,0)}}
-.status{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:999px;background:var(--check-soft);color:var(--on-check);font-size:14px}
+.status{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:999px;background:var(--check-soft);color:var(--on-check);font-size:14px;font-weight:500;line-height:1.25}
 .status .dot{width:10px;height:10px;border-radius:5px;background:var(--check);flex:none}
 .status.busy .dot{animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
 /* buttons: 38 px visual, 44 px tap area */
@@ -59,20 +62,20 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .steps{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r-card);padding:6px 16px 6px 12px;min-height:84px}
 .step.now{background:var(--asoft);outline:1.5px solid var(--primary)}
-.step .n{width:28px;height:28px;border-radius:14px;background:#D4D4D4;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.step .n{width:28px;height:28px;border-radius:14px;background:#D4D4D4;display:grid;place-items:center;font-weight:600;font-size:16px;flex:none}
 .step.now .n{background:var(--primary);color:#fff}
 .step .pic{width:72px;height:72px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;flex:none}
 .step.now .pic{background:#fff}
 .step .pic img{width:64px;height:64px}
 .step .tx{font-weight:600}
-.step .sub{color:var(--muted);font-size:14px;font-weight:400}
+.step .sub{color:var(--muted);font-size:13px;line-height:1.35;font-weight:400}
 .pic-c{display:flex;justify-content:center}.pic-c img{width:112px;height:112px}.pic-c.sm img{width:72px;height:72px}
 .checks{display:flex;flex-direction:column;gap:10px}
 .chk{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px 14px;font-size:15px}
 .chk .b{width:22px;height:22px;border-radius:11px;flex:none;border:2px solid var(--primary);display:grid;place-items:center;color:#fff;font-size:13px}
 .chk.ok .b{background:var(--primary)}
 .chk.wait .b{border-color:#BDBDBD;animation:blink 1s infinite}
-.big{font-size:44px;font-weight:700;letter-spacing:4px;text-align:center}
+.big{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:4px;text-align:center}
 .lbl{color:var(--muted);font-size:14px}
 .approval{border:1.5px solid var(--primary);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:6px}
 .approval b{color:var(--primary)}
@@ -87,10 +90,10 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .progress{display:flex;gap:6px}.progress i{flex:1;height:6px;border-radius:3px;background:var(--surface2)}.progress i.on{background:var(--primary)}
 .priv{align-self:flex-start;font-size:13px;color:#525252;background:var(--surface);border-radius:999px;padding:6px 12px}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.keypad button{height:44px;border-radius:10px;border:0;background:var(--surface2);font-size:20px;font-weight:600;cursor:pointer}
+.keypad button{height:44px;border-radius:10px;border:0;background:var(--surface2);font-size:18px;font-weight:600;cursor:pointer}
 .keypad button.ok{background:var(--primary);color:#fff}
 .nav{display:flex;justify-content:space-around;background:var(--surface2);border-radius:20px;padding:8px;margin-top:12px}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#525252;min-width:64px;min-height:56px;justify-content:center;border-radius:14px;cursor:pointer}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:#525252;min-width:64px;min-height:56px;justify-content:center;border-radius:14px;cursor:pointer}
 .nav button.on{background:#fff;color:var(--primary);font-weight:600}
 .hint{color:var(--muted);font-size:14px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
@@ -323,7 +326,7 @@ const screens = {
  },
 
  online: () => { const age = YEAR - S.year;
-  return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}<div class="pic-c">${art('phone')}</div>
+  return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}<div class="pic-c">${art('phone-burst')}</div>
   <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T(age >= 7 ? '60 or older: no new photo needed' : 'Under 7 years: no new photo needed'))}</div></div></div></div>
   ${bottom({st:{t:'Maak checked the 7-year rule'}, main:{a:'portal', l:'Next'}})}`; },
 
@@ -381,7 +384,7 @@ const screens = {
   <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(T('Your card was declined.'))}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(T('Try again, or pay with a Fawry code.'))}</div></div></div></div>
   ${bottom({st:{t:'You said it did not go through'}, sec:{a:'pay_open', l:'Get Fawry code'}, main:{a:'pay_open', l:'Try again'}})}`,
 
- done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}<div class="pic-c sm">${art('box')}</div>
+ done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}<div class="pic-c sm">${art('box-burst')}</div>
   <div class="info">
    <div class="it">${art('calendar')}<div><div>${esc(T('Track it on Digital Egypt'))}</div><div class="sub">${esc(T('No date yet'))}</div></div></div>
    <div class="it">${art('phone')}<div><div>${esc(T('Maak reminds you'))}</div><div class="sub">${esc(T('In 3 days, to check'))}</div></div></div>
