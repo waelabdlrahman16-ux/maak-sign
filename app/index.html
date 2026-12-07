@@ -246,7 +246,7 @@ fileEl.addEventListener('change', async () => {
   if (what === 'request'){ S.req = null; S._kreq = ''; S.reqTyping = false; }
   go(what === 'card' ? 'reading_card' : 'reading_screen');
   let b64; try{ b64 = await shrink(f) }catch(e){ S.read = {unclear:true}; return go(what === 'card' ? 'card_unclear' : 'unclear', false); }
-  const goal = what === 'card' ? 'This should be the BACK of an Egyptian national ID card. Give the issue date (تاريخ الإصدار) as a fact labelled "Issue date" and the expiry date (البطاقة سارية حتى) as a fact labelled "Expiry date". Never report the birth date. If this is the front side or no issue/expiry date is visible, set unclear true and say: take a photo of the back' :
+  const goal = what === 'card' ? 'Back of Egyptian ID card: give facts Issue date and Expiry date. Never the birth date. If front side: unclear.' :
                what === 'request' ? 'Read the request number and status on this Digital Egypt screen' :
                'Read which service was picked on this Digital Egypt screen, or the error message';
   const out = await agent('read', {goal, image:b64, media_type:'image/jpeg'});
@@ -449,8 +449,8 @@ function sheet(html){ const d = document.createElement('div'); d.className = 'sh
 async function makePlan(){
   S.plan = null; save(); render();
   const goal = S.kind === 'lost'
-    ? 'My national ID card is lost. Get a police loss report first, then apply online on Digital Egypt from home and get the new card delivered to my home. Do not send me to the Civil Registry counter.'
-    : 'My national ID card is damaged and I still have it. Replace it online on Digital Egypt from home and get it delivered to my home. Do not send me to the Civil Registry counter or the police.';
+    ? 'Lost national ID: police loss report first, then apply online on Digital Egypt, home delivery. No counter visit.'
+    : 'Damaged national ID (I still have it): replace online on Digital Egypt from home, home delivery. No counter.';
   const out = await agent('plan', {goal, place:'civil_registry'});
   if (out && Array.isArray(out.steps) && out.steps.length){
     S.plan = out.steps.slice(0, 5).map(s => ({pic: ICONMAP[s.icon] || 'form', text: s.text})); S.planFrom = 'agent';
