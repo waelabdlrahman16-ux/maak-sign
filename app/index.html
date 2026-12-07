@@ -276,7 +276,7 @@ function cardYear(out){
   const exp = facts.find(f => !isBirth(f.label) && /expir|valid|سارية|انتهاء/i.test(f.label) && yearOf(f.value));
   if (iss && yearOf(iss.value) <= YEAR){ S.year = yearOf(iss.value); S.yearFrom = 'photo_issue'; S.yearSeen = en(iss.value); }
   else if (exp && yearOf(exp.value) - 7 <= YEAR){ S.year = yearOf(exp.value) - 7; S.yearFrom = 'photo_expiry'; S.yearSeen = en(exp.value); }
-  else S.sawFront = !!out && (facts.some(f => isBirth(f.label) || /name|اسم|address|عنوان/i.test(f.label)) || /front|الوش|back|ضهر|ظهر|birth|ميلاد/i.test((out.next || '') + ' ' + (out.title || '')));
+  else S.sawFront = !!out && (facts.some(f => isBirth(f.label) || /name|اسم|address|عنوان/i.test(f.label)) || /front|الوش|الأمامي|birth|ميلاد/i.test((out.next || '') + ' ' + (out.title || '')));
 }
 
 /* ---------- the rule check (on the phone; source: Digital Egypt / news facts in Maak's knowledge) ---------- */
