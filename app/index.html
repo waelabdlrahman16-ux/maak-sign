@@ -68,6 +68,7 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .step.now .pic{background:#fff}
 .step .pic img{width:64px;height:64px}
 .step .tx{font-weight:600}
+.steps.tight{gap:8px}.steps.tight .step{min-height:64px}.steps.tight .pic{width:52px;height:52px;border-radius:12px}.steps.tight .pic img{width:46px;height:46px}
 .step .sub{color:var(--muted);font-size:13px;line-height:1.35;font-weight:400}
 .pic-c{display:flex;justify-content:center}.pic-c img{width:112px;height:112px}.pic-c.sm img{width:72px;height:72px}
 .checks{display:flex;flex-direction:column;gap:10px}
@@ -368,9 +369,9 @@ const screens = {
  visit: () => { const p = S.visit && S.visit.plan; const pol = S.visit && S.visit.kind === 'police';
   const steps = p ? p.steps : [];
   return `${topbar('ID card')}${head(pol ? 'Your police visit.' : 'Your registry visit.', p ? (LANG === 'ar' ? num(steps.length) + ' ' + T('steps.') : steps.length + ' steps.') : T('One moment.'))}${chip()}
-   ${p ? `<div class="steps">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>
+   ${p ? `<div class="steps tight">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>
    <div class="card" style="padding:14px 18px"><div class="lbl">${esc(T('Bring'))}</div><div>${esc(p.bring.join(' · '))}</div>
-    <div class="lbl" style="margin-top:8px">${esc(T('Fee'))}</div><div>${esc(p.fee || T('Ask the fee at the desk'))}</div></div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
+    <div style="margin-top:6px"><span class="lbl">${esc(T('Fee'))}:</span> ${esc(p.fee || T('Ask the fee at the desk'))}</div></div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
    ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : {t: p.from === 'agent' ? 'Maak checked Civil Registry facts' : "Plan from Maak's saved rules."}, sec: p ? {a:'visit_remind', l:'Remind me'} : null, main:{a:'visit_desk', l:"I'm at the counter", dis:!p}})}`;
  },
 
