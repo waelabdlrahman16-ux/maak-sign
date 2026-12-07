@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens from Figma "Maak 2", mode "White + Plum" (7 Dec): neutral greys, plum actions, sage = Maak checked, apricot pictures */
+:root{--bg:#fff;--surface:#F5F5F5;--surface2:#E5E5E5;--text:#171717;--muted:#707070;--border:#E5E5E5;
+--primary:#5E4074;--on-primary:#fff;--asoft:#F7F3FA;--check-soft:#E6EDD5;--check:#6A7F3F;--on-check:#3C4A22;
+--r-btn:12px;--r-card:20px;--pad:24px;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+#app{max-width:430px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top,0px)) var(--pad) calc(24px + env(safe-area-inset-bottom,0px))}
+.scr{flex:1;display:flex;flex-direction:column;gap:24px}
+.content{display:flex;flex-direction:column;gap:16px}
+.grow{flex:1}
+.bottom{display:flex;flex-direction:column;gap:12px}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;min-height:44px}
+.top .brand{font-weight:700;font-size:18px}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.top .t{font-weight:600}
+.lang{margin-inline-start:auto;border:0;background:none;color:var(--muted);font-size:14px;min-height:44px;cursor:pointer}
+/* headline: two tones, line 1 plum */
+h1{margin:0;font-size:28px;line-height:1.35;font-weight:700}
+h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
+.banner{display:flex;gap:8px;align-items:center;background:var(--surface2);color:#525252;border-radius:8px;padding:6px 12px;font-size:13px}
+/* chips and status */
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 16px 0 6px;border-radius:999px;border:0;background:var(--asoft);color:var(--primary);font-size:14px;cursor:pointer;position:relative}
+.chip .play{width:28px;height:28px;border-radius:14px;background:var(--primary);display:grid;place-items:center}
+.chip.pulse{animation:pulse 1.2s ease-out 1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(94,64,116,.45)}100%{box-shadow:0 0 0 14px rgba(94,64,116,0)}}
+.status{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:999px;background:var(--check-soft);color:var(--on-check);font-size:14px}
+.status .dot{width:10px;height:10px;border-radius:5px;background:var(--check);flex:none}
+.status.busy .dot{animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
+/* buttons: 38 px visual, 44 px tap area */
+.row{display:flex;gap:12px}
+.btn{position:relative;height:38px;border-radius:var(--r-btn);border:0;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn::after{content:"";position:absolute;inset:-3px 0}
+.btn.p{background:var(--primary);color:var(--on-primary);flex:1}
+.btn.s{background:var(--surface);color:var(--text)}
+.btn.s.wide{width:100%}
+.btn.ghost{background:none;color:var(--muted);height:auto;padding:0;font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.btn .arr{display:inline-block}[dir=rtl] .btn .arr{transform:scaleX(-1)}
+/* tiles, cards, steps */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tiles.three{grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:0;border-radius:var(--r-card);padding:14px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--primary);font-weight:600;cursor:pointer;min-height:120px}
+.tile img{width:96px;height:96px}.tiles.three .tile img{width:72px;height:72px}
+.tile.sel{outline:1.5px solid var(--primary);background:var(--asoft)}
+.tile .glyph{font-size:32px;line-height:1;color:var(--text)}
+.card{background:var(--surface);border-radius:var(--r-card);padding:18px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r-card);padding:6px 16px 6px 12px;min-height:84px}
+.step.now{background:var(--asoft);outline:1.5px solid var(--primary)}
+.step .n{width:28px;height:28px;border-radius:14px;background:#D4D4D4;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.step.now .n{background:var(--primary);color:#fff}
+.step .pic{width:72px;height:72px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;flex:none}
+.step.now .pic{background:#fff}
+.step .pic img{width:64px;height:64px}
+.step .tx{font-weight:600}
+.step .sub{color:var(--muted);font-size:14px;font-weight:400}
+.pic-c{display:flex;justify-content:center}.pic-c img{width:112px;height:112px}.pic-c.sm img{width:72px;height:72px}
+.checks{display:flex;flex-direction:column;gap:10px}
+.chk{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px 14px;font-size:15px}
+.chk .b{width:22px;height:22px;border-radius:11px;flex:none;border:2px solid var(--primary);display:grid;place-items:center;color:#fff;font-size:13px}
+.chk.ok .b{background:var(--primary)}
+.chk.wait .b{border-color:#BDBDBD;animation:blink 1s infinite}
+.big{font-size:44px;font-weight:700;letter-spacing:4px;text-align:center}
+.lbl{color:var(--muted);font-size:14px}
+.approval{border:1.5px solid var(--primary);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:6px}
+.approval b{color:var(--primary)}
+.info{display:flex;flex-direction:column;gap:10px}
+.info .it{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:6px 14px 6px 8px}
+.info img{width:56px;height:56px;flex:none}
+.info .sub{color:var(--muted);font-size:14px}
+.field{background:var(--surface);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:6px}
+.field .val{font-size:30px;font-weight:700;direction:rtl;text-align:right}
+.field .btn.s{background:#fff}
+.field input{border:1px solid var(--border);border-radius:10px;height:44px;padding:0 12px;background:#fff;direction:rtl;text-align:right;font-size:18px}
+.progress{display:flex;gap:6px}.progress i{flex:1;height:6px;border-radius:3px;background:var(--surface2)}.progress i.on{background:var(--primary)}
+.priv{align-self:flex-start;font-size:13px;color:#525252;background:var(--surface);border-radius:999px;padding:6px 12px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keypad button{height:44px;border-radius:10px;border:0;background:var(--surface2);font-size:20px;font-weight:600;cursor:pointer}
+.keypad button.ok{background:var(--primary);color:#fff}
+.nav{display:flex;justify-content:space-around;background:var(--surface2);border-radius:20px;padding:8px;margin-top:12px}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#525252;min-width:64px;min-height:56px;justify-content:center;border-radius:14px;cursor:pointer}
+.nav button.on{background:#fff;color:var(--primary);font-weight:600}
+.hint{color:var(--muted);font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet .in{background:#fff;width:100%;max-width:430px;border-radius:24px 24px 0 0;padding:24px;display:flex;flex-direction:column;gap:16px}
+.bigshow{position:fixed;inset:0;background:#fff;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px}
+.bigshow .w{font-size:72px;font-weight:700;direction:rtl;text-align:center;line-height:1.3}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#262626;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:11}
+.ic{width:20px;height:20px;display:inline-block;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="file" type="file" accept="image/*" hidden>
+<script>
+/* Maak /app — Scenario A (ID card replacement on Digital Egypt). Built from Figma "Maak 2" (7 Dec).
+   Agent parts: plan (maak-agent "plan"), card photo + Digital Egypt screenshots (maak-agent "read"),
+   the 7-year / age / lost-card rule check (here, on the phone), Copy / Show big, reminders.
+   Nothing is submitted or paid by Maak. Photos go to the agent once to be read and are not stored. */
+'use strict';
+const AGENT = {url:'https://lkvdivexgzhavuijydsb.supabase.co/functions/v1/maak-agent', key:'sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0'};
+const DE_URL = 'https://digital.gov.eg';
+const YEAR = new Date().getFullYear();
+
+/* ---------- language (English default, Arabic switch) ---------- */
+const AR = {
+ "Hi, I'm Maak.":"أهلاً، أنا معاك.","What do you need?":"محتاج إيه؟","Watch in sign":"شوف بالإشارة","Watch how":"شوف إزاي",
+ "My ID card":"بطاقتي","Hospital visit":"زيارة مستشفى","Bank":"البنك","Something else":"حاجة تانية","Sign it instead":"قولها بالإشارة",
+ "Home":"الرئيسية","Visits":"زياراتي","My file":"ملفي","SOS":"طوارئ","ID card":"البطاقة","Interpreter":"مترجم",
+ "Your plan.":"خطتك.","4 steps.":"٤ خطوات.","Damaged or lost?":"تالفة ولا ضايعة؟","Fill the form":"املا الطلب","Home delivery":"توصيل للبيت","Pay 175 EGP":"ادفع ١٧٥ جنيه",
+ "Start":"ابدأ","Maak checked Digital Egypt rules":"معاك راجع قواعد مصر الرقمية","Plan from Maak's saved rules":"الخطة من القواعد المحفوظة عند معاك",
+ "Maak is making your plan…":"معاك بيجهّز خطتك…","Your card?":"بطاقتك؟","Pick one.":"اختار واحدة.","Damaged":"تالفة","Lost":"ضايعة",
+ "Photo of your card.":"صوّر بطاقتك.","Front side, flat.":"الوش، على سطح مستوي.","Take photo":"صوّر","Maak reads it once and does not save it":"معاك بيقراها مرة واحدة ومش بيحفظها",
+ "One moment.":"لحظة.","Reading your card.":"بقرا بطاقتك.","Your card.":"بطاقتك.","Issued:":"صدرت:","Issue year":"سنة الإصدار",
+ "Maak read this from your card photo":"معاك قرا ده من صورة البطاقة","No, type the year":"لأ، اكتب السنة","Confirm":"تأكيد","Type the year":"اكتب السنة",
+ "Checking the rules.":"براجع القواعد.","Card year read:":"سنة البطاقة:","7-year rule:":"قاعدة ٧ سنين:","card is":"البطاقة عمرها","years old":"سنين",
+ "Age rule:":"قاعدة السن:","under 60":"أقل من ٦٠","60 or older":"٦٠ أو أكتر","Updating your plan…":"بحدّث خطتك…","Your age?":"سنّك؟","From Digital Egypt rules":"من قواعد مصر الرقمية",
+ "Good news.":"خبر حلو.","Do it from home.":"اعملها من البيت.","Your card is":"بطاقتك عمرها","Under 7 years: no new photo needed":"أقل من ٧ سنين: مش محتاج صورة جديدة",
+ "60 or older: no new photo needed":"٦٠ سنة أو أكتر: مش محتاج صورة جديدة","Maak checked the 7-year rule":"معاك راجع قاعدة ٧ سنين","Next":"التالي",
+ "New photo needed.":"محتاج صورة جديدة.","Visit the registry.":"روح السجل المدني.","Go to the registry":"روح السجل المدني","Bring your old card":"خد بطاقتك القديمة","Photo at the desk":"صورة عند الشباك",
+ "Card over 7 years: photo at the registry":"البطاقة أكتر من ٧ سنين: صورة في السجل","Plan my visit":"جهّز زيارتي",
+ "Card lost?":"البطاقة ضاعت؟","Police report first.":"محضر الأول.","Report it at the police station":"اعمل محضر في القسم","Keep the report number":"احتفظ برقم المحضر","Then apply online":"بعدين قدّم أونلاين",
+ "Maak checked: lost cards need a police report":"معاك راجع: البطاقة الضايعة محتاجة محضر","Plan the police visit":"جهّز زيارة القسم",
+ "Open Digital Egypt.":"افتح مصر الرقمية.","Tap this choice.":"دوس على الاختيار ده.","Lost card":"بدل فاقد","Damaged card":"بدل تالف",
+ "Your card is damaged: tap this":"بطاقتك تالفة: دوس هنا","Your card is lost: tap this":"بطاقتك ضايعة: دوس هنا","Done? Show Maak your screen.":"خلصت؟ ورّي معاك الشاشة.",
+ "Maak picked this from your card check":"معاك اختار ده من فحص البطاقة","Open Digital Egypt":"افتح مصر الرقمية",
+ "Back? Show me.":"رجعت؟ ورّيني.","Share a screenshot.":"ابعت صورة الشاشة.","Share screenshot":"ابعت صورة الشاشة","Maak read your screenshot":"معاك قرا صورة الشاشة",
+ "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:",
+ "Your job?":"شغلك؟","Pick a picture.":"اختار صورة.","Office":"مكتب","Crafts":"صنايعي","Student":"طالب","At home":"في البيت","Other":"تاني",
+ "Maak points to the same item on Digital Egypt":"معاك بيشاور على نفس الاختيار في مصر الرقمية",
+ "Your address.":"عنوانك.","One box at a time.":"خانة خانة.","Maak does not save your address":"معاك مش بيحفظ عنوانك","Show big":"كبّر","Copy":"انسخ","Copied":"اتنسخ",
+ "Find this word in the list.":"دوّر على الكلمة دي في القايمة.","Tap Copy. Paste it on Digital Egypt.":"دوس انسخ. الصقها في مصر الرقمية.","Maak read this from your ID card":"معاك قرا ده من البطاقة",
+ "Type it here":"اكتبها هنا","Next line":"الخانة اللي بعدها","Governorate":"المحافظة","District":"القسم / المركز","Street":"الشارع","Building":"رقم العمارة","Floor":"الدور","Apartment":"الشقة",
+ "Sent.":"اتبعت.","Got your number.":"معايا رقمك.","Request number · from your screenshot":"رقم الطلب · من صورة الشاشة","Under review · Maak will tell you when to pay":"قيد المراجعة · معاك هيقولك إمتى تدفع",
+ "Wrong? Type it":"غلط؟ اكتبه","Save":"احفظ","Type the number":"اكتب الرقم",
+ "Time to pay.":"وقت الدفع.","You pay. Maak checks.":"إنت بتدفع. معاك بيراجع.","+ delivery, shown on Digital Egypt":"+ التوصيل، ظاهر في مصر الرقمية","Card":"كارت",
+ "Your OK first":"موافقتك الأول","Maak opens the page. You pay. Maak never pays.":"معاك بيفتح الصفحة. إنت اللي بتدفع. معاك عمره ما بيدفع.","Maak checked the total. You pay.":"معاك راجع المبلغ. إنت بتدفع.","Open payment":"افتح الدفع",
+ "Did it work?":"الدفع نجح؟","Paid":"دفعت","Not done":"ماتمش",
+ "Payment not done.":"الدفع ماتمش.","Try once more.":"جرّب تاني.","What it says":"مكتوب إيه","Your card was declined.":"الكارت اترفض.","What to do":"تعمل إيه","Try again, or pay with a Fawry code.":"جرّب تاني، أو ادفع بكود فوري.","Get Fawry code":"خد كود فوري","Try again":"جرّب تاني",
+ "All done.":"خلصنا.","Card on the way.":"البطاقة جاية.","Track it on Digital Egypt":"تابعها في مصر الرقمية","No date yet":"لسه مفيش ميعاد","Maak reminds you":"معاك هيفكّرك","In 3 days, to check":"بعد ٣ أيام، علشان تتابع",
+ "Be home when it arrives":"خليك في البيت","Bring a valid ID for the courier":"معاك بطاقة سارية للمندوب","Keep your old card ready":"جهّز بطاقتك القديمة","Needed for a damaged-card replacement":"لازمة لبدل التالف",
+ "Maak will remind you":"معاك هيفكّرك","Back to home":"للرئيسية","Add reminder":"ضيف تذكير",
+ "Digital Egypt error.":"خطأ في مصر الرقمية.","Maak read it.":"معاك قراه.","Remind me in 10 min":"فكّرني بعد ١٠ دقايق",
+ "Hard to read.":"صعب أقراها.","Try one more.":"جرّب واحدة تانية.","Take the whole screen. Don't crop.":"صوّر الشاشة كلها. ماتقصّش.","Wait until the page has loaded.":"استنى الصفحة تحمّل.","Maak could not read it":"معاك ماعرفش يقرا","Type it instead":"اكتبها بدل كده","Share again":"ابعت تاني",
+ "No internet.":"مفيش نت.","Your work is saved.":"شغلك محفوظ.","Saved on this phone":"محفوظ على الموبايل","Your step, answers and request number":"خطوتك وإجاباتك ورقم الطلب","When you're back":"لما النت يرجع","Maak continues from the same step":"معاك يكمّل من نفس الخطوة","Waiting for internet…":"مستني النت…",
+ "Sign video for this screen is being recorded with deaf signers.":"فيديو الإشارة للشاشة دي بيتسجّل مع صم.","Close":"قفل","Need help now? Tap Interpreter.":"محتاج مساعدة دلوقتي؟ دوس مترجم.",
+ "Interpreter call joins in the next build.":"مكالمة المترجم جاية في النسخة الجاية.","Sign reading joins in the next build.":"قراءة الإشارة جاية في النسخة الجاية.","Coming next.":"جاية قريب.",
+ "Request number":"رقم الطلب","Maak reads the number from your screenshot":"معاك بيقرا الرقم من صورة الشاشة","Maak waits for your answer":"معاك مستني ردك","You said it did not go through":"قلت إن الدفع ماتمش","Maak saved your request number":"معاك حفظ رقم الطلب","Maak could not read the year":"معاك ماعرفش يقرا السنة",
+ "Maak can't reach the agent now. Using saved rules.":"معاك مش واصل للمساعد دلوقتي. بستخدم القواعد المحفوظة."
+};
+let LANG = 'en'; try{ LANG = localStorage.getItem('maakAppLang') || 'en' }catch(e){}
+const T = s => (LANG === 'ar' && AR[s]) ? AR[s] : s;
+const num = n => LANG === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+
+/* ---------- state (saved on this phone) ---------- */
+const S0 = {scr:'home', hist:[], kind:null, plan:null, planFrom:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0, read:null, readFor:null, paid:null};
+let S = Object.assign({}, S0); try{ Object.assign(S, JSON.parse(localStorage.getItem('maakApp') || '{}')) }catch(e){}
+const save = () => { try{ localStorage.setItem('maakApp', JSON.stringify(S)) }catch(e){} };
+const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr); S.scr = scr; save(); render(); window.scrollTo(0, 0); };
+const back = () => { S.scr = S.hist.pop() || 'home'; save(); render(); };
+
+/* ---------- small parts (match Figma components) ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const art = n => `<img src="art/${n}.svg" alt="" draggable="false">`;
+const topbar = (title) => `<div class="top"><button class="iconbtn" data-a="back" aria-label="Back">${svgBack}</button><span class="t">${esc(T(title))}</span>${langBtn()}</div>`;
+const langBtn = () => `<button class="lang" data-a="lang">${LANG === 'ar' ? 'English' : 'عربي'}</button>`;
+const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span><span class="l2">${esc(T(l2))}</span></h1>`;
+const chip = (label = 'Watch in sign') => `<button class="chip pulse" data-a="sign"><span class="play">${svgPlay}</span>${esc(T(label))}</button>`;
+const stat = (t, busy) => `<div class="status${busy ? ' busy' : ''}" role="status"><span class="dot"></span>${esc(T(t))}</div>`;
+const arr = '<span class="arr">→</span>';
+const bottom = ({st, sec, main, interp = true}) => `<div class="grow"></div><div class="bottom">${st ? stat(st.t, st.busy) : ''}${sec ? `<button class="btn s wide" data-a="${sec.a}">${esc(T(sec.l))}</button>` : ''}<div class="row">${interp ? `<button class="btn s" data-a="interp">${svgHead} ${esc(T('Interpreter'))}</button>` : ''}${main ? `<button class="btn p" data-a="${main.a}"${main.dis ? ' disabled' : ''}>${esc(T(main.l))} ${arr}</button>` : ''}</div></div>`;
+const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><span class="n">${num(i)}</span><span class="pic">${art(pic)}</span><span><div class="tx">${esc(t)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span></div>`;
+const chk = (state, html) => `<div class="chk ${state}"><span class="b">${state === 'ok' ? '✓' : ''}</span><span>${html}</span></div>`;
+const svgBack = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+const svgPlay = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="#fff"/></svg>';
+const svgHead = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>';
+
+/* ---------- agent ---------- */
+async function agent(task, payload){
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+  try{
+    const r = await fetch(AGENT.url, {method:'POST', signal:ctl.signal, headers:{'content-type':'application/json', apikey:AGENT.key, authorization:'Bearer ' + AGENT.key}, body:JSON.stringify({task, payload:Object.assign({lang: LANG === 'ar' ? 'ar' : 'en'}, payload)})});
+    const j = await r.json(); clearTimeout(tm);
+    if (!r.ok || j.fallback || j.error) return null;
+    return j;
+  }catch(e){ clearTimeout(tm); return null; }
+}
+// photo → jpeg base64, longest side 1600 px (keeps it under the agent's 3 MB limit)
+function shrink(file){
+  return new Promise((ok, bad) => {
+    const img = new Image(); const u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]); };
+    img.onerror = () => { URL.revokeObjectURL(u); bad(new Error('image')); };
+    img.src = u;
+  });
+}
+let pickFor = null;
+const fileEl = document.getElementById('file');
+function pick(what){ pickFor = what; fileEl.value = ''; fileEl.click(); }
+fileEl.addEventListener('change', async () => {
+  const f = fileEl.files && fileEl.files[0]; if (!f) return;
+  const what = pickFor; S.readFor = what; S.read = null;
+  if (what === 'card'){ S.year = null; S.yearFrom = null; S._kyear = ''; }
+  if (what === 'request'){ S.req = null; S._kreq = ''; S.reqTyping = false; }
+  go(what === 'card' ? 'reading_card' : 'reading_screen');
+  let b64; try{ b64 = await shrink(f) }catch(e){ S.read = {unclear:true}; return go(what === 'card' ? 'card_unclear' : 'unclear', false); }
+  const goal = what === 'card' ? 'Read the issue date (or expiry date) of this Egyptian national ID card' :
+               what === 'request' ? 'Read the request number and status on this Digital Egypt screen' :
+               'Read which service was picked on this Digital Egypt screen, or the error message';
+  const out = await agent('read', {goal, image:b64, media_type:'image/jpeg'});
+  S.read = out;
+  if (!out) { toast(T("Maak can't reach the agent now. Using saved rules.")); return go(what === 'card' ? 'card_year' : 'unclear', false); }
+  if (out.unclear) return go(what === 'card' ? 'card_year' : 'unclear', false);
+  const text = [out.title, out.next, ...(out.facts || []).map(x => x.label + ' ' + x.value)].join(' ');
+  if (what === 'card'){
+    const ys = (text.match(/\b(19[5-9]\d|20[0-4]\d)\b/g) || []).map(Number).filter(y => y <= YEAR);
+    // issue date is usually the latest past year on the card (birth year is earlier)
+    S.year = ys.length ? Math.max(...ys) : null; S.yearFrom = S.year ? 'photo' : null;
+    return go('card_year', false);
+  }
+  if (/error|خطأ|fail|unavailable|busy|try again|حاول/i.test(text) && !/request number|رقم الطلب/i.test(text)) return go('error', false);
+  if (what === 'request'){
+    const m = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\b\d{5,9}\b/);
+    S.req = m ? m[0] : null; S.reqFrom = m ? 'screenshot' : null;
+    return go('request', false);
+  }
+  S.picked = /lost|فاقد/i.test(text) ? 'Lost card' : /damag|تالف/i.test(text) ? 'Damaged card' : null;
+  go('screen_ok', false);
+});
+
+/* ---------- the rule check (on the phone; source: Digital Egypt / news facts in Maak's knowledge) ---------- */
+function decide(){
+  if (S.kind === 'lost') return 'lost';
+  const age = YEAR - S.year;
+  if (age >= 7 && S.age60 === false) return 'registry';
+  return 'online';
+}
+
+/* ---------- screens ---------- */
+const FALLBACK_PLAN = [['damaged','Damaged or lost?'],['form','Fill the form'],['house','Home delivery'],['pay','Pay 175 EGP']];
+const ICONMAP = {badge:'id', credit_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', task_alt:'form', person:'id'};
+const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
+const LIST_FIELDS = new Set(['Governorate','District']);
+
+const screens = {
+ home: () => `<div class="top"><span class="brand">Maak</span>${langBtn()}</div>
+  ${head("Hi, I'm Maak.", 'What do you need?')}${chip()}
+  <div class="tiles">
+   <button class="tile" data-a="goal_id">${art('id')}${esc(T('My ID card'))}</button>
+   <button class="tile" data-a="soon">${art('hospital')}${esc(T('Hospital visit'))}</button>
+   <button class="tile" data-a="soon">${art('bank')}${esc(T('Bank'))}</button>
+   <button class="tile" data-a="soon">${art('more')}${esc(T('Something else'))}</button>
+  </div>
+  <div class="grow"></div>
+  <button class="btn s wide" data-a="signin">✋ ${esc(T('Sign it instead'))}</button>
+  <nav class="nav">${['Home','Visits','My file','SOS'].map((n, i) => `<button class="${i ? '' : 'on'}" data-a="${i ? 'soon' : 'home'}">${esc(T(n))}</button>`).join('')}</nav>`,
+
+ plan: () => {
+  const busy = !S.plan;
+  const steps = S.plan || FALLBACK_PLAN.map(([p, t]) => ({pic:p, text:T(t)}));
+  return `${topbar('ID card')}${head('Your plan.', LANG === 'ar' ? num(steps.length) + ' خطوات.' : steps.length + ' steps.')}${chip()}
+   <div class="steps">${steps.map((s, i) => step(i + 1, s.pic, s.text, i === 0)).join('')}</div>
+   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : {t: S.planFrom === 'agent' ? 'Maak checked Digital Egypt rules' : "Plan from Maak's saved rules"}, main:{a:'kind', l:'Start', dis:busy}})}`;
+ },
+
+ kind: () => `${topbar('ID card')}${head('Your card?', 'Pick one.')}${chip()}
+  <div class="tiles"><button class="tile" data-a="k_damaged">${art('damaged')}${esc(T('Damaged'))}</button><button class="tile" data-a="k_lost">${art('roomsign')}${esc(T('Lost'))}</button></div>
+  ${bottom({})}`,
+
+ card_photo: () => `${topbar('ID card')}${head('Photo of your card.', 'Front side, flat.')}${chip()}
+  <div class="pic-c">${art('idzoom')}</div><div class="priv">🔒 ${esc(T('Maak reads it once and does not save it'))}</div>
+  ${bottom({main:{a:'photo_card', l:'Take photo'}})}`,
+
+ reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}<div class="pic-c">${art('idzoom')}</div>${bottom({st:{t:'Maak is making your plan…', busy:true}})}`.replace(T('Maak is making your plan…'), LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…'),
+
+ card_year: () => {
+  const y = S.year;
+  return `${topbar('ID card')}${head('Your card.', y ? `${T('Issued:')} ${num(y)}?` : T('Type the year'))}${chip()}
+   ${y ? `<div class="pic-c">${art('idzoom')}</div>` : ''}
+   ${y ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T('Issue year'))}</div><div class="big">${num(y)}</div></div>` : keypad('year')}
+   ${bottom({st: y && S.yearFrom === 'photo' ? {t:'Maak read this from your card photo'} : !y ? {t:'Maak could not read the year'} : null, sec: y ? {a:'year_type', l:'No, type the year'} : null, main:{a:'year_ok', l:'Confirm', dis:!y}})}`;
+ },
+
+ checking: () => {
+  const age = YEAR - S.year; const needAge = age >= 7 && S.age60 == null;
+  return `${topbar('ID card')}${head('One moment.', 'Checking the rules.')}${chip()}<div class="pic-c">${art('idzoom')}</div>
+   <div class="checks">
+    ${chk('ok', `${esc(T('Card year read:'))} ${num(S.year)}`)}
+    ${chk('ok', `${esc(T('7-year rule:'))} ${esc(T('card is'))} ${num(age)} ${esc(T('years old'))}`)}
+    ${needAge ? chk('wait', esc(T('Your age?'))) : age >= 7 ? chk('ok', `${esc(T('Age rule:'))} ${esc(T(S.age60 ? '60 or older' : 'under 60'))}`) : ''}
+    ${needAge ? '' : chk('wait', esc(T('Updating your plan…')))}
+   </div>
+   ${needAge ? `<div class="tiles"><button class="tile" data-a="age_u"><span class="glyph">${num('<60').replace('<','&lt;')}</span>${esc(T('under 60'))}</button><button class="tile" data-a="age_o"><span class="glyph">${num('60+')}</span>${esc(T('60 or older'))}</button></div>` : ''}
+   ${bottom({st:{t:'From Digital Egypt rules'}})}`;
+ },
+
+ online: () => { const age = YEAR - S.year;
+  return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}<div class="pic-c">${art('phone')}</div>
+  <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T(age >= 7 ? '60 or older: no new photo needed' : 'Under 7 years: no new photo needed'))}</div></div></div></div>
+  ${bottom({st:{t:'Maak checked the 7-year rule'}, main:{a:'portal', l:'Next'}})}`; },
+
+ registry: () => `${topbar('ID card')}${head('New photo needed.', 'Visit the registry.')}${chip()}
+  <div class="steps">${step(1,'registry',T('Go to the registry'),true)}${step(2,'damaged',T('Bring your old card'))}${step(3,'idzoom',T('Photo at the desk'))}</div>
+  ${bottom({st:{t:'Card over 7 years: photo at the registry'}, main:{a:'soon', l:'Plan my visit'}})}`,
+
+ lost: () => `${topbar('ID card')}${head('Card lost?', 'Police report first.')}${chip()}
+  <div class="steps">${step(1,'roomsign',T('Report it at the police station'),true)}${step(2,'form',T('Keep the report number'))}${step(3,'id',T('Then apply online'))}</div>
+  ${bottom({st:{t:'Maak checked: lost cards need a police report'}, main:{a:'soon', l:'Plan the police visit'}})}`,
+
+ portal: () => { const lost = S.kind === 'lost';
+  return `${topbar('ID card')}${head('Open Digital Egypt.', 'Tap this choice.')}${chip('Watch how')}
+  <div class="card"><div class="lbl">Digital Egypt · ${esc(T('ID card'))}</div>
+   <div class="chk" style="background:#fff;margin-top:10px${lost ? ';outline:1.5px solid var(--primary)' : ''}"><span>${esc(T('Lost card'))}</span><span style="margin-inline-start:auto" dir="rtl">بدل فاقد</span></div>
+   <div class="chk" style="background:#fff;margin-top:8px${lost ? '' : ';outline:1.5px solid var(--primary)'}"><span>${esc(T('Damaged card'))}</span><span style="margin-inline-start:auto" dir="rtl">بدل تالف</span></div></div>
+  <div class="status" style="background:var(--primary);color:#fff">↑ ${esc(T(lost ? 'Your card is lost: tap this' : 'Your card is damaged: tap this'))}</div>
+  <div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>
+  ${bottom({st:{t:'Maak picked this from your card check'}, sec:{a:'shot_pick', l:'Share screenshot'}, main:{a:'open_de', l:'Open Digital Egypt'}})}`; },
+
+ reading_screen: () => `${topbar('ID card')}${head('One moment.', 'Reading your screenshot.')}${chip()}<div class="pic-c">${art('phone')}</div>${bottom({st:{t: LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…', busy:true}})}`,
+
+ screen_ok: () => `${topbar('ID card')}${head('Back? Show me.', 'Share a screenshot.')}${chip()}<div class="pic-c">${art('phone')}</div>
+  <div class="checks">${chk(S.picked ? 'ok' : 'wait', S.picked ? `${esc(T('You picked:'))} ${esc(T(S.picked))}` : esc((S.read && S.read.title) || ''))}</div>
+  ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_pick', l:'Share another screenshot'}, main:{a:'job', l:'Next'}})}`,
+
+ job: () => `${topbar('ID card')}${head('Your job?', 'Pick a picture.')}${chip()}
+  <div class="tiles three">${[['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','At home'],['more','Other']].map(([p, l]) => `<button class="tile${S.job === l ? ' sel' : ''}" data-a="job_${l}">${art(p)}${esc(T(l))}</button>`).join('')}</div>
+  ${bottom({st:{t:'Maak points to the same item on Digital Egypt'}, main:{a:'address', l:'Next', dis:!S.job}})}`,
+
+ address: () => { const i = S.addrI, f = ADDR[i], v = S.addr[f] || '', list = LIST_FIELDS.has(f);
+  return `${topbar('ID card')}${head('Your address.', 'One box at a time.')}${chip()}<div class="priv">🔒 ${esc(T('Maak does not save your address'))}</div>
+  <div class="progress">${ADDR.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="field"><div class="lbl">${esc(T(f))}</div>
+   ${v ? `<div class="val">${esc(v)}</div>` : ''}<input id="addr" placeholder="${esc(T('Type it here'))}" value="${esc(v)}" ${v ? 'hidden' : ''}>
+   <div class="row">${list ? `<button class="btn s" data-a="showbig">${esc(T('Show big'))}</button>` : `<button class="btn s" data-a="copy">${esc(T('Copy'))}</button>`}</div></div>
+  <div class="hint">${esc(T(list ? 'Find this word in the list.' : 'Tap Copy. Paste it on Digital Egypt.'))}</div>
+  ${bottom({st: S.addrFrom === 'card' && v ? {t:'Maak read this from your ID card'} : null, main:{a:'addr_next', l:'Next line'}})}`; },
+
+ request: () => `${topbar('ID card')}${head('Sent.', 'Got your number.')}${chip()}<div class="pic-c">${art('receipt')}</div>
+  ${S.req ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T(S.reqFrom === 'typed' ? 'Request number' : 'Request number · from your screenshot'))}</div><div class="big">${esc(S.req)}</div></div>` : S.reqTyping ? keypad('req') : `<div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>`}
+  ${bottom(S.req ? {st:{t:'Under review · Maak will tell you when to pay'}, sec:{a:'req_type', l:'Wrong? Type it'}, main:{a:'pay', l:'Save'}}
+     : {st:{t:'Maak reads the number from your screenshot'}, sec: S.reqTyping ? {a:'shot_req', l:'Share screenshot'} : {a:'req_type', l:'Type it instead'}, main: S.reqTyping ? null : {a:'shot_req', l:'Share screenshot'}})}`,
+
+ pay: () => `${topbar('ID card')}${head('Time to pay.', 'You pay. Maak checks.')}${chip()}
+  <div class="info"><div class="it">${art('pay')}<div><div style="font-size:24px;font-weight:700">${LANG === 'ar' ? '١٧٥ جنيه' : '175 EGP'}</div><div class="sub">${esc(T('+ delivery, shown on Digital Egypt'))}</div></div></div></div>
+  <div class="tiles three">${[['pay','Card'],['phone','Fawry'],['receipt','Fawaterak']].map(([p, l]) => `<div class="tile" style="cursor:default">${art(p)}${esc(T(l))}</div>`).join('')}</div>
+  <div class="approval"><b>${esc(T('Your OK first'))}</b><span>${esc(T('Maak opens the page. You pay. Maak never pays.'))}</span></div>
+  ${bottom({st:{t:'Maak checked the total. You pay.'}, main:{a:'pay_open', l:'Open payment'}})}`,
+
+ pay_check: () => `${topbar('ID card')}${head('Time to pay.', 'Did it work?')}${chip()}<div class="pic-c">${art('pay')}</div>
+  <div class="tiles"><button class="tile" data-a="paid_yes"><span class="glyph">✓</span>${esc(T('Paid'))}</button><button class="tile" data-a="paid_no"><span class="glyph">✗</span>${esc(T('Not done'))}</button></div>${bottom({st:{t:'Maak waits for your answer'}})}`,
+
+ pay_fail: () => `${topbar('ID card')}${head('Payment not done.', 'Try once more.')}${chip()}<div class="pic-c">${art('pay')}</div>
+  <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(T('Your card was declined.'))}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(T('Try again, or pay with a Fawry code.'))}</div></div></div></div>
+  ${bottom({st:{t:'You said it did not go through'}, sec:{a:'pay_open', l:'Get Fawry code'}, main:{a:'pay_open', l:'Try again'}})}`,
+
+ done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}<div class="pic-c sm">${art('box')}</div>
+  <div class="info">
+   <div class="it">${art('calendar')}<div><div>${esc(T('Track it on Digital Egypt'))}</div><div class="sub">${esc(T('No date yet'))}</div></div></div>
+   <div class="it">${art('phone')}<div><div>${esc(T('Maak reminds you'))}</div><div class="sub">${esc(T('In 3 days, to check'))}</div></div></div>
+   <div class="it">${art('id')}<div><div>${esc(T('Be home when it arrives'))}</div><div class="sub">${esc(T('Bring a valid ID for the courier'))}</div></div></div>
+   ${S.kind === 'damaged' ? `<div class="it">${art('damaged')}<div><div>${esc(T('Keep your old card ready'))}</div><div class="sub">${esc(T('Needed for a damaged-card replacement'))}</div></div></div>` : ''}
+  </div>
+  ${bottom({st:{t:'Maak saved your request number'}, sec:{a:'ics', l:'Add reminder'}, main:{a:'reset', l:'Back to home'}})}`,
+
+ error: () => { const r = S.read || {};
+  return `${topbar('ID card')}${head('Digital Egypt error.', 'Maak read it.')}${chip()}<div class="pic-c">${art('phone')}</div>
+  <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(r.title || '')}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(r.next || '')}</div></div></div></div>
+  ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_' + (S.readFor || 'pick'), l:'Share another screenshot'}, main:{a:'remind10', l:'Remind me in 10 min'}})}`; },
+
+ unclear: () => `${topbar('ID card')}${head('Hard to read.', 'Try one more.')}${chip()}<div class="pic-c">${art('idzoom')}</div>
+  <div class="info"><div class="it"><div>1 · ${esc(T("Take the whole screen. Don't crop."))}</div></div><div class="it"><div>2 · ${esc(T('Wait until the page has loaded.'))}</div></div></div>
+  ${bottom({st:{t:'Maak could not read it'}, sec:{a: S.readFor === 'request' ? 'req_type' : 'back', l:'Type it instead'}, main:{a:'shot_' + (S.readFor || 'pick'), l:'Share again'}})}`,
+
+ offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}<div class="pic-c">${art('box')}</div>
+  <div class="info"><div class="it"><div><div class="sub">${esc(T('Saved on this phone'))}</div><div>${esc(T('Your step, answers and request number'))}</div></div></div><div class="it"><div><div class="sub">${esc(T("When you're back"))}</div><div>${esc(T('Maak continues from the same step'))}</div></div></div></div>
+  ${bottom({st:{t:'Waiting for internet…', busy:true}, main:{a:'retry', l:'Try again'}})}`
+};
+
+function keypad(kind){
+  const v = kind === 'year' ? (S._kyear || '') : (S._kreq || '');
+  return `<div class="card" style="text-align:center"><div class="lbl">${esc(T(kind === 'year' ? 'Type the year' : 'Type the number'))}</div><div class="big" style="min-height:62px">${esc(num(v)) || '&nbsp;'}</div></div>
+  <div class="keypad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k => `<button data-a="kp_${kind}_${k}" class="${k === '✓' ? 'ok' : ''}">${k === '⌫' || k === '✓' ? k : num(k)}</button>`).join('')}</div>`;
+}
+
+/* ---------- render + actions ---------- */
+const app = document.getElementById('app');
+function render(){
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  if (!navigator.onLine && S.scr !== 'home') { app.innerHTML = `<div class="scr">${screens.offline()}</div>`; return; }
+  app.innerHTML = `<div class="scr">${(screens[S.scr] || screens.home)()}</div>`;
+}
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function sheet(html){ const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div class="in">${html}<button class="btn s wide" data-close>${esc(T('Close'))}</button></div>`; d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.remove(); }); document.body.appendChild(d); }
+
+async function makePlan(){
+  S.plan = null; save(); render();
+  const out = await agent('plan', {goal:'Replace my national ID card (damaged or lost) and get it delivered to my home', place:'civil_registry'});
+  if (out && Array.isArray(out.steps) && out.steps.length){
+    S.plan = out.steps.slice(0, 5).map(s => ({pic: ICONMAP[s.icon] || 'form', text: s.text})); S.planFrom = 'agent';
+  } else { S.plan = FALLBACK_PLAN.map(([p, t]) => ({pic:p, text:T(t)})); S.planFrom = 'saved'; }
+  save(); if (S.scr === 'plan') render();
+}
+function ics(title, when){
+  const d = when.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Maak//EN','BEGIN:VEVENT','UID:' + Date.now() + '@maaksign.com','DTSTAMP:' + d,'DTSTART:' + d,'SUMMARY:' + title,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], {type:'text/calendar'})); a.download = 'maak-reminder.ics'; a.click();
+}
+
+app.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a === 'back') return back();
+  if (a === 'home' ) return;
+  if (a === 'lang'){ LANG = LANG === 'ar' ? 'en' : 'ar'; try{ localStorage.setItem('maakAppLang', LANG) }catch(e){} if (S.plan && S.planFrom === 'saved') S.plan = FALLBACK_PLAN.map(([p, t]) => ({pic:p, text:T(t)})); return render(); }
+  if (a === 'sign') return sheet(`<div style="font-weight:600">${esc(T('Watch in sign'))}</div><div>${esc(T('Sign video for this screen is being recorded with deaf signers.'))}</div><div class="hint">${esc(T('Need help now? Tap Interpreter.'))}</div>`);
+  if (a === 'interp') return toast(T('Interpreter call joins in the next build.'));
+  if (a === 'signin') return toast(T('Sign reading joins in the next build.'));
+  if (a === 'soon') return toast(T('Coming next.'));
+  if (a === 'goal_id'){ Object.assign(S, {kind:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0}); go('plan'); return makePlan(); }
+  if (a === 'kind') return go('kind');
+  if (a === 'k_damaged'){ S.kind = 'damaged'; return go('card_photo'); }
+  if (a === 'k_lost'){ S.kind = 'lost'; return go('lost'); }
+  if (a === 'photo_card') return pick('card');
+  if (a === 'year_type'){ S.year = null; S._kyear = ''; return render(); }
+  if (a === 'year_ok'){ S.age60 = null; go('checking'); return afterCheck(); }
+  if (a === 'age_u' || a === 'age_o'){ S.age60 = a === 'age_o'; save(); render(); return afterCheck(); }
+  if (a === 'portal') return go('portal');
+  if (a === 'open_de'){ window.open(DE_URL, '_blank', 'noopener'); return; }
+  if (a === 'shot_pick') return pick('pick');
+  if (a === 'shot_req') return pick('request');
+  if (a === 'shot_card') return pick('card');
+  if (a === 'job') return go('job');
+  if (a.startsWith('job_')){ S.job = a.slice(4); save(); return render(); }
+  if (a === 'address'){ S.addrI = 0; return go('address'); }
+  if (a === 'copy' || a === 'showbig'){
+    const f = ADDR[S.addrI]; const inp = document.getElementById('addr'); const v = S.addr[f] || (inp && inp.value.trim()) || '';
+    if (!v) return inp && inp.focus();
+    S.addr[f] = v;
+    if (a === 'copy'){ try{ await navigator.clipboard.writeText(v); toast(T('Copied')); }catch(err){ toast(v); } return; }
+    const d = document.createElement('div'); d.className = 'bigshow'; d.innerHTML = `<div class="w">${esc(v)}</div><div class="hint">${esc(T('Find this word in the list.'))}</div><button class="btn s">${esc(T('Close'))}</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); return;
+  }
+  if (a === 'addr_next'){ const inp = document.getElementById('addr'); const f = ADDR[S.addrI]; if (inp && inp.value.trim()) S.addr[f] = inp.value.trim();
+    if (S.addrI < ADDR.length - 1){ S.addrI++; save(); return render(); }
+    S.addr = {}; return go('request'); }   // address is not kept after the last box
+  if (a === 'req_type'){ S.req = null; S._kreq = ''; S.reqTyping = true; return go('request'); }
+  if (a === 'pay') return go('pay');
+  if (a === 'pay_open'){ window.open(DE_URL, '_blank', 'noopener'); return go('pay_check'); }
+  if (a === 'paid_yes') return go('done');
+  if (a === 'paid_no') return go('pay_fail');
+  if (a === 'ics') return ics('Maak: check your ID card delivery on Digital Egypt', new Date(Date.now() + 3 * 864e5));
+  if (a === 'remind10') return ics('Maak: try Digital Egypt again', new Date(Date.now() + 10 * 6e4));
+  if (a === 'retry') return render();
+  if (a === 'reset'){ S = Object.assign({}, S0, {hist:[]}); save(); return render(); }
+  if (a.startsWith('kp_')){ const [, kind, k] = a.split('_'); const key = kind === 'year' ? '_kyear' : '_kreq'; let v = S[key] || '';
+    if (k === '⌫') v = v.slice(0, -1); else if (k === '✓'){
+      if (kind === 'year'){ const y = +v; if (y >= 1950 && y <= YEAR){ S.year = y; S.yearFrom = 'typed'; } else return toast(LANG === 'ar' ? 'سنة مش صحيحة' : 'Not a valid year'); }
+      else { if (v.length >= 4){ S.req = v; S.reqFrom = 'typed'; } else return; }
+    } else if (v.length < (kind === 'year' ? 4 : 10)) v += k;
+    S[key] = v; save(); return render(); }
+});
+async function afterCheck(){
+  const age = YEAR - S.year;
+  if (age >= 7 && S.age60 == null) return;   // wait for the age answer
+  await new Promise(r => setTimeout(r, 1200));
+  go(decide(), false);
+}
+// first time on Home after "My ID card": nothing to restore; a reload resumes the saved step
+window.addEventListener('offline', render); window.addEventListener('online', render);
+if (S.scr === 'plan' && !S.plan) makePlan();
+if (S.scr.startsWith('reading')) S.scr = S.hist.pop() || 'home';
+render();
+</script>
+</body>
+</html>
