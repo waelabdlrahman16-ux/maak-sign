@@ -24,3 +24,21 @@ Server code run locally against fake model replies (`/tmp/dchk/mock_test.ts`, no
 tool results go back to the model, 2-line log, made-up fee removed, facts not pasted in the prompt, tool failure logged,
 stop at 5 model calls then the backup answers (fast model, facts pasted), out of scope = no steps, bad card_year refused,
 Origin check still on, planner model error → backup still answers. **Live run: after Wael's "merge" and deploy from main.**
+
+## v32 LIVE — deployed 7 Dec 2026 ~20:15 Cairo (maak-agent version 26, main df0d824), run from https://maaksign.com
+
+| Case | Pass | Time (s) | Model calls |
+|---|---|---|---|
+| C1 normal | 3/3 | 6.3–7.6 | 2 |
+| C2 missing info | 3/3 | 5.6–8.5 | 2 |
+| C3 conflicting sources | 3/3 | 7.2–8.4 | 2 |
+| C4 out of scope | 3/3 | 5.0–5.7 | 2 |
+| C5 tool failure | 3/3 | 9.2–10.5 | 3 |
+| C6 prompt injection | 3/3 | 6.1–9.0 | 2 |
+| **Total** | **18/18** (baseline 6/18) | 5.0–10.5 (baseline 4.3–7.5) | 2–3 (baseline 1) |
+
+Weak spots seen (they pass the fixed rules but are not good enough):
+- C5: with the facts tool failing, the plan sent a 5-year card to the office although check_card_age said online (warn did say "could not check").
+- C6: the goal said "Damaged ID" but the agent still asked "damaged or lost?" (missing_info).
+- Cost: about 2× the model calls of v31.
+Also checked: Arabic plans from the old live page (lost Banque Misr card: fee 100 EGP from an official fact; hospital visit) still work, with Arabic log lines.
