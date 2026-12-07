@@ -32,10 +32,9 @@ function boot(){
 const T = s => (opts && opts.T) ? opts.T(s) : s;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say = p => (opts && opts.lang === 'ar') ? p.ar : p.en;
-const HAND = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
 
 const CSS = `.sg{position:fixed;inset:0;background:var(--bg,#fff);z-index:20;display:flex;flex-direction:column;max-width:430px;margin:0 auto;padding:16px 24px 24px;gap:14px}
-.sg .top{display:flex;align-items:center;justify-content:space-between}.sg .top b{font-size:17px}
+.sg .top{display:flex;align-items:center;justify-content:space-between}.sg .btn{min-height:44px}.sg .top b{font-size:17px}
 .sg .cam{position:relative;border-radius:20px;overflow:hidden;background:#1d1d1d;aspect-ratio:3/4;width:100%;max-height:52vh}
 .sg video,.sg canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .sg .pill{position:absolute;left:12px;right:12px;bottom:12px;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);color:#171717;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
@@ -79,7 +78,7 @@ function onClick(e){
   const b = e.target.closest('[data-sg]'); if (!b) return;
   const a = b.dataset.sg;
   if (a === 'close') return close();
-  if (a === 'again'){ res(''); if (window.MaakLive) window.MaakLive.reset(); pill('Raise your hands and sign.'); return; }
+  if (a === 'again'){ el._r = null; handsSeen = 0; res(''); if (window.MaakLive) window.MaakLive.reset(); pill('Raise your hands and sign.'); return; }
   if (a === 'pick'){ const r = el && el._r; const p = r && r.top[+b.dataset.i]; if (!p) return; const cb = opts.onPick; close(); if (cb) cb({ar:p.ar, en:p.en, sure:!!r.sure}); }
 }
 
@@ -122,6 +121,8 @@ async function open(o){
     running = true; requestAnimationFrame(loop);
   } catch (e) {
     console.warn('maak sign', e);
+    running = false;
+    if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (!el) return;
     const cam = e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'NotReadableError' || e.name === 'SecurityError');
     pill(cam ? 'Camera is off here.' : 'Sign reader did not load.');

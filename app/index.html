@@ -503,7 +503,8 @@ function toast(t){ const d = document.createElement('div'); d.className = 'toast
 /* Sign reading (7 Dec): sign.js loads the counter model only when the customer opens it. She confirms before anything is used. */
 function openSign(o){ const run = () => window.MaakSign.open(Object.assign({T, lang: LANG}, o));
   if (window.MaakSign) return run();
-  const s = document.createElement('script'); s.src = 'sign.js?v=' + ART_V; s.onload = run; s.onerror = () => toast(T('Sign reader did not load.')); document.head.appendChild(s); }
+  if (openSign.loading) return; openSign.loading = true; /* a fast double tap must not load it twice */
+  const s = document.createElement('script'); s.src = 'sign.js?v=' + ART_V; s.onload = () => { openSign.loading = false; run(); }; s.onerror = () => { openSign.loading = false; s.remove(); toast(T('Sign reader did not load.')); }; document.head.appendChild(s); }
 const SIGN_GOAL = {'Damaged card replacement':'damaged', 'Lost card replacement':'lost', 'My card is lost':'lost', 'The card':'kind', 'Copy of the ID card':'kind'};
 function signedGoal(p){ const k = SIGN_GOAL[p.en];
   if (!k) return toast(T('Maak read:') + ' ' + (LANG === 'ar' ? p.ar : p.en) + '. ' + T('Pick with a tap.'));
