@@ -183,7 +183,7 @@ const num = n => LANG === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧
 const S0 = {scr:'home', hist:[], kind:null, plan:null, planFrom:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0, read:null, readFor:null, paid:null};
 let S = Object.assign({}, S0); try{ Object.assign(S, JSON.parse(localStorage.getItem('maakApp') || '{}')) }catch(e){}
 const save = () => { try{ localStorage.setItem('maakApp', JSON.stringify(S)) }catch(e){} };
-const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr); S.scr = scr; save(); render(); window.scrollTo(0, 0); };
+const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr); S.scr = scr; save(); render(); if (scr === 'visit') warmSign(); window.scrollTo(0, 0); };
 const back = () => { S.scr = S.hist.pop() || 'home'; save(); render(); };
 
 /* ---------- small parts (match Figma components) ---------- */
@@ -501,10 +501,18 @@ function render(){
 }
 function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 /* Sign reading (7 Dec): sign.js loads the counter model only when the customer opens it. She confirms before anything is used. */
-function openSign(o){ const run = () => window.MaakSign.open(Object.assign({T, lang: LANG}, o));
-  if (window.MaakSign) return run();
-  if (openSign.loading) return; openSign.loading = true; /* a fast double tap must not load it twice */
-  const s = document.createElement('script'); s.src = 'sign.js?v=' + ART_V; s.onload = () => { openSign.loading = false; run(); }; s.onerror = () => { openSign.loading = false; s.remove(); toast(T('Sign reader did not load.')); }; document.head.appendChild(s); }
+function loadSign(cb){ if (window.MaakSign) return cb(true);
+  const q = loadSign.q || (loadSign.q = []); q.push(cb); if (q.length > 1) return; /* one script, however many taps */
+  const s = document.createElement('script'); s.src = 'sign.js?v=' + ART_V;
+  s.onload = () => { loadSign.q = null; q.forEach(f => f(true)); };
+  s.onerror = () => { loadSign.q = null; s.remove(); q.forEach(f => f(false)); };
+  document.head.appendChild(s); }
+function openSign(o){ if (openSign.wait) return; openSign.wait = true;
+  loadSign(ok => { openSign.wait = false; if (!ok) return toast(T('Sign reader did not load.')); window.MaakSign.open(Object.assign({T, lang: LANG}, o)); }); }
+/* The reader is about 39 MB the first time. On the desk-visit plan, load it quietly so it is ready at the desk.
+   Not on the online path, and not when the phone asks to save data. No camera until the customer taps Sign it. */
+function warmSign(){ if (warmSign.done || (navigator.connection && navigator.connection.saveData)) return; warmSign.done = true;
+  setTimeout(() => loadSign(ok => { if (ok) window.MaakSign.boot().catch(() => {}); }), 1500); }
 const SIGN_GOAL = {'Damaged card replacement':'damaged', 'Lost card replacement':'lost', 'My card is lost':'lost', 'The card':'kind', 'Copy of the ID card':'kind'};
 function signedGoal(p){ const k = SIGN_GOAL[p.en];
   if (!k) return toast(T('Maak read:') + ' ' + (LANG === 'ar' ? p.ar : p.en) + '. ' + T('Pick with a tap.'));
