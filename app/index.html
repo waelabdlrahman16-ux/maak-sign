@@ -94,7 +94,7 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .cards .tile{cursor:default}.cards .tile span{font-size:18px;text-align:center;color:var(--text,#1a1a1a)}
 .replies{display:flex;flex-wrap:wrap;gap:8px}.replies .btn{min-height:44px}
 .btn.pic{display:inline-flex;align-items:center;gap:8px}.btn.pic img{width:28px;height:28px;flex:none}
-.bring{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.bring .bi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;line-height:1.25}.bring .bi img{width:44px;height:44px}.bring .bi span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bring{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.bring .bi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;line-height:1.25}.bring .bi img{width:40px;height:40px}.bring .bi span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .field input{border:1px solid var(--border);border-radius:10px;height:44px;padding:0 12px;background:#fff;direction:rtl;text-align:right;font-size:18px}
 .progress{display:flex;gap:6px}.progress i{flex:1;height:6px;border-radius:3px;background:var(--surface2)}.progress i.on{background:var(--primary)}
 .priv{align-self:flex-start;font-size:13px;color:#525252;background:var(--surface);border-radius:999px;padding:6px 12px}
@@ -385,8 +385,8 @@ const screens = {
   const steps = p ? p.steps : [];
   return `${topbar('ID card')}${head(pol ? 'Your police visit.' : 'Your registry visit.', p ? (LANG === 'ar' ? num(steps.length) + ' ' + T('steps.') : steps.length + ' steps.') : T('One moment.'))}${chip()}
    ${p ? `<div class="steps tight">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>
-   <div class="card" style="padding:12px 14px"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${p.bring.slice(0, 3).map(b => `<div class="bi">${art(stepPic('', b))}<span>${esc(b)}</span></div>`).join('')}</div>
-    <div style="margin-top:6px"><span class="lbl">${esc(T('Fee'))}:</span> ${esc(p.fee || T('Ask the fee at the desk'))}</div></div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
+   <div class="card" style="padding:10px 14px"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${p.bring.slice(0, 3).map(b => `<div class="bi">${art(stepPic('', b))}<span>${esc(b)}</span></div>`).join('')}</div>
+    ${p.fee ? `<div style="margin-top:6px"><span class="lbl">${esc(T('Fee'))}:</span> ${esc(p.fee)}</div>` : ''}</div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
    ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : (p.log && p.log.length ? {t: checked(p.log), a:'checks_visit'} : {t: p.from === 'agent' ? 'Maak checked Civil Registry facts' : "Plan from Maak's saved rules."}), sec: p ? {a:'visit_remind', l:'Remind me'} : null, main:{a:'visit_desk', l:"I'm at the counter", dis:!p}})}`;
  },
 
