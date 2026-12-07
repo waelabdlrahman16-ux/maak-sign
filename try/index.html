@@ -141,10 +141,18 @@ h1.sc,h2.sc{margin:0;font:inherit;color:inherit;cursor:default}
 .toast svg{width:20px;height:20px}
 .vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* 7 Dec (2): app spacing and pictures */
+.h1{font-size:32px;font-weight:700;line-height:1.2;color:var(--accent)}
+.screen{gap:24px}
+.pic-c{display:grid;place-items:center;background:#F5F5F5;border-radius:20px;height:180px}.pic-c img{height:150px}
+#s-record .sc .th{display:block;width:72px;height:72px;border-radius:16px;background:#F5F5F5}
+#s-record .sc .th[hidden]{display:none!important}
+#s-record .sc .th img{object-fit:contain;padding:6px}
+#s-record .sc{gap:14px}#s-record .sc .tx{font-size:28px}
 /* 7 Dec: new app look, same tokens as maaksign.com/app (Figma "Maak 2", White + Plum). Layout and behaviour unchanged. */
 :root{--surface:#fff;--text:#171717;--text2:#525252;--muted:#707070;--accent:#5E4074;--on-accent:#fff;--tint:#F7F3FA;--strong:#5E4074;--clip:#F5F5F5;--cam:#171717}
 body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
-.screen{max-width:430px;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom));gap:20px}
+.screen{max-width:430px;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom));gap:24px}
 .hdr .name{font-weight:700;font-size:22px}
 .circle{border:0;background:#F5F5F5}
 .lang{background:none;color:var(--muted);font-size:14px;min-width:0;padding:0 4px}
@@ -180,6 +188,7 @@ h2.sc .tx{font-size:22px}
   <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
     <button class="circle" data-go="sessions" data-a="mySessions" hidden><svg class="i"><use href="#i-history"/></svg></button>
     <button class="lang" data-lang></button></div>
+  <div class="pic-c"><img src="../app/art/video.svg" alt=""></div>
   <h1 class="sc" data-sign="intro"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="welcomeTitle"></span></h1>
   <div class="how">
     <div class="st"><span class="tile"><svg class="i"><use href="#i-hand"/></svg></span><span data-t="youSign"></span></div>
@@ -251,7 +260,7 @@ h2.sc .tx{font-size:22px}
   <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
     <button class="circle" data-go="sessions" data-a="mySessions" hidden><svg class="i"><use href="#i-history"/></svg></button>
     <button class="lang" data-lang></button></div>
-  <div class="hero"><img src="../app/art/phone-burst.svg" alt=""></div>
+  <div class="hero"><img src="../app/art/box-burst.svg" alt=""></div>
   <h1 class="sc" data-sign="thanks"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="thankYou"></span></h1>
   <div class="card"><div class="cap" data-t="code"></div><div class="top"><div class="code" style="flex:1" id="thxCode"></div><button class="copy" id="thxCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div><div class="small" data-t="keepCode"></div></div>
   <div class="pending" id="pending" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span id="pendingT"></span></div>
@@ -319,6 +328,8 @@ ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم الإشار�
 const SENT_LIST='id-v2';
 const SENT_AR=['لو سمحت','حاضر','مش فاهم، اكتبلي','أنا أصم','أنا هنا عشان البطاقة','البطاقة باظت','البطاقة ضاعت','بدل تالف','بدل فاقد','عايز أطلّع بطاقة جديدة','معايا البطاقة','صورة البطاقة','معايا صورة شخصية','محتاج صورة؟','أملا الاستمارة فين؟','فين الشباك؟','دوري إمتى؟','عندي ميعاد','بكام؟','أدفع فين؟','هتجهز إمتى؟','هتوصل البيت؟','محتاج محضر؟','استلام','توقيع','ممكن تعيد تاني؟','دقيقة واحدة','أيوه','لأ','تمام','شكرا','أنا محتاج مساعدة','وعليكم السلام','مع السلامة','استنى'];
 const SENT_EN=['Excuse me','OK, will do',"I don't understand, write it for me","I'm deaf","I'm here for my ID card",'My ID card is damaged','I lost my ID card','Damaged card replacement','Lost card replacement','I want a new ID card','I have my ID','Copy of my ID','I have a personal photo','Do you need a photo?','Where do I fill in the form?','Where is the counter?','When is my turn?','I have an appointment','How much?','Where do I pay?','When will it be ready?','Will it be delivered home?','Do I need a police report?','Pickup','Signature','Can you repeat that?','One minute','Yes','No','OK','Thank you','I need help','Hello to you too','Goodbye','Wait'];
+/* App pictures per sentence (7 Dec): the same illustrations as maaksign.com/app; a hint only, empty where none fits. */
+const SENT_PIC=['','','','','id','damaged','roomsign','damaged','roomsign','id','id','idzoom','idzoom','idzoom','form','registry','chair','calendar','pay','pay','calendar','house','roomsign','box','form','','chair','','','','','','','','chair'];
 const KEYS=SENT_AR.map((_,i)=>'s'+String(i+1).padStart(2,'0'));
 const TAKES=3,N=SENT_AR.length;
 
@@ -471,6 +482,7 @@ function renderDots(){const n=S.takes[KEYS[S.i]]||0;$$('.dots span').forEach((d,
 function renderSentence(){
   if(!$('#sentence'))return;
   $('#sentence').textContent=(LANG==='ar'?SENT_AR:SENT_EN)[S.i];
+  {const th=$('#sentence').parentElement.querySelector('.th'),pic=SENT_PIC[S.i];if(th){th.hidden=!pic;const im=th.querySelector('img');if(im&&pic)im.src='../app/art/still/'+pic+'.svg'}}
   /* header and bar show the same thing: sentences done (all takes) out of the total (was: position vs done, so a resume showed 35 / 35 over an empty bar) */
   const dn=doneN();$('#count').textContent=num(dn)+' / '+num(N);$('#count').setAttribute('aria-label',t('doneOf',num(dn),num(N)));
   $('#barFill').style.width=(100*dn/N)+'%';
