@@ -323,7 +323,7 @@ const screens = {
 
  card_photo: () => `${topbar('ID card')}${head('Photo of your card.', 'Back side, flat.')}${chip()}
   <div class="pic-c">${artMove('idzoom')}</div><div class="priv">${ico('lock', 14)} ${esc(T('Maak reads it once and does not save it'))}</div>
-  ${bottom({st:{t:'The back has the dates.'}, main:{a:'photo_card', l:'Take photo'}})}`,
+  ${bottom({st:{t:'The back has the dates.'}, sec:{a:'year_type', l:'Type the year instead'}, main:{a:'photo_card', l:'Take photo'}})}`,
 
  reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}<div class="pic-c">${artMove('idzoom')}</div>${bottom({st:{t:'Maak is making your plan…', busy:true}})}`.replace(T('Maak is making your plan…'), LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…'),
 
@@ -486,7 +486,7 @@ app.addEventListener('click', async e => {
   if (a === 'k_damaged' || a === 'k_lost'){ S.kind = a === 'k_lost' ? 'lost' : 'damaged'; go('plan'); return makePlan(); }
   if (a === 'plan_go') return go(S.kind === 'lost' ? 'lost' : 'card_photo');
   if (a === 'photo_card') return pick('card');
-  if (a === 'year_type'){ S.year = null; S.yearSeen = null; S.sawFront = false; S.read = null; S._kyear = ''; return render(); }
+  if (a === 'year_type'){ if (S.scr !== 'card_year') go('card_year'); S.year = null; S.yearSeen = null; S.sawFront = false; S.read = null; S._kyear = ''; return render(); }
   if (a === 'year_ok'){ S.age60 = null; go('checking'); return afterCheck(); }
   if (a === 'age_u' || a === 'age_o'){ S.age60 = a === 'age_o'; save(); render(); return afterCheck(); }
   if (a === 'portal') return go('portal');
