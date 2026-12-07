@@ -147,7 +147,7 @@ const AR = {
  "Your card is damaged: tap this":"بطاقتك تالفة: دوس هنا","Your card is lost: tap this":"بطاقتك ضايعة: دوس هنا","Done? Show Maak your screen.":"خلصت؟ ورّي معاك الشاشة.",
  "Maak picked this from your card check":"معاك اختار ده من فحص البطاقة","Open Digital Egypt":"افتح مصر الرقمية",
  "Back? Show me.":"رجعت؟ ورّيني.","Share a screenshot.":"ابعت صورة الشاشة.","Share screenshot":"ابعت صورة الشاشة","Maak read your screenshot":"معاك قرا صورة الشاشة",
- "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","What Maak checked":"معاك راجع إيه","Your registry visit.":"زيارة السجل المدني.","Your police visit.":"زيارة القسم.","steps.":"خطوات.","Bring":"هات معاك","Fee":"الرسوم","Ask the fee at the desk":"اسأل عن الرسوم عند الشباك","Remind me":"فكّرني","I'm at the counter":"أنا عند الشباك","For the staff.":"للموظف.","Show this screen.":"ورّيله الشاشة دي.","Next sentence":"الجملة اللي بعدها","Done":"خلصت","of":"من","Maak checked Civil Registry facts":"معاك راجع معلومات السجل المدني","Plan from Maak's saved rules.":"الخطة من القواعد المحفوظة.","Old ID card":"البطاقة القديمة","Police report number":"رقم المحضر","Reminder added for tomorrow 9:00. Change it in your calendar.":"اتضاف تذكير بكرة ٩ الصبح. غيّره من التقويم.","Maak is making your visit plan…":"معاك بيجهّز خطة الزيارة…","This is the front.":"دي الوش.","Photo the back.":"صوّر الضهر.","Hard to read.":"مش واضحة.","Photo the back again.":"صوّر الضهر تاني.","Maak needs the date on the back":"معاك محتاج التاريخ اللي على الضهر","Type the year instead":"أو اكتب السنة","Wait.":"استنى.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
+ "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","Need a police report?":"محتاج محضر؟","Police report?":"محضر؟","Only if asked.":"لو طلبوه بس.","Digital Egypt lists no papers. Some offices ask.":"مصر الرقمية مش طالبة ورق. بعض المكاتب بتطلب.","What Maak checked":"معاك راجع إيه","Your registry visit.":"زيارة السجل المدني.","Your police visit.":"زيارة القسم.","steps.":"خطوات.","Bring":"هات معاك","Fee":"الرسوم","Ask the fee at the desk":"اسأل عن الرسوم عند الشباك","Remind me":"فكّرني","I'm at the counter":"أنا عند الشباك","For the staff.":"للموظف.","Show this screen.":"ورّيله الشاشة دي.","Next sentence":"الجملة اللي بعدها","Done":"خلصت","of":"من","Maak checked Civil Registry facts":"معاك راجع معلومات السجل المدني","Plan from Maak's saved rules.":"الخطة من القواعد المحفوظة.","Old ID card":"البطاقة القديمة","Police report number":"رقم المحضر","Reminder added for tomorrow 9:00. Change it in your calendar.":"اتضاف تذكير بكرة ٩ الصبح. غيّره من التقويم.","Maak is making your visit plan…":"معاك بيجهّز خطة الزيارة…","This is the front.":"دي الوش.","Photo the back.":"صوّر الضهر.","Hard to read.":"مش واضحة.","Photo the back again.":"صوّر الضهر تاني.","Maak needs the date on the back":"معاك محتاج التاريخ اللي على الضهر","Type the year instead":"أو اكتب السنة","Wait.":"استنى.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
  "Your job?":"شغلك؟","Pick a picture.":"اختار صورة.","Office":"مكتب","Crafts":"صنايعي","Student":"طالب","At home":"في البيت","Other":"تاني",
  "Maak points to the same item on Digital Egypt":"معاك بيشاور على نفس الاختيار في مصر الرقمية",
  "Your address.":"عنوانك.","One box at a time.":"خانة خانة.","Maak does not save your address":"معاك مش بيحفظ عنوانك","Show big":"كبّر","Copy":"انسخ","Copied":"اتنسخ",
@@ -297,7 +297,7 @@ function decide(){
 /* ---------- screens ---------- */
 const FALLBACK = {
   damaged: [['idzoom','Photo of card back'],['form','Fill the form'],['house','Home delivery'],['pay','Pay 175 EGP']],
-  lost:    [['roomsign','Report to the police'],['form','Apply on Digital Egypt'],['house','Home delivery'],['pay','Pay the fee']]};
+  lost:    [['form','Apply on Digital Egypt'],['house','Home delivery'],['pay','Pay the fee']]};
 const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, text:T(t)}));
 const ICONMAP = {badge:'id', credit_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', task_alt:'form', person:'id'};
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
@@ -321,7 +321,7 @@ const screens = {
   const steps = S.plan || fallbackPlan();
   return `${topbar('ID card')}${head('Your plan.', LANG === 'ar' ? num(steps.length) + ' خطوات.' : steps.length + ' steps.')}${chip()}
    <div class="steps${steps.length > 4 ? ' tight' : ''}">${steps.map((s, i) => step(i + 1, s.pic, s.text, i === 0)).join('')}</div>
-   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : (S.planLog && S.planLog.length ? {t: checked(S.planLog), a:'checks_plan'} : {t: S.planFrom === 'agent' ? 'Maak checked Digital Egypt rules' : "Plan from Maak's saved rules"}), main:{a:'plan_go', l:'Start', dis:busy}})}`;
+   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : (S.planLog && S.planLog.length ? {t: checked(S.planLog), a:'checks_plan'} : {t: S.planFrom === 'agent' ? 'Maak checked Digital Egypt rules' : "Plan from Maak's saved rules"}), sec: S.kind === 'lost' && !busy ? {a:'lost', l:'Need a police report?'} : null, main:{a:'plan_go', l:'Start', dis:busy}})}`;
  },
 
  kind: () => `${topbar('ID card')}${head('Your card?', 'Pick one.')}${chip()}
@@ -385,9 +385,9 @@ const screens = {
    ${bottom({sec: i < all.length - 1 ? {a:'visit_next', l:'Next sentence'} : null, main:{a:'visit_done', l:'Done'}})}`;
  },
 
- lost: () => `${topbar('ID card')}${head('Card lost?', 'Police report first.')}${chip()}
+ lost: () => `${topbar('ID card')}${head('Police report?', 'Only if asked.')}${chip()}
   <div class="steps">${step(1,'roomsign',T('Report it at the police station'),true)}${step(2,'form',T('Keep the report number'))}${step(3,'id',T('Then apply online'))}</div>
-  ${bottom({st:{t:'Maak checked: lost cards need a police report'}, main:{a:'visit_pol', l:'Plan the police visit'}})}`,
+  ${bottom({st:{t:'Digital Egypt lists no papers. Some offices ask.'}, main:{a:'visit_pol', l:'Plan the police visit'}})}`,
 
  portal: () => { const lost = S.kind === 'lost';
   return `${topbar('ID card')}${head('Open Digital Egypt.', 'Tap this choice.')}${chip('Watch how')}
@@ -500,7 +500,7 @@ async function makeVisit(kind){
 async function makePlan(){
   S.plan = null; save(); render();
   const goal = S.kind === 'lost'
-    ? 'Lost national ID: police loss report first, then apply online on Digital Egypt, home delivery. No counter visit.'
+    ? 'Lost national ID: replace online on Digital Egypt from home, home delivery. Police report only if asked.'
     : 'Damaged national ID (I still have it): replace online on Digital Egypt from home, home delivery. No counter.';
   const out = await agent('plan', {goal, place:'civil_registry'});
   S.planLog = out && Array.isArray(out.log) ? out.log : [];
@@ -539,8 +539,9 @@ app.addEventListener('click', async e => {
     return toast(T('Reminder added for tomorrow 9:00. Change it in your calendar.')); }
   if (a === 'goal_id'){ Object.assign(S, {kind:null, plan:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0}); return go('kind'); }
   if (a === 'kind') return go('kind');
+  if (a === 'lost') return go('lost');
   if (a === 'k_damaged' || a === 'k_lost'){ S.kind = a === 'k_lost' ? 'lost' : 'damaged'; go('plan'); return makePlan(); }
-  if (a === 'plan_go') return go(S.kind === 'lost' ? 'lost' : 'card_photo');
+  if (a === 'plan_go') return go(S.kind === 'lost' ? 'portal' : 'card_photo');
   if (a === 'photo_card') return pick('card');
   if (a === 'year_type'){ if (S.scr !== 'card_year') go('card_year'); S.year = null; S.yearSeen = null; S.sawFront = false; S.read = null; S._kyear = ''; return render(); }
   if (a === 'year_ok'){ S.age60 = null; go('checking'); return afterCheck(); }
