@@ -57,6 +57,15 @@ const bad1 = await handler(new Request("http://x/", { method: "POST", headers: {
 check("validate: card_year 3000 refused", bad1.status === 400);
 const bad2 = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }));
 check("origin check still on", bad2.status === 403);
+// 7. goal says damaged, model asks damaged/lost -> server sets ok
+script.push(() => ({ content: [tu("lookup_facts", { place: "civil_registry" })], stop_reason: "tool_use", usage: {} }));
+script.push(() => ans({ ...good, status: "missing_info", question: "Is your card damaged or lost?" }));
+o = await call({ goal: "Damaged ID card #7", place: "civil_registry", lang: "en" });
+check("kind guard: damaged goal -> no damaged/lost question", o.status === "ok" && o.question === "", JSON.stringify({s: o.status, q: o.question}));
+script.push(() => ({ content: [tu("lookup_facts", { place: "civil_registry" })], stop_reason: "tool_use", usage: {} }));
+script.push(() => ans({ ...good, status: "missing_info", question: "Is your card damaged or lost?" }));
+o = await call({ goal: "Replace my ID card #8", place: "civil_registry", lang: "en" });
+check("kind guard: vague goal keeps the question", o.status === "missing_info" && !!o.question);
 // 6. planner model error -> backup still answers, log says so
 seen.length = 0;
 script.push(() => ({ __status: 500, error: { message: "boom" } }));
