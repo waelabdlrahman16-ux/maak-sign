@@ -398,9 +398,9 @@ const screens = {
   const cards = (r.cards || []).map(c => `<div class="tile">${art(CARDPIC[c.icon] || 'more')}<span>${esc(c.text)}</span></div>`).join('');
   return `${topbar('ID card')}${head('Staff said.', cards ? 'In pictures.' : (r.raw ? '' : ''))}${chip()}
    ${cards ? `<div class="tiles cards${(r.cards || []).length > 2 ? ' three' : ''}">${cards}</div>` : ''}
-   ${r.tell ? `<div class="card" style="font-size:18px;font-weight:600">${esc(r.tell)}</div>` : ''}
+   ${r.tell && !cards ? `<div class="card" style="font-size:18px;font-weight:600">${esc(r.tell)}</div>` : ''}
    ${r.raw ? `<div class="card"><div class="desk" lang="ar" style="font-size:22px">${esc(r.raw)}</div></div>` : ''}
-   ${r.replies && r.replies.length ? `<div class="replies">${r.replies.map((x, k) => `<button class="btn s" data-a="reply_${k}">${esc(x)}</button>`).join('')}</div>` : ''}
+   ${r.replies && r.replies.length ? `<div class="replies">${r.replies.slice(0, 2).map((x, k) => `<button class="btn s" data-a="reply_${k}">${esc(x)}</button>`).join('')}</div>` : ''}
    ${bottom({st:{t: r.raw ? 'Maak could not read it now. This is what the staff wrote.' : 'Maak turned the reply into pictures'}, sec:{a:'staff_type', l:'Staff types again'}, main: r.askAr ? {a:'staff_next', l:'Show the staff the next question'} : {a:'visit_done', l:'Done'}})}`;
  },
 
