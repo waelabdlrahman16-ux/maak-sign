@@ -369,8 +369,8 @@ const screens = {
   const steps = p ? p.steps : [];
   return `${topbar('ID card')}${head(pol ? 'Your police visit.' : 'Your registry visit.', p ? (LANG === 'ar' ? num(steps.length) + ' ' + T('steps.') : steps.length + ' steps.') : T('One moment.'))}${chip()}
    ${p ? `<div class="steps">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>
-   <div class="card"><div class="lbl">${esc(T('Bring'))}</div><ul class="bring">${p.bring.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-    <div class="lbl" style="margin-top:12px">${esc(T('Fee'))}</div><div>${esc(p.fee || T('Ask the fee at the desk'))}</div></div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
+   <div class="card" style="padding:14px 18px"><div class="lbl">${esc(T('Bring'))}</div><div>${esc(p.bring.join(' · '))}</div>
+    <div class="lbl" style="margin-top:8px">${esc(T('Fee'))}</div><div>${esc(p.fee || T('Ask the fee at the desk'))}</div></div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
    ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : {t: p.from === 'agent' ? 'Maak checked Civil Registry facts' : "Plan from Maak's saved rules."}, sec: p ? {a:'visit_remind', l:'Remind me'} : null, main:{a:'visit_desk', l:"I'm at the counter", dis:!p}})}`;
  },
 
@@ -482,8 +482,8 @@ async function makeVisit(kind){
   const [out, outAr] = await Promise.all([agent('plan', {goal:v.goal, place:'civil_registry'}), LANG === 'ar' ? null : agent('plan', {goal:v.goal, place:'civil_registry', lang:'ar'})]);
   const ar = LANG === 'ar' ? out : outAr;
   if (out && Array.isArray(out.steps) && out.steps.length){
-    S.visit.plan = {from:'agent', steps: out.steps.slice(0, 5).map(x => ({pic: ICONMAP[x.icon] || 'form', text: x.text})),
-      bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 4), fee: out.fee && out.fee.text && out.fee.from ? out.fee.text : ''};
+    S.visit.plan = {from:'agent', steps: out.steps.slice(0, 4).map(x => ({pic: ICONMAP[x.icon] || 'form', text: x.text})),
+      bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: out.fee && out.fee.text && out.fee.from ? out.fee.text : ''};
   } else S.visit.plan = {from:'saved', steps: v.fb.map(([p, t]) => ({pic:p, text:T(t)})), bring: v.bring.map(T), fee:''};
   const asks = ar && Array.isArray(ar.steps) ? ar.steps.map(x => x.ask).filter(a => a && a.trim()) : [];
   S.visit.staff = [v.staff[0], ...(asks.length ? asks.slice(0, 3) : v.staff.slice(1))];
