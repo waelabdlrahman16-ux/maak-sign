@@ -93,6 +93,8 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .field textarea{border:1px solid var(--border);border-radius:10px;min-height:120px;padding:10px 12px;background:#fff;direction:rtl;text-align:right;font:inherit;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:20px;line-height:1.4;resize:none}
 .cards .tile{cursor:default}.cards .tile span{font-size:18px;text-align:center;color:var(--text,#1a1a1a)}
 .replies{display:flex;flex-wrap:wrap;gap:8px}.replies .btn{min-height:44px}
+.btn.pic{display:inline-flex;align-items:center;gap:8px}.btn.pic img{width:28px;height:28px;flex:none}
+.bring{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.bring .bi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;line-height:1.25}.bring .bi img{width:40px;height:40px}.bring .bi span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .field input{border:1px solid var(--border);border-radius:10px;height:44px;padding:0 12px;background:#fff;direction:rtl;text-align:right;font-size:18px}
 .progress{display:flex;gap:6px}.progress i{flex:1;height:6px;border-radius:3px;background:var(--surface2)}.progress i.on{background:var(--primary)}
 .priv{align-self:flex-start;font-size:13px;color:#525252;background:var(--surface);border-radius:999px;padding:6px 12px}
@@ -307,7 +309,7 @@ const CARDPIC = {payments:'pay', event:'calendar', schedule:'calendar', badge:'i
 const firstDate = v => { const m = String(v || '').match(/\d{4}(?:[\/\-.]\d{1,2}){0,2}|\d{1,2}(?:[\/\-.]\d{1,2})?[\/\-.]\d{4}/); return m ? m[0] : String(v || ''); };
 const ICONMAP = {badge:'id', credit_card:'id', credit_card_off:'id', id_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', storefront:'registry', task_alt:'form', person:'id', call:'phone', password:'phone', support_agent:'phone', account_balance:'bank', local_hospital:'hospital', medication:'medicine', hourglass_top:'chair', inventory_2:'box', school:'book'};
 // the step's own words pick the picture first (the agent often gives every step the same icon); the icon is the backup
-const STEPWORDS = [[/police|شرطة|قسم|محضر/i,'roomsign'],[/\bpay\b|fee|ادفع|رسوم|الدفع/i,'pay'],[/photo|صورة/i,'idzoom'],[/deliver|address|home|توصيل|عنوان|البيت/i,'house'],[/portal|online|digital egypt|website|sign in|log in|account|app\b|call|اتصل|البوابة|مصر الرقمية|الموقع|حسابك|سجّل|سجل الدخول/i,'phone'],[/wait|turn|queue|استنى|انتظر|دور/i,'chair'],[/office|registry|branch|مكتب|السجل المدني|الفرع/i,'registry'],[/form|fill|استمارة|نموذج|املا/i,'form'],[/\bid\b|card|بطاقة/i,'id']];
+const STEPWORDS = [[/police|شرطة|قسم|محضر/i,'roomsign'],[/\bpay\b|fee|ادفع|رسوم|الدفع/i,'pay'],[/photo|صورة/i,'idzoom'],[/tomorrow|when|what time|\bday\b|date|بكرة|امتى|إمتى|الساعة|يوم/i,'calendar'],[/deliver|address|home|توصيل|عنوان|البيت/i,'house'],[/portal|online|digital egypt|website|sign in|log in|account|app\b|call|اتصل|البوابة|مصر الرقمية|الموقع|حسابك|سجّل|سجل الدخول/i,'phone'],[/wait|turn|queue|استنى|انتظر|دور/i,'chair'],[/office|registry|branch|مكتب|السجل المدني|الفرع/i,'registry'],[/form|fill|استمارة|نموذج|املا/i,'form'],[/\bid\b|card|بطاقة/i,'id']];
 const stepPic = (icon, text) => { const hit = STEPWORDS.find(w => w[0].test(String(text || ''))); return hit ? hit[1] : (ICONMAP[icon] || 'form'); };
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
 const LIST_FIELDS = new Set(['Governorate','District']);
@@ -383,8 +385,8 @@ const screens = {
   const steps = p ? p.steps : [];
   return `${topbar('ID card')}${head(pol ? 'Your police visit.' : 'Your registry visit.', p ? (LANG === 'ar' ? num(steps.length) + ' ' + T('steps.') : steps.length + ' steps.') : T('One moment.'))}${chip()}
    ${p ? `<div class="steps tight">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>
-   <div class="card" style="padding:14px 18px"><div class="lbl">${esc(T('Bring'))}</div><div>${esc(p.bring.join(' · '))}</div>
-    <div style="margin-top:6px"><span class="lbl">${esc(T('Fee'))}:</span> ${esc(p.fee || T('Ask the fee at the desk'))}</div></div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
+   <div class="card" style="padding:10px 14px"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${p.bring.slice(0, 3).map(b => `<div class="bi">${art(stepPic('', b))}<span>${esc(b)}</span></div>`).join('')}</div>
+    ${p.fee ? `<div style="margin-top:6px"><span class="lbl">${esc(T('Fee'))}:</span> ${esc(p.fee)}</div>` : ''}</div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
    ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : (p.log && p.log.length ? {t: checked(p.log), a:'checks_visit'} : {t: p.from === 'agent' ? 'Maak checked Civil Registry facts' : "Plan from Maak's saved rules."}), sec: p ? {a:'visit_remind', l:'Remind me'} : null, main:{a:'visit_desk', l:"I'm at the counter", dis:!p}})}`;
  },
 
@@ -406,7 +408,7 @@ const screens = {
    ${cards ? `<div class="tiles cards${(r.cards || []).length > 2 ? ' three' : ''}">${cards}</div>` : ''}
    ${r.tell && !cards ? `<div class="card" style="font-size:18px;font-weight:600">${esc(r.tell)}</div>` : ''}
    ${r.raw ? `<div class="card"><div class="desk" lang="ar" style="font-size:22px">${esc(r.raw)}</div></div>` : ''}
-   ${r.replies && r.replies.length ? `<div class="replies">${r.replies.slice(0, 2).map((x, k) => `<button class="btn s" data-a="reply_${k}">${esc(x)}</button>`).join('')}</div>` : ''}
+   ${r.replies && r.replies.length ? `<div class="replies">${r.replies.slice(0, 2).map((x, k) => `<button class="btn s pic" data-a="reply_${k}">${art(stepPic('', x))}${esc(x)}</button>`).join('')}</div>` : ''}
    ${bottom({st:{t: r.raw ? 'Maak could not read it now. This is what the staff wrote.' : 'Maak turned the reply into pictures'}, sec:{a:'staff_type', l:'Staff types again'}, main: r.askAr ? {a:'staff_next', l:'Next question'} : {a:'visit_done', l:'Done'}})}`;
  },
 
