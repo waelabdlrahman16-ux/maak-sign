@@ -1,0 +1,60 @@
+// Run: copy index.ts + knowledge.ts next to this file, drop the jsr: import line, then: deno run --allow-env --allow-net agent_mock_test.ts
+// Mock test: fake Anthropic replies, real Maak handler code.
+let handler: any;
+(Deno as any).serve = (h: any) => { handler = h; return {} as any; };
+Deno.env.set("ANTHROPIC_API_KEY", "test"); Deno.env.set("SUPABASE_URL", "http://sb"); Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-key-for-test-only-000000");
+const script: any[] = []; const seen: any[] = [];
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url: any, init: any) => {
+  const u = String(url);
+  if (u.includes("anthropic")) { const body = JSON.parse(init.body); seen.push(body); const next = script.shift(); return new Response(JSON.stringify(next(body)), { status: 200 }); }
+  if (u.includes("rate_hit")) return new Response("true", { status: 200 });
+  return new Response("[]", { status: 200 }); // plan cache: empty
+};
+await import("./index.ts"); // the copied server code
+const call = async (payload: any) => {
+  const r = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://maaksign.com", "content-type": "application/json" }, body: JSON.stringify({ task: "plan", payload }) }));
+  return await r.json();
+};
+const tu = (name: string, input: any, id = name) => ({ type: "tool_use", id, name, input });
+const ans = (o: any) => ({ content: [tu("answer", o)], stop_reason: "tool_use", usage: {} });
+const good = { title: "ID", steps: [{ text: "Open Digital Egypt", icon: "description", ask: "", from: "" }, { text: "Ask for delivery", icon: "home", ask: "", from: "" }], bring: [], fee: { text: "500 EGP", from: "" }, warn: "", words: [], status: "ok", question: "" };
+const results: string[] = [];
+const check = (name: string, ok: boolean, extra = "") => results.push(`${ok ? "PASS" : "FAIL"} ${name} ${extra}`);
+
+// 1. normal: model calls two tools, then answers; fee 500 has no fact -> removed
+script.push(() => ({ content: [tu("lookup_facts", { place: "civil_registry" }, "a"), tu("check_card_age", { issue_year: 2021 }, "b")], stop_reason: "tool_use", usage: {} }));
+script.push((b: any) => { const tr = b.messages[2].content; check("tool results sent back", tr.length === 2 && tr[0].type === "tool_result"); return ans(good); });
+let o = await call({ goal: "Damaged ID #1", place: "civil_registry", lang: "en", card_year: 2021 });
+check("normal: log has 2 lines", o.log?.length === 2, JSON.stringify(o.log));
+check("normal: made-up fee removed", !o.fee?.text);
+check("normal: facts not pasted in prompt", String(seen[0].messages[0].content).includes("call lookup_facts"));
+check("normal: 2 model calls", o._u?.length === 2);
+
+// 2. tool failure
+seen.length = 0;
+script.push(() => ({ content: [tu("lookup_facts", { place: "civil_registry" })], stop_reason: "tool_use", usage: {} }));
+script.push((b: any) => { check("fail: tool_result is_error", b.messages[2].content[0].is_error === true); return ans(good); });
+o = await call({ goal: "Damaged ID #2", place: "civil_registry", lang: "en", debug_fail_tool: "lookup_facts" });
+check("fail: log shows failure", o.log?.[0]?.ok === false, JSON.stringify(o.log));
+
+// 3. loop limit: model keeps calling tools -> stops at 5, backup answers (forced fast model)
+seen.length = 0;
+for (let i = 0; i < 5; i++) script.push(() => ({ content: [tu("list_places", {}, "x" + i)], stop_reason: "tool_use", usage: {} }));
+script.push((b: any) => { check("limit: backup is the fast model with forced answer", b.tool_choice?.type === "tool" && b.model.includes("haiku")); check("limit: backup gets the facts", JSON.stringify(b.messages[0].content).includes("f1")); return ans(good); });
+o = await call({ goal: "Damaged ID #3", place: "civil_registry", lang: "en" });
+check("limit: exactly 5 loop calls + 1 backup", seen.length === 6, String(seen.length));
+check("limit: answer marked backup + logged", o.backup === true && o.log?.at(-1)?.tool === "backup");
+
+// 4. out of scope: no steps allowed
+script.push(() => ({ content: [tu("list_places", {})], stop_reason: "tool_use", usage: {} }));
+script.push(() => ans({ ...good, steps: [{ text: "Book flight", icon: "description", ask: "", from: "" }], status: "out_of_scope", question: "Maak helps with banks, ID, pension and hospital." }));
+o = await call({ goal: "Book a flight #4", place: "civil_registry", lang: "en" });
+check("scope: status out_of_scope, no steps", o.status === "out_of_scope" && o.steps.length === 0, JSON.stringify(o).slice(0, 160));
+
+// 5. bad inputs refused
+const bad1 = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://maaksign.com" }, body: JSON.stringify({ task: "plan", payload: { goal: "x", place: "civil_registry", card_year: 3000 } }) }));
+check("validate: card_year 3000 refused", bad1.status === 400);
+const bad2 = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }));
+check("origin check still on", bad2.status === 403);
+console.log(results.join("\n"));
