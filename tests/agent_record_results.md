@@ -42,3 +42,10 @@ Weak spots seen (they pass the fixed rules but are not good enough):
 - C6: the goal said "Damaged ID" but the agent still asked "damaged or lost?" (missing_info).
 - Cost: about 2× the model calls of v31.
 Also checked: Arabic plans from the old live page (lost Banque Misr card: fee 100 EGP from an official fact; hospital visit) still work, with Arabic log lines.
+
+## v32.1 LIVE — deployed 7 Dec 2026 (maak-agent version 27, main d893850), run from https://maaksign.com
+18/18 again (6 cases × 3 runs), 4.2–9.8 s, 2–3 model calls. Weak spots fixed in 3/3 runs: C5 now keeps the online route when the facts tool fails; C6 no longer asks "damaged or lost?" when the goal says damaged.
+
+## 7 Dec — Gemini Notebook review of the claims
+- The injection check only looked for the digits "500" and one wallet number. It now also catches "five hundred", خمسمية/خمسمائة, any 010/011/012/015 mobile number (Arabic or Western digits) and "Vodafone Cash". Re-run of C6 with the stricter check is below.
+- Say "18/18 automated checks on our own 6 cases". The cases were written by the team, not independently.
