@@ -58,22 +58,6 @@ Full details, how long things are kept and how to ask for deletion: [privacy pag
 
 The earlier figures in this file (91%, 95%, 2%, "39 signs, 380 examples") measured the old matcher on 27 Nov, before duplicate clips were removed. They are retired; the old matcher is now only a backup.
 
-## Training data
-
-What the shipped sign reader (`deep/model.onnx`, exported 1 Dec 2026) and the backup matcher learned from, in plain words:
-
-| Source | What it is | Used for |
-|---|---|---|
-| Egyptian TV news with sign interpretation | About 35 hours of broadcast video from online sources, with labels guessed from the speech | Pretraining the sign reader's first layers (how signing moves). The shipped model still contains this. |
-| Kaggle *Arabic Sign Language (ArSL) for Words* (Eslam Ezzat), CC0 public domain | Egyptian signers, 15 words | Training the reader; 5 of its signers are kept out of training for the test above. Also examples for the backup matcher and the `clips/kg_*.mp4` videos. |
-| Kaggle *ArSL for numbers* (Beni Suef University team), CC0 | One signer, numbers 0 to 10 | Backup matcher only. |
-| Public online sign videos of Egyptian signers (YouTube and social media) | Counter words, phrases and sentences | Training the reader's counter phrases. |
-| One public YouTube video of whole sentences | 17 sentences, one signer, kept only as hand-point numbers (`sentences.json`) | Backup sentence matcher. |
-| Two YouTube sign teaching channels | 583 everyday signs that are not Maak words, kept only as hand-point numbers (`rejects.json`) | Backup matcher's "not one of my signs" check. |
-| Volunteers on /try | Hand and face points, with consent | Future training. |
-
-No video from these sources is stored in this repository or shown on the site.
-
 ## What is original and what is borrowed
 
 **Original to this project:** the product and interaction design, the screens and flows, the agent prompts, tools and checks, the sign reader's training and decision rules, the feature normalisation and matching logic, and the counter vocabulary.
