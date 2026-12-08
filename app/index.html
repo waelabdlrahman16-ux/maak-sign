@@ -40,6 +40,13 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(94,64,116,.45)}100%{box-shadow:0 0 0 14px rgba(94,64,116,0)}}
 .status{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:999px;background:var(--check-soft);color:var(--on-check);font-size:14px;font-weight:500;line-height:1.25}
 .status.tap{border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:500;min-height:44px}.status .more{display:inline-flex;opacity:.7}[dir=rtl] .status .more{transform:scaleX(-1)}
+.status.tag{gap:8px;padding:8px 14px 8px 10px;font-weight:600}.status.tag .ico{flex:none}
+.status.tag.warn{background:#FCEFD9;color:#6B4300}.status.tag.wait{background:var(--surface);color:#525252}
+.vrow{border:0;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;min-height:68px}.vrow[disabled]{cursor:default;opacity:1}.vrow .vtx{flex:1;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.vrow .arr{color:var(--primary)}[dir=rtl] .vrow .arr{transform:scaleX(-1)}
+.forstaff{align-self:flex-start;background:var(--asoft);color:var(--primary);font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px;margin-top:4px}
+.deafc{background:var(--asoft);border-radius:var(--r-card);padding:20px;margin-top:14px;text-align:center;color:var(--primary)}.deafc .dico{display:flex;justify-content:center}
+.deafc .ar1{font:700 36px/1.3 "IBM Plex Sans Arabic",sans-serif;margin-top:6px}.deafc .ar2{font:500 21px/1.5 "IBM Plex Sans Arabic",sans-serif;color:var(--text);margin-top:4px}.deafc .en{font-size:15px;color:#525252;margin-top:10px}
+.nav button svg{display:block}
 .status .dot{width:10px;height:10px;border-radius:5px;background:var(--check);flex:none}
 .status.busy .dot{animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
 /* buttons: 38 px visual, 44 px tap area */
@@ -133,7 +140,7 @@ const YEAR = new Date().getFullYear();
 const AR = {
  "Hi, I'm Maak.":"أهلاً، أنا معاك.","What do you need?":"محتاج إيه؟","Watch in sign":"شوف بالإشارة","Watch how":"شوف إزاي",
  "My ID card":"بطاقتي","Hospital visit":"زيارة مستشفى","Bank":"البنك","Something else":"حاجة تانية","Sign it instead":"قولها بالإشارة",
- "Home":"الرئيسية","Visits":"زياراتي","My file":"ملفي","SOS":"طوارئ","ID card":"البطاقة","Interpreter":"مترجم",
+ "Home":"الرئيسية","Visits":"زياراتي","Show staff":"وريها للموظف","Your visits.":"زياراتك.","Tap one to open it.":"دوس على واحدة تفتحها.","Nothing yet.":"لسه مفيش.","Pick a task on Home":"اختار مشوار من الرئيسية","Show this to the staff":"وري الشاشة دي للموظف","Staff types here":"الموظف يكتب هنا","At the counter":"عند الشباك","Registry visit":"زيارة السجل المدني","Police station visit":"زيارة القسم","ID card request":"طلب البطاقة","My file":"ملفي","SOS":"طوارئ","ID card":"البطاقة","Interpreter":"مترجم",
  "Your plan.":"خطتك.","4 steps.":"٤ خطوات.","Damaged or lost?":"تالفة ولا ضايعة؟","Fill the form":"املا الطلب","Home delivery":"توصيل للبيت","Pay 175 EGP":"ادفع ١٧٥ جنيه",
  "Start":"ابدأ","Maak checked Digital Egypt rules":"معاك راجع قواعد مصر الرقمية","Plan from Maak's saved rules":"الخطة من القواعد المحفوظة عند معاك",
  "Maak is making your plan…":"معاك بيجهّز خطتك…","Your card?":"بطاقتك؟","Pick one.":"اختار واحدة.","Damaged":"تالفة","Lost":"ضايعة",
@@ -189,6 +196,10 @@ const back = () => { S.scr = S.hist.pop() || 'home'; save(); render(); };
 /* ---------- small parts (match Figma components) ---------- */
 // Line icons, paths copied from Figma "Line icon/*" (24 grid, 1.5 stroke), 7 Dec
 const IC = {
+idc:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16.5c.6-1.4 1.7-2 3-2s2.4.6 3 2M14.5 10h4M14.5 13.5h3"/>',
+shot:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M9 15l2.2-2.6 1.8 2 1.2-1.3L15 15"/><circle cx="14" cy="8" r="1.2"/>',
+rule:'<path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4.2"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   hand:'<path d="M8 15V6.5C8 6.10218 8.15804 5.72064 8.43934 5.43934C8.72064 5.15804 9.10218 5 9.5 5C9.89782 5 10.2794 5.15804 10.5607 5.43934C10.842 5.72064 11 6.10218 11 6.5V11"/><path d="M11 10.5V5C11 4.60218 11.158 4.22064 11.4393 3.93934C11.7206 3.65804 12.1022 3.5 12.5 3.5C12.8978 3.5 13.2794 3.65804 13.5607 3.93934C13.842 4.22064 14 4.60218 14 5V10.5"/><path d="M14 10.5V6.5C14 6.10218 14.1581 5.72064 14.4394 5.43934C14.7207 5.15804 15.1022 5 15.5 5C15.8979 5 16.2794 5.15804 16.5607 5.43934C16.842 5.72064 17 6.10218 17 6.5V14C17 15.5913 16.3679 17.1174 15.2427 18.2426C14.1175 19.3679 12.5913 20 11 20H10.5C9.61878 19.9936 8.74974 19.7932 7.95471 19.413C7.15967 19.0327 6.45816 18.482 5.90004 17.8L3.50004 14.6C3.29552 14.2911 3.21254 13.9175 3.26708 13.5511C3.32162 13.1847 3.50981 12.8514 3.79541 12.6155C4.08102 12.3795 4.44382 12.2576 4.81394 12.2732C5.18406 12.2888 5.53531 12.4409 5.80004 12.7L8.00004 15"/>',
   lock:'<path d="M7 11H17C18.1046 11 19 11.8954 19 13V18C19 19.1046 18.1046 20 17 20H7C5.89543 20 5 19.1046 5 18V13C5 11.8954 5.89543 11 7 11Z"/><path d="M8 11V8C8 6.93913 8.42143 5.92172 9.17157 5.17157C9.92172 4.42143 10.9391 4 12 4C13.0609 4 14.0783 4.42143 14.8284 5.17157C15.5786 5.92172 16 6.93913 16 8V11"/>',
   check:'<path d="M5 12.5L9.5 17L19 7.5"/>',
@@ -221,7 +232,18 @@ const stat = (t, busy, a) => a ? `<button class="status tap" data-a="${a}"><span
 const checked = log => { const n = log.length; if (LANG !== 'ar') return `Maak checked ${n} thing${n === 1 ? '' : 's'}`;
   return n === 1 ? 'معاك راجع حاجة واحدة' : n === 2 ? 'معاك راجع حاجتين' : `معاك راجع ${num(n)} ${n <= 10 ? 'حاجات' : 'حاجة'}`; };
 const arr = `<span class="arr">${ico('right', 16)}</span>`;
-const bottom = ({st, sec, main, interp = true}) => `<div class="grow"></div><div class="bottom">${st ? stat(st.t, st.busy, st.a) : ''}${sec ? `<button class="btn s wide" data-a="${sec.a}">${esc(T(sec.l))}</button>` : ''}<div class="row">${interp ? `<button class="btn s" data-a="interp">${svgHead} ${esc(T('Interpreter'))}</button>` : ''}${main ? `<button class="btn p" data-a="${main.a}"${main.dis ? ' disabled' : ''}>${esc(T(main.l))} ${arr}</button>` : ''}</div></div>`;
+const TAGS = {card:['idc','From your card','من بطاقتك','ok'], shot:['shot','From your screenshot','من صورة الشاشة','ok'],
+  rule:['rule','Digital Egypt rule','قاعدة مصر الرقمية','ok'], reg:['rule','Registry rule','قاعدة السجل المدني','ok'], saved:['rule','Saved rules','قواعد محفوظة','ok'],
+  unsure:['help','Not sure. Check it','مش متأكد. راجعه','warn'], net:['clock','Waiting for internet','مستني النت','wait'], review:['clock','Under review','تحت المراجعة','wait']};
+const tag = (k, a) => { const [ic, en, ar, kind] = TAGS[k]; const inner = `${ico(ic, 18)}<span>${esc(LANG === 'ar' ? ar : en)}</span>`;
+  return a ? `<button class="status tag ${kind} tap" data-a="${a}">${inner}<span class="more">${ico('right', 14)}</span></button>` : `<div class="status tag ${kind}" role="status">${inner}</div>`; };
+const bottom = ({st, sec, main, interp = true}) => `<div class="grow"></div><div class="bottom">${st ? (st.k ? tag(st.k, st.a) : stat(st.t, st.busy, st.a)) : ''}${sec ? `<button class="btn s wide" data-a="${sec.a}">${esc(T(sec.l))}</button>` : ''}<div class="row">${interp ? `<button class="btn s" data-a="interp">${svgHead} ${esc(T('Interpreter'))}</button>` : ''}${main ? `<button class="btn p" data-a="${main.a}"${main.dis ? ' disabled' : ''}>${esc(T(main.l))} ${arr}</button>` : ''}</div></div>`;
+const TABI = {
+  home: (on, z = 24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.9L12 4l8 6.9V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="${on ? '#FDE6D0' : 'none'}"/>${on ? '<path d="M9.5 20v-5h5v5" fill="#F4C096"/>' : ''}</svg>`,
+  visits: (on, z = 24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" fill="${on ? '#FDE6D0' : 'none'}"/>${on ? '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3H4z" fill="#F4C096"/>' : '<path d="M4 10h16"/>'}<path d="M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>`,
+  staff: (on, z = 24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="18" rx="3" fill="${on ? '#FDE6D0' : 'none'}"/><g transform="translate(4.6 4.4) scale(.66)" fill="${on ? '#F4C096' : 'none'}">${IC.hand.replace(/<path /g, '<path vector-effect="non-scaling-stroke" ')}</g></svg>`};
+const nav = on => `<nav class="nav">${[['Home','home','tab_home'],['Visits','visits','tab_visits'],['Show staff','staff','tab_staff']].map(([n, k, a], i) => `<button class="${i === on ? 'on' : ''}" data-a="${a}"${i === on ? ' aria-current="page"' : ''}>${TABI[k](i === on)}${esc(T(n))}</button>`).join('')}</nav>`;
+const vt = () => S.visit && S.visit.kind === 'general' ? 'At the counter' : 'ID card';
 const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><span class="n">${num(i)}</span><span class="pic">${art(pic)}</span><span><div class="tx">${esc(t)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span></div>`;
 const chk = (state, html) => `<div class="chk ${state}"><span class="b">${state === 'ok' ? ico('check', 14) : ''}</span><span>${html}</span></div>`;
 const svgBack = ico('back', 20).replace('class="ico"', 'class="ic ico"');
@@ -325,14 +347,26 @@ const screens = {
   </div>
   <div class="grow"></div>
   <button class="btn s wide" data-a="signin">${ico('hand')} ${esc(T('Sign it instead'))}</button>
-  <nav class="nav">${[['Home','home'],['Visits','cal'],['My file','file'],['SOS','sos']].map(([n, ic], i) => `<button class="${i ? '' : 'on'}" data-a="${i ? 'soon' : 'home'}">${ico(ic, 22)}${esc(T(n))}</button>`).join('')}</nav>`,
+  ${nav(0)}`,
+
+ visits: () => { const L = visitList();
+  return `<div class="top"><span class="brand">Maak</span>${langBtn()}</div>${head('Your visits.', L.length ? 'Tap one to open it.' : 'Nothing yet.')}
+  ${L.length ? `<div class="info">${L.map((x, i) => `<button class="it vrow" data-a="vopen_${i}"${x.open ? '' : ' disabled'}>${art(x.pic)}<div class="vtx"><div>${esc(T(x.t))}</div>${x.sub ? `<div class="sub" dir="ltr">${esc(x.sub)}</div>` : ''}${x.k ? tag(x.k) : ''}</div>${x.open ? arr : ''}</button>`).join('')}</div>`
+    : `<div class="pic-c sm">${artMove('calendar')}</div><button class="btn s wide" data-a="tab_home">${esc(T('Pick a task on Home'))}</button>`}
+  <div class="grow"></div>${nav(1)}`; },
+
+ staff_card: () => `<div class="top"><span class="brand">Maak</span>${langBtn()}</div>
+  <span class="forstaff">${esc(T('Show this to the staff'))}</span>
+  <div class="deafc"><div class="dico">${TABI.staff(true, 88)}</div><div class="ar1" lang="ar" dir="rtl">أنا مش بسمع.</div><div class="ar2" lang="ar" dir="rtl">من فضلك اكتب على الموبايل ده، أو شاور.</div><div class="en" lang="en" dir="ltr">I can't hear. Please type on this phone, or point.</div></div>
+  ${bottom({sec:{a:'free_sign', l:'Sign it'}, main:{a:'free_type', l:'Staff types here'}, interp:false})}
+  ${nav(2)}`,
 
  plan: () => {
   const busy = !S.plan;
   const steps = S.plan || fallbackPlan();
   return `${topbar('ID card')}${head('Your plan.', LANG === 'ar' ? num(steps.length) + ' خطوات.' : steps.length + ' steps.')}${chip()}
    <div class="steps${steps.length > 4 ? ' tight' : ''}">${steps.map((s, i) => step(i + 1, s.pic, s.text, i === 0)).join('')}</div>
-   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : (S.planLog && S.planLog.length ? {t: checked(S.planLog), a:'checks_plan'} : {t: S.planFrom === 'agent' ? 'Maak checked Digital Egypt rules' : "Plan from Maak's saved rules"}), sec: S.kind === 'lost' && !busy ? {a:'lost', l:'Need a police report?'} : null, main:{a:'plan_go', l:'Start', dis:busy}})}`;
+   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : (S.planLog && S.planLog.length ? {k:'rule', a:'checks_plan'} : {k: S.planFrom === 'agent' ? 'rule' : 'saved'}), sec: S.kind === 'lost' && !busy ? {a:'lost', l:'Need a police report?'} : null, main:{a:'plan_go', l:'Start', dis:busy}})}`;
  },
 
  kind: () => `${topbar('ID card')}${head('Your card?', 'Pick one.')}${chip()}
@@ -341,7 +375,7 @@ const screens = {
 
  card_photo: () => `${topbar('ID card')}${head('Photo of your card.', 'Back side, flat.')}${chip()}
   <div class="pic-c">${artMove('idzoom')}</div><div class="priv">${ico('lock', 14)} ${esc(T('Maak reads it once and does not save it'))}</div>
-  ${bottom({st:{t:'The back has the dates.'}, sec:{a:'year_type', l:'Type the year instead'}, main:{a:'photo_card', l:'Take photo'}})}`,
+  ${bottom({sec:{a:'year_type', l:'Type the year instead'}, main:{a:'photo_card', l:'Take photo'}})}`,
 
  reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}<div class="pic-c">${artMove('idzoom')}</div>${bottom({st:{t:'Maak is making your plan…', busy:true}})}`.replace(T('Maak is making your plan…'), LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…'),
 
@@ -351,12 +385,12 @@ const screens = {
    return `${topbar('ID card')}${head(S.sawFront ? 'This is the front.' : 'Hard to read.', S.sawFront ? 'Photo the back.' : 'Photo the back again.')}${chip()}
     <div class="pic-c">${artMove('idzoom')}</div>
     <div class="priv">${esc(T('The back has the dates.'))}</div>
-    ${bottom({st:{t: S.sawFront ? 'Maak needs the date on the back' : 'Maak could not read the year'}, sec:{a:'year_type', l:'Type the year instead'}, main:{a:'photo_card', l:'Photo the back'}})}`;
+    ${bottom({st: S.sawFront ? null : {k:'unsure'}, sec:{a:'year_type', l:'Type the year instead'}, main:{a:'photo_card', l:'Photo the back'}})}`;
   }
   return `${topbar('ID card')}${head('Your card.', y ? `${T('Issued:')} ${num(y)}?` : T('Type the year'))}${chip()}
    ${y ? `<div class="pic-c">${artMove('idzoom')}</div>` : ''}
    ${y ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T('Issue year'))}</div><div class="big">${num(y)}</div>${S.yearSeen ? `<div class="lbl">${esc(T('On card:'))} <span dir="ltr">${esc(LANG === 'ar' ? num(S.yearSeen) : S.yearSeen)}</span></div>` : ''}</div>` : keypad('year')}
-   ${bottom({st: y && S.yearFrom === 'photo_issue' ? {t:'Maak read the issue date on the back of your card'} : y && S.yearFrom === 'photo_expiry' ? {t:'Maak worked this out from the expiry date on your card'} : null, sec: y ? {a:'year_type', l:'No, type the year'} : {a:'photo_card', l:'Photo the back'}, main:{a:'year_ok', l:'Confirm', dis:!y}})}`;
+   ${bottom({st: y && S.yearFrom === 'photo_issue' ? {k:'card'} : y && S.yearFrom === 'photo_expiry' ? {k:'card'} : null, sec: y ? {a:'year_type', l:'No, type the year'} : {a:'photo_card', l:'Photo the back'}, main:{a:'year_ok', l:'Confirm', dis:!y}})}`;
  },
 
 
@@ -369,17 +403,17 @@ const screens = {
     ${needAge ? '' : chk('wait', esc(T('Updating your plan…')))}
    </div>
    ${needAge ? `<div class="tiles"><button class="tile" data-a="age_u"><span class="glyph age">${LANG === 'ar' ? 'أقل من ٦٠' : 'Under 60'}</span></button><button class="tile" data-a="age_o"><span class="glyph age">${LANG === 'ar' ? '٦٠ أو أكتر' : '60 or older'}</span></button></div>` : ''}
-   ${bottom({st:{t:'Maak checked the 7-year rule'}})}`;
+   ${bottom({st:{k:'reg'}})}`;
  },
 
  online: () => { const age = YEAR - S.year;
   return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}<div class="pic-c">${artMove('phone-burst')}</div>
   <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T(age >= 7 ? '60 or older: no new photo needed' : 'Under 7 years: no new photo needed'))}</div></div></div></div>
-  ${bottom({st:{t:'Maak checked the 7-year rule'}, main:{a:'portal', l:'Next'}})}`; },
+  ${bottom({st:{k:'reg'}, main:{a:'portal', l:'Next'}})}`; },
 
  registry: () => `${topbar('ID card')}${head('New photo needed.', 'Visit the registry.')}${chip()}
   <div class="steps">${step(1,'registry',T('Go to the registry'),true)}${step(2,'damaged',T('Bring your old card'))}${step(3,'idzoom',T('Photo at the desk'))}</div>
-  ${bottom({st:{t:'Card over 7 years: photo at the registry'}, main:{a:'visit_reg', l:'Plan my visit'}})}`,
+  ${bottom({main:{a:'visit_reg', l:'Plan my visit'}})}`,
 
  visit: () => { const p = S.visit && S.visit.plan; const pol = S.visit && S.visit.kind === 'police';
   const steps = p ? p.steps : [];
@@ -387,34 +421,34 @@ const screens = {
    ${p ? `<div class="steps tight">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>
    <div class="card" style="padding:10px 14px"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${p.bring.slice(0, 3).map(b => `<div class="bi">${art(stepPic('', b))}<span>${esc(b)}</span></div>`).join('')}</div>
     ${p.fee ? `<div style="margin-top:6px"><span class="lbl">${esc(T('Fee'))}:</span> ${esc(p.fee)}</div>` : ''}</div>` : `<div class="pic-c">${artMove(pol ? 'roomsign' : 'registry')}</div>`}
-   ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : (p.log && p.log.length ? {t: checked(p.log), a:'checks_visit'} : {t: p.from === 'agent' ? 'Maak checked Civil Registry facts' : "Plan from Maak's saved rules."}), sec: p ? {a:'visit_remind', l:'Remind me'} : null, main:{a:'visit_desk', l:"I'm at the counter", dis:!p}})}`;
+   ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : (p.log && p.log.length ? {k:'reg', a:'checks_visit'} : {k: p.from === 'agent' ? 'reg' : 'saved'}), sec: p ? {a:'visit_remind', l:'Remind me'} : null, main:{a:'visit_desk', l:"I'm at the counter", dis:!p}})}`;
  },
 
  visit_desk: () => { const all = (S.visit && S.visit.staff) || []; const i = Math.min(S.askI || 0, all.length - 1);
-  return `${topbar('ID card')}${head('For the staff.', 'Show this screen.')}${chip()}
+  return `${topbar(vt())}${head('For the staff.', 'Show this screen.')}${chip()}
    <div class="card"><div class="lbl">${LANG === 'ar' ? num(i + 1) : i + 1} ${esc(T('of'))} ${LANG === 'ar' ? num(all.length) : all.length}</div><div class="desk" lang="ar">${esc(all[i] || '')}</div></div>
    ${bottom({sec: i < all.length - 1 ? {a:'visit_next', l:'Next sentence'} : {a:'visit_done', l:'Done'}, main:{a:'staff_type', l:'Staff types a reply'}})}`;
  },
 
- staff_type: () => `${topbar('ID card')}${head('For the staff.', 'Type your reply.')}
+ staff_type: () => `${topbar(vt())}${head('For the staff.', 'Type your reply.')}
    <div class="replies" lang="ar" dir="rtl">${STAFF_QUICK.map((x, k) => `<button class="btn s" data-a="sq_${k}">${esc(x)}</button>`).join('')}</div>
    <div class="field"><div class="desk" lang="ar" style="font-size:20px">دوس على رد جاهز، أو اكتب ردك، وبعدين «ابعت».</div><textarea id="staffmsg" lang="ar" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"></textarea></div>
    ${bottom({main:{a:'staff_send', l: LANG === 'ar' ? 'Send' : 'Send · ابعت'}})}`,
 
  staff_said: () => { const r = S.visit.reply; const busy = !r;
-  if (busy) return `${topbar('ID card')}${head('One moment.', 'Reading the reply.')}<div class="pic-c">${artMove('phone')}</div>${bottom({st:{t:'Maak is reading the reply…', busy:true}, interp:false})}`;
+  if (busy) return `${topbar(vt())}${head('One moment.', 'Reading the reply.')}<div class="pic-c">${artMove('phone')}</div>${bottom({st:{t:'Maak is reading the reply…', busy:true}, interp:false})}`;
   const cards = (r.cards || []).map(c => `<div class="tile">${art(CARDPIC[c.icon] || 'more')}<span>${esc(c.text)}</span></div>`).join('');
-  return `${topbar('ID card')}${head('Staff said.', cards ? 'In pictures.' : (r.raw ? '' : ''))}${chip()}
+  return `${topbar(vt())}${head('Staff said.', cards ? 'In pictures.' : (r.raw ? '' : ''))}${chip()}
    ${cards ? `<div class="tiles cards${(r.cards || []).length > 2 ? ' three' : ''}">${cards}</div>` : ''}
    ${r.tell && !cards ? `<div class="card" style="font-size:18px;font-weight:600">${esc(r.tell)}</div>` : ''}
    ${r.raw ? `<div class="card"><div class="desk" lang="ar" style="font-size:22px">${esc(r.raw)}</div></div>` : ''}
    <div class="replies">${(r.replies || []).slice(0, 2).map((x, k) => `<button class="btn s pic" data-a="reply_${k}">${art(stepPic('', x))}${esc(x)}</button>`).join('')}<button class="btn s pic" data-a="reply_sign">${ico('hand', 28)}${esc(T('Sign it'))}</button></div>
-   ${bottom({st:{t: r.raw ? 'Maak could not read it now. This is what the staff wrote.' : 'Maak turned the reply into pictures'}, sec:{a:'staff_type', l:'Staff types again'}, main: r.askAr ? {a:'staff_next', l:'Next question'} : {a:'visit_done', l:'Done'}})}`;
+   ${bottom({st: r.raw ? {k:'unsure'} : null, sec:{a:'staff_type', l:'Staff types again'}, main: r.askAr ? {a:'staff_next', l:'Next question'} : {a:'visit_done', l:'Done'}})}`;
  },
 
  lost: () => `${topbar('ID card')}${head('Police report?', 'Only if asked.')}${chip()}
   <div class="steps">${step(1,'roomsign',T('Report it at the police station'),true)}${step(2,'form',T('Keep the report number'))}${step(3,'id',T('Then apply online'))}</div>
-  ${bottom({st:{t:'Digital Egypt lists no papers. Some offices ask.'}, main:{a:'visit_pol', l:'Plan the police visit'}})}`,
+  ${bottom({st:{k:'rule'}, main:{a:'visit_pol', l:'Plan the police visit'}})}`,
 
  portal: () => { const lost = S.kind === 'lost';
   return `${topbar('ID card')}${head('Open Digital Egypt.', 'Tap this choice.')}${chip('Watch how')}
@@ -423,18 +457,18 @@ const screens = {
    <div class="chk" style="background:#fff;margin-top:8px${lost ? '' : ';outline:1.5px solid var(--primary)'}"><span>${esc(T('Damaged card'))}</span><span style="margin-inline-start:auto" dir="rtl">بدل تالف</span></div></div>
   <div class="status" style="background:var(--primary);color:#fff">${ico('up', 16)} ${esc(T(lost ? 'Your card is lost: tap this' : 'Your card is damaged: tap this'))}</div>
   <div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>
-  ${bottom({st:{t:'Maak picked this from your card check'}, sec:{a:'shot_pick', l:'Share screenshot'}, main:{a:'open_de', l:'Open Digital Egypt'}})}`; },
+  ${bottom({st:{k:'card'}, sec:{a:'shot_pick', l:'Share screenshot'}, main:{a:'open_de', l:'Open Digital Egypt'}})}`; },
 
  reading_screen: () => `${topbar('ID card')}${head('One moment.', 'Reading your screenshot.')}${chip()}<div class="pic-c">${artMove('phone')}</div>${bottom({st:{t: LANG === 'ar' ? 'معاك بيقرا الصورة…' : 'Maak is reading the photo…', busy:true}})}`,
 
  screen_ok: () => { const want = S.kind === 'lost' ? 'Lost card' : 'Damaged card'; const match = S.picked === want;
   return `${topbar('ID card')}${head(S.picked && !match ? 'Wait.' : 'Got it.', S.picked ? `${T('You picked:')} ${T(S.picked)}.` : T('Maak read your screen.'))}${chip()}<div class="pic-c">${artMove('phone')}</div>
   <div class="checks">${S.picked ? chk(match ? 'ok' : 'wait', esc(T(match ? 'Same as your card check' : 'Not your case. Go back and tap the other one.'))) : chk('wait', esc((S.read && S.read.title) || ''))}</div>
-  ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_pick', l:'Share another screenshot'}, main:{a:'job', l:'Next', dis: !!S.picked && !match}})}`; },
+  ${bottom({st:{k:'shot'}, sec:{a:'shot_pick', l:'Share another screenshot'}, main:{a:'job', l:'Next', dis: !!S.picked && !match}})}`; },
 
  job: () => `${topbar('ID card')}${head('Your job?', 'Pick a picture.')}${chip()}
   <div class="tiles three">${[['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','At home'],['more','Other']].map(([p, l]) => `<button class="tile${S.job === l ? ' sel' : ''}" data-a="job_${l}">${art(p)}${esc(T(l))}</button>`).join('')}</div>
-  ${bottom({st:{t:'Maak points to the same item on Digital Egypt'}, main:{a:'address', l:'Next', dis:!S.job}})}`,
+  ${bottom({main:{a:'address', l:'Next', dis:!S.job}})}`,
 
  address: () => { const i = S.addrI, f = ADDR[i], v = S.addr[f] || '', list = LIST_FIELDS.has(f);
   return `${topbar('ID card')}${head('Your address.', 'One box at a time.')}${chip()}<div class="priv">${ico('lock', 14)} ${esc(T('Maak does not save your address'))}</div>
@@ -443,25 +477,25 @@ const screens = {
    ${v ? `<div class="val">${esc(v)}</div>` : ''}<input id="addr" placeholder="${esc(T('Type it here'))}" value="${esc(v)}" ${v ? 'hidden' : ''}>
    <div class="row">${list ? `<button class="btn s" data-a="showbig">${esc(T('Show big'))}</button>` : `<button class="btn s" data-a="copy">${esc(T('Copy'))}</button>`}</div></div>
   <div class="hint">${esc(T(list ? 'Find this word in the list.' : 'Tap Copy. Paste it on Digital Egypt.'))}</div>
-  ${bottom({st: S.addrFrom === 'card' && v ? {t:'Maak read this from your ID card'} : null, main:{a:'addr_next', l:'Next line'}})}`; },
+  ${bottom({st: S.addrFrom === 'card' && v ? {k:'card'} : null, main:{a:'addr_next', l:'Next line'}})}`; },
 
  request: () => `${topbar('ID card')}${head('Sent.', 'Got your number.')}${chip()}<div class="pic-c">${artMove('receipt')}</div>
   ${S.req ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T(S.reqFrom === 'typed' ? 'Request number' : 'Request number · from your screenshot'))}</div><div class="big">${esc(S.req)}</div></div>` : S.reqTyping ? keypad('req') : `<div class="hint">${esc(T('Done? Show Maak your screen.'))}</div>`}
-  ${bottom(S.req ? {st:{t:'Under review · Maak will tell you when to pay'}, sec:{a:'req_type', l:'Wrong? Type it'}, main:{a:'pay', l:'Save'}}
-     : {st:{t:'Maak reads the number from your screenshot'}, sec: S.reqTyping ? {a:'shot_req', l:'Share screenshot'} : {a:'req_type', l:'Type it instead'}, main: S.reqTyping ? null : {a:'shot_req', l:'Share screenshot'}})}`,
+  ${bottom(S.req ? {st:{k:'review'}, sec:{a:'req_type', l:'Wrong? Type it'}, main:{a:'pay', l:'Save'}}
+     : {sec: S.reqTyping ? {a:'shot_req', l:'Share screenshot'} : {a:'req_type', l:'Type it instead'}, main: S.reqTyping ? null : {a:'shot_req', l:'Share screenshot'}})}`,
 
  pay: () => `${topbar('ID card')}${head('Time to pay.', 'You pay. Maak checks.')}${chip()}
   <div class="info"><div class="it">${art('pay')}<div><div style="font-size:20px;font-weight:700">${esc(T('Fee appears before you pay'))}</div><div class="sub">${esc(T('Digital Egypt shows the total, with delivery'))}</div></div></div></div>
   <div class="tiles three">${[['pay','Card'],['phone','Fawry'],['receipt','Fawaterak']].map(([p, l]) => `<div class="tile" style="cursor:default">${art(p)}${esc(T(l))}</div>`).join('')}</div>
   <div class="approval"><b>${esc(T('Your OK first'))}</b><span>${esc(T('Maak opens the page. You pay. Maak never pays.'))}</span></div>
-  ${bottom({st:{t:'Check the total, then pay.'}, main:{a:'pay_open', l:'Open payment'}})}`,
+  ${bottom({main:{a:'pay_open', l:'Open payment'}})}`,
 
  pay_check: () => `${topbar('ID card')}${head('Time to pay.', 'Did it work?')}${chip()}<div class="pic-c">${artMove('pay')}</div>
-  <div class="tiles"><button class="tile" data-a="paid_yes"><span class="glyph">${ico('check', 40)}</span>${esc(T('Paid'))}</button><button class="tile" data-a="paid_no"><span class="glyph">${ico('x', 40)}</span>${esc(T('Not done'))}</button></div>${bottom({st:{t:'Maak waits for your answer'}})}`,
+  <div class="tiles"><button class="tile" data-a="paid_yes"><span class="glyph">${ico('check', 40)}</span>${esc(T('Paid'))}</button><button class="tile" data-a="paid_no"><span class="glyph">${ico('x', 40)}</span>${esc(T('Not done'))}</button></div>${bottom({})}`,
 
  pay_fail: () => `${topbar('ID card')}${head('Payment not done.', 'Try once more.')}${chip()}<div class="pic-c">${artMove('pay')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(T('Your card was declined.'))}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(T('Try again, or pay with a Fawry code.'))}</div></div></div></div>
-  ${bottom({st:{t:'You said it did not go through'}, sec:{a:'pay_open', l:'Get Fawry code'}, main:{a:'pay_open', l:'Try again'}})}`,
+  ${bottom({sec:{a:'pay_open', l:'Get Fawry code'}, main:{a:'pay_open', l:'Try again'}})}`,
 
  done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}<div class="pic-c sm">${artMove('box-burst')}</div>
   <div class="info">
@@ -470,20 +504,20 @@ const screens = {
    <div class="it">${art('id')}<div><div>${esc(T('Be home when it arrives'))}</div><div class="sub">${esc(T('Bring a valid ID for the courier'))}</div></div></div>
    ${S.kind === 'damaged' ? `<div class="it">${art('damaged')}<div><div>${esc(T('Keep your old card ready'))}</div><div class="sub">${esc(T('Needed for a damaged-card replacement'))}</div></div></div>` : ''}
   </div>
-  ${bottom({st:{t:'Maak saved your request number'}, sec:{a:'ics', l:'Add reminder'}, main:{a:'reset', l:'Back to home'}})}`,
+  ${bottom({st:{k:'shot'}, sec:{a:'ics', l:'Add reminder'}, main:{a:'reset', l:'Back to home'}})}`,
 
  error: () => { const r = S.read || {};
   return `${topbar('ID card')}${head('Digital Egypt error.', 'Maak read it.')}${chip()}<div class="pic-c">${artMove('phone')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(r.title || '')}</div></div></div><div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(r.next || '')}</div></div></div></div>
-  ${bottom({st:{t:'Maak read your screenshot'}, sec:{a:'shot_' + (S.readFor || 'pick'), l:'Share another screenshot'}, main:{a:'remind10', l:'Remind me in 10 min'}})}`; },
+  ${bottom({st:{k:'shot'}, sec:{a:'shot_' + (S.readFor || 'pick'), l:'Share another screenshot'}, main:{a:'remind10', l:'Remind me in 10 min'}})}`; },
 
  unclear: () => `${topbar('ID card')}${head('Hard to read.', 'Try one more.')}${chip()}<div class="pic-c">${artMove('idzoom')}</div>
   <div class="info"><div class="it"><div>1 · ${esc(T("Take the whole screen. Don't crop."))}</div></div><div class="it"><div>2 · ${esc(T('Wait until the page has loaded.'))}</div></div></div>
-  ${bottom({st:{t:'Maak could not read it'}, sec:{a: S.readFor === 'request' ? 'req_type' : 'back', l:'Type it instead'}, main:{a:'shot_' + (S.readFor || 'pick'), l:'Share again'}})}`,
+  ${bottom({st:{k:'unsure'}, sec:{a: S.readFor === 'request' ? 'req_type' : 'back', l:'Type it instead'}, main:{a:'shot_' + (S.readFor || 'pick'), l:'Share again'}})}`,
 
  offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}<div class="pic-c">${artMove('box')}</div>
   <div class="info"><div class="it"><div><div class="sub">${esc(T('Saved on this phone'))}</div><div>${esc(T('Your step, answers and request number'))}</div></div></div><div class="it"><div><div class="sub">${esc(T("When you're back"))}</div><div>${esc(T('Maak continues from the same step'))}</div></div></div></div>
-  ${bottom({st:{t:'Waiting for internet…', busy:true}, main:{a:'retry', l:'Try again'}})}`
+  ${bottom({st:{k:'net'}, main:{a:'retry', l:'Try again'}})}`
 };
 
 function keypad(kind){
@@ -553,12 +587,25 @@ function signedReply(p){ const v = S.visit; if (!v) return; v.turns.push({who:'c
 function sheet(html){ const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div class="in">${html}<button class="btn s wide" data-close>${esc(T('Close'))}</button></div>`; d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.remove(); }); document.body.appendChild(d); }
 
 const VISIT = {
+  general: {goal:'Deaf customer at a service counter in Egypt: help them understand what the staff says and answer back.', fb:[], bring:[],
+    staff:['أنا أصم وبتكلم بلغة الإشارة. من فضلك اكتب لي الرد.']},
   registry: {goal:'Renew my national ID at the Civil Registry office: card is 7+ years old or expired, new photo at the desk.',
     fb:[['registry','Go to the registry'],['damaged','Bring your old card'],['idzoom','Photo at the desk']], bring:['Old ID card'],
     staff:['أنا أصم وبتكلم بلغة الإشارة. من فضلك اكتب لي الرد.','عايز أجدد البطاقة الشخصية. البطاقة عدّت ٧ سنين، ومحتاج أتصور صورة جديدة.']},
   police: {goal:'Lost national ID: get a police loss report (محضر فقد) at the police station before applying online.',
     fb:[['roomsign','Report it at the police station'],['form','Keep the report number'],['id','Then apply online']], bring:['Police report number'],
     staff:['أنا أصم وبتكلم بلغة الإشارة. من فضلك اكتب لي الرد.','بطاقتي الشخصية ضاعت، وعايز أعمل محضر فقد.']}};
+function ensureVisit(){ if (!S.visit || !S.visit.plan){ S.visit = {kind:'general', plan:{from:'saved', steps:[], log:[], bring:[], fee:''}, turns:[], staff:[VISIT.general.staff[0]]}; } S.askI = Math.max(0, (S.visit.staff || []).length - 1); save(); }
+function archive(){ const A = (S.visits || []).slice(); const at = Date.now();
+  if (S.req) A.unshift({type:'req', req:S.req, kind:S.kind, at});
+  if (S.visit && S.visit.plan && S.visit.kind !== 'general') A.unshift({type:'visit', visit:S.visit, at});
+  return A.slice(0, 6); }
+function visitList(){ const L = []; const add = (x, src) => L.push(Object.assign(x, {src}));
+  if (S.visit && S.visit.plan && S.visit.kind !== 'general') add({t: S.visit.kind === 'police' ? 'Police station visit' : 'Registry visit', pic: S.visit.kind === 'police' ? 'roomsign' : 'registry', open:true}, {visit:S.visit});
+  if (S.req) add({t:'ID card request', sub:S.req, pic:'receipt', k:'review'}, null);
+  (S.visits || []).forEach(v => v.type === 'req' ? add({t:'ID card request', sub:v.req, pic:'receipt', k:'review'}, null)
+    : add({t: v.visit.kind === 'police' ? 'Police station visit' : 'Registry visit', pic: v.visit.kind === 'police' ? 'roomsign' : 'registry', open:true}, {visit:v.visit}));
+  return L.slice(0, 6); }
 async function sendStaff(){
   const t = document.getElementById('staffmsg'); const text = t ? t.value.trim().slice(0, 300) : '';
   if (!text) return toast(T('Type something first'));
@@ -672,7 +719,13 @@ app.addEventListener('click', async e => {
   if (a === 'ics') return ics('Maak: check your ID card delivery on Digital Egypt', new Date(Date.now() + 3 * 864e5));
   if (a === 'remind10') return ics('Maak: try Digital Egypt again', new Date(Date.now() + 10 * 6e4));
   if (a === 'retry') return render();
-  if (a === 'reset'){ S = Object.assign({}, S0, {hist:[]}); save(); return render(); }
+  if (a === 'reset'){ const V = archive(); S = Object.assign({}, S0, {hist:[], visits:V}); save(); return render(); }
+  if (a === 'tab_home'){ S.hist = []; return go('home', false); }
+  if (a === 'tab_visits'){ S.hist = []; return go('visits', false); }
+  if (a === 'tab_staff'){ S.hist = []; return go('staff_card', false); }
+  if (a === 'free_type'){ ensureVisit(); go('staff_type'); const t = document.getElementById('staffmsg'); if (t) t.focus(); return; }
+  if (a === 'free_sign'){ ensureVisit(); return openSign({title:'Sign it', sendLabel:'Show staff', onPick: signedReply}); }
+  if (a.startsWith('vopen_')){ const x = visitList()[+a.slice(6)]; if (x && x.src && x.src.visit){ S.visit = x.src.visit; S.askI = 0; return go('visit'); } return; }
   if (a.startsWith('kp_')){ const [, kind, k] = a.split('_'); const key = kind === 'year' ? '_kyear' : '_kreq'; let v = S[key] || '';
     if (k === 'del') v = v.slice(0, -1); else if (k === 'ok'){
       if (kind === 'year'){ const y = +v; if (y >= 1950 && y <= YEAR){ S.year = y; S.yearFrom = 'typed'; S.yearSeen = null; } else return toast(LANG === 'ar' ? 'سنة مش صحيحة' : 'Not a valid year'); }
