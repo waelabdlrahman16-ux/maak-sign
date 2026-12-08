@@ -1,8 +1,8 @@
-// Run: copy index.ts + knowledge.ts next to this file, drop the jsr: import line, then: deno run --allow-env --allow-net agent_mock_test.ts
+// Run: tests/run_agent_tests.sh (copies index.ts, knowledge.ts, guard.ts next to this file without the jsr: import line).
 // Mock test: fake Anthropic replies, real Maak handler code.
 let handler: any;
 (Deno as any).serve = (h: any) => { handler = h; return {} as any; };
-Deno.env.set("ANTHROPIC_API_KEY", "test"); Deno.env.set("SUPABASE_URL", "http://sb"); Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-key-for-test-only-000000");
+Deno.env.set("MAAK_DEBUG_SECRET", "test-debug-secret"); Deno.env.set("ANTHROPIC_API_KEY", "test"); Deno.env.set("SUPABASE_URL", "http://sb"); Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-key-for-test-only-000000");
 const script: any[] = []; const seen: any[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url: any, init: any) => {
@@ -13,7 +13,8 @@ globalThis.fetch = async (url: any, init: any) => {
 };
 await import("./index.ts");
 const call = async (payload: any) => {
-  const r = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://maaksign.com", "content-type": "application/json" }, body: JSON.stringify({ task: "plan", payload }) }));
+  // the debug_fail_tool hook works only with the secret header (v34)
+  const r = await handler(new Request("http://x/", { method: "POST", headers: { origin: "https://maaksign.com", "content-type": "application/json", "x-maak-debug": "test-debug-secret" }, body: JSON.stringify({ task: "plan", payload }) }));
   return await r.json();
 };
 const tu = (name: string, input: any, id = name) => ({ type: "tool_use", id, name, input });
