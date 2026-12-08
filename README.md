@@ -1,6 +1,6 @@
 # Maak (معاك)
 
-**Maak is an AI agent for deaf Egyptian adults.** It plans an errand, reads the photos the person chooses to share, and gives the counter staff a screen to read and answer. The current errand is replacing a lost or damaged national ID online through Digital Egypt from home, with a desk visit when one is needed.
+**Maak is an AI agent for deaf Egyptian adults.** It plans an errand, reads the photos the person chooses to share, and gives the counter staff a screen to read and answer. The current errand is replacing a lost, damaged, or old or expired national ID online through Digital Egypt from home, with a desk visit when one is needed.
 
 Entry for the Dubai Create AI Agents Championship, category **Best Societal AI Agent**.
 
@@ -11,9 +11,9 @@ Entry for the Dubai Create AI Agents Championship, category **Best Societal AI A
 
 ## What the agent does (`/app`)
 
-1. **Goal.** The person taps a picture: lost national ID, or damaged national ID.
+1. **Goal.** The person taps a picture: lost national ID, damaged national ID, or old or expired national ID.
 2. **Plan.** The server agent (`maak-agent`, task `plan`) looks up Maak's facts with sources (read-only tools), applies the 7-year card rule, and returns 2 to 5 steps. Facts from an official site are marked; anything else becomes a question for the staff. If the agent can't be reached, the app uses its own saved steps.
-3. **Photos.** The person photographs the back of their ID card (to read the issue and expiry dates) or shares a Digital Egypt screenshot (to read the request number or an error). The photo goes once to Maak's server and on to the AI model to be read; it is not stored.
+3. **Photos.** The person photographs the back of their ID card (to read the issue and expiry dates) or shares a Digital Egypt screenshot (to read which service was picked, the request number, the payment result, or an error). The photo goes once to Maak's server and on to the AI model to be read; it is not stored.
 4. **At the counter.** "Show staff" turns the phone into a screen for the staff: Maak's question, the staff types a reply, and Maak turns it into short words and picture cards for the customer.
 5. **Reminders.** A calendar reminder file made on the phone.
 
@@ -21,7 +21,7 @@ Maak never pays, submits or sends anything for the person: they do each step the
 
 ### Checked in code, not only asked of the model
 
-In `supabase/functions/maak-agent` (v34, on this branch, not yet deployed):
+In `supabase/functions/maak-agent` (v34):
 
 - **Numbers:** every number the agent shows must appear in a cited fact or in the staff's words; otherwise the line is removed.
 - **Action claims:** any text saying Maak paid, sent, submitted or booked something (English or Arabic) is removed; "paid / sent / submitted / booked" by anyone is kept only when the staff's own words say so.
@@ -30,7 +30,7 @@ In `supabase/functions/maak-agent` (v34, on this branch, not yet deployed):
 - **Text inside photos and staff replies** is treated as data: every prompt wraps it and says never to follow instructions in it, and the checks above run on every answer.
 - **Limits:** only the Maak website may call; per-caller limits per hour and per day, a daily cap on photo reads, a size cap on photos, and a total daily cap.
 
-The tests for these checks run offline with a fake model: `tests/run_agent_tests.sh`.
+The tests for these checks run offline with a fake model: `tests/run_agent_tests.sh`. They include a contract test that takes every goal the app can send from `app/index.html` and runs it through the real server code (each goal is at most 120 characters).
 
 ## Privacy
 
