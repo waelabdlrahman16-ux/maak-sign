@@ -146,6 +146,7 @@ h1.sc,h2.sc{margin:0;font:inherit;color:inherit;cursor:default}
 .sc .tx .l2{display:block;color:#525252}
 .pills{display:flex;flex-wrap:wrap;gap:8px}.pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;background:#F5F5F5;font-size:14px;font-weight:500}.pill svg{width:18px;height:18px;color:var(--accent)}
 .csheet{position:fixed;left:0;right:0;bottom:0;top:auto;min-height:0!important;max-height:90vh;overflow:auto;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;z-index:25;box-shadow:0 -8px 32px rgba(0,0,0,.12);padding-top:12px!important;gap:16px}
+.csheet .ctop{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}.cclose{position:absolute;inset-inline-end:0;top:0;min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-radius:999px;background:#F5F5F5;color:#262626;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
 .csheet .handle{align-self:center;width:40px;height:4px;border-radius:2px;background:#E5E5E5}
 .csheet .hdr{display:none}.csheet .push{display:none}.csheet h1.sc .tx{font-size:22px}
 #cdim{z-index:24}
@@ -230,7 +231,7 @@ h2.sc .tx{font-size:22px}
 <!-- 2 Consent -->
 <div class="dim" id="cdim" hidden></div>
 <section class="screen csheet" id="s-consent" hidden role="dialog" aria-modal="true">
-  <span class="handle"></span>
+  <div class="ctop"><span class="handle"></span><button class="cclose" id="cclose" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="closeSheet"></span></button></div>
   <div class="hdr"><button class="circle" data-go="welcome" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" data-t="maak"></span><span class="sp"></span><button class="lang" data-lang></button></div>
   <h1 class="sc" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></h1>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic age" aria-hidden="true">18+</span><span class="t" data-t="adult"></span><button class="play" data-sign="adult" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
@@ -332,7 +333,7 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 /* ---------- words (English default until the competition ends; Arabic one tap away) ---------- */
 const W={
 en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short sentences.',min15:'About 15 min',stays:'Video stays on your phone',tagSent:'Sent',tagWait:'Waiting to send',tagFail:'Not sent',tryAgain:'Try again',takesN:n=>`${n} of 3 takes`,youSign:'You sign',phoneReads:'Phone reads it',staffUnderstand:'Staff understand',neverLeaves:'The video never leaves your phone',timeLine:'35 sentences · about 15 min',redoLast:'Redo last take',start:'Start',continue:'Continue',
- beforeStart:'Before you start',adult:"I'm 18 or older",points:'I agree to send only hand and face points',aboutYou:'About you',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Next',
+ beforeStart:'Before you start',adult:"I'm 18 or older",points:'I agree to send only hand and face points',aboutYou:'About you',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Set up camera',closeSheet:'Close',
  setupCamera:'Set up your camera',tipUpright:'Phone upright',tipWaist:'Head to waist',tipHands:'Hands up, then down',turnOnCamera:'Turn on camera',
  finish:'Stop here',previous:'Previous',dontKnow:'Skip',stop:'Stop',saveTake:'Save take',recordAgain:'Record again',
  gettingReady:'Getting ready…',camOffChip:'Camera is off',noTrackChip:'This phone can’t read signs',tryAgain:'Try again',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',tooShort:'Sign too short, try again',saved:'Saved',
@@ -342,7 +343,7 @@ en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short senten
  deleteQ:'Delete this session?',cantUndo:"Can't be undone",delete:'Delete',keep:'Keep it',noInternet:"Couldn't delete. Check the internet and try again.",sessionDeleted:'Session deleted',
  signSoon:'Sign video coming soon',askHelper:'Sign video is being recorded. Ask the helper to sign it for you.',back:'Back',watchSign:'Watch in sign',playTake:'Play your take',langBtn:'عربي'},
 ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم.',welcomeSub:'سجّل ٣٥ جملة قصيرة بالإشارة.',min15:'حوالي ربع ساعة',stays:'الفيديو بيفضل على موبايلك',tagSent:'اتبعت',tagWait:'مستني يتبعت',tagFail:'ماتبعتش',tryAgain:'جرّب تاني',takesN:n=>`${n} من ٣ مرات`,youSign:'انت بتشاور',phoneReads:'الموبايل بيقرا',staffUnderstand:'الموظف يفهم',neverLeaves:'الفيديو مش بيخرج من موبايلك',timeLine:'٣٥ جملة · حوالي ربع ساعة',redoLast:'سجّل آخر مرة تاني',start:'ابدأ',continue:'كمّل',
- beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'موافق يتبعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'التالي',
+ beforeStart:'قبل ما تبدأ',adult:'عندي ١٨ سنة أو أكتر',points:'موافق يتبعت نقط إيدي ووشي بس',aboutYou:'عنك',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'جهّز الكاميرا',closeSheet:'اقفل',
  setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
  finish:'كفاية كده',previous:'اللي قبلها',dontKnow:'عدّيها',stop:'وقّف',saveTake:'احفظ',recordAgain:'سجّل تاني',
  gettingReady:'بنجهّز…',camOffChip:'الكاميرا مقفولة',noTrackChip:'الموبايل ده مش بيقرا الإشارة',tryAgain:'جرّب تاني',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',tooShort:'الإشارة قصيرة، جرّب تاني',saved:'اتحفظت',
@@ -411,7 +412,7 @@ let toastT=0;function toast(msg,ok){$('#toastT').textContent=msg;$('#toast').que
 /* (the sentence cards are plain headings until the sign videos exist) */
 
 $('#start').onclick=()=>{preload().catch(()=>{});if((S.takes[KEYS[S.i]]||0)>=TAKES){S.i=firstOpen();save()}show(S.consent?'camera':'consent')};
-{const d=$('#cdim');if(d)d.onclick=()=>show('welcome')}
+{const d=$('#cdim');if(d)d.onclick=()=>show('welcome');const c=$('#cclose');if(c)c.onclick=()=>show('welcome')}
 const consentOk=()=>[...$$('[data-c]')].every(b=>b.getAttribute('aria-checked')==='true');
 $$('[data-c]').forEach(b=>{const tog=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');$('#next').disabled=!consentOk()};b.onclick=tog;b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}}});
 $$('#who [data-v]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';$$('#who [data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));S.meta.who=on?b.dataset.v:undefined;save()});
