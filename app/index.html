@@ -144,6 +144,7 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 /* Digital Egypt choice mock: the right option outlined with a tick */
 .portal{display:flex;flex-direction:column;gap:8px}.opt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px;min-height:56px;color:#525252}
 .opt.on{outline:3px solid var(--primary);outline-offset:-3px;color:var(--text);font-weight:600}.opt .oar{margin-inline-start:auto;font-weight:600}
+.opt .oart img{width:40px;height:40px;display:block}.opt .oart{flex:none}
 .ptr{width:30px;height:30px;border-radius:15px;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
 .tile .tar{font-size:18px}.tile .ten{font-size:15px;color:var(--text);font-weight:500}
 .cont{background:var(--asoft);outline:1.5px solid var(--primary)}
@@ -420,7 +421,8 @@ const stat = (t, busy, a) => a ? `<button class="status tap" data-a="${a}"><span
 const checked = log => { const n = log.length; if (LANG !== 'ar') return `Maak checked ${n} thing${n === 1 ? '' : 's'}`;
   return n === 1 ? 'معاك راجع حاجة واحدة' : n === 2 ? 'معاك راجع حاجتين' : `معاك راجع ${num(n)} ${n <= 10 ? 'حاجات' : 'حاجة'}`; };
 const arr = `<span class="arr">${ico('right', 20)}</span>`;
-// the 5 source tags (card, shot, rule, reg, saved) + status tags; tags sit right under the fact they describe
+// the 5 source tags (card, shot, rule, reg, saved) + status tags; tags sit right under the fact they describe.
+// The 7-year rule comes from news, not from a Digital Egypt or registry page, so its screens carry 'saved' (gate #9).
 const TAGS = {card:['idc','From your card','من بطاقتك','ok'], shot:['shot','From your screenshot','من صورة الشاشة','ok'],
   rule:['rule','Digital Egypt rule','قاعدة مصر الرقمية','ok'], reg:['rule','Registry rule','قاعدة السجل المدني','ok'], saved:['rule','Saved rules','قواعد محفوظة','ok'],
   unsure:['help','Not sure. Check it','مش متأكد. راجعه','warn'], fix:['warn','Needs a fix','محتاج يتصلّح','warn'], net:['nosig','Waiting for internet','مستني النت','wait'], review:['clock','Under review','تحت المراجعة','wait']};
@@ -694,23 +696,23 @@ const screens = {
 
  checking: () => { const age = YEAR - S.year;
   return `${topbar('ID card')}${head('One moment.', 'Checking the rules.')}${chip()}${pic('idzoom', '', 'sm')}
-   <div class="checks">${chk('ok', `${esc(T(S.yearFrom === 'typed' ? 'Year you typed:' : 'Card year read:'))} ${num(S.year)}`)}${chk('ok', `${esc(T('7-year rule:'))} ${esc(T('card is'))} ${num(age)} ${esc(T('years old'))}`)}</div>${tag('reg')}
+   <div class="checks">${chk('ok', `${esc(T(S.yearFrom === 'typed' ? 'Year you typed:' : 'Card year read:'))} ${num(S.year)}`)}${chk('ok', `${esc(T('7-year rule:'))} ${esc(T('card is'))} ${num(age)} ${esc(T('years old'))}`)}</div>${tag('saved')}
    ${bottom({interp:false})}`; },
 
  online: () => { const age = YEAR - S.year;
   return `${topbar('ID card')}${head('Good news.', 'Do it from home.')}${chip()}${pic('phone-burst')}
-  <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Under 7 years: no new photo needed'))}</div></div></div></div>${tag('reg')}
+  <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Under 7 years: no new photo needed'))}</div></div></div></div>${tag('saved')}
   ${bottom({main:{a:'portal', l:'Next: Digital Egypt', next:true}})}`; },
 
  // Old / expired, under 7 years: the card is still valid. Nothing to replace; a damaged card can still go on (N11)
  still_valid: () => { const age = YEAR - S.year;
   return `${topbar('ID card')}${head('Good news.', 'Your card is still valid.')}${chip()}${pic('calendar', 'ok', 'sm')}
-  <div class="info"><div class="it">${art('id')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Under 7 years: still valid'))}</div></div></div></div>${tag('reg')}
+  <div class="info"><div class="it">${art('id')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Under 7 years: still valid'))}</div></div></div></div>${tag('saved')}
   ${bottom({sec:{a:'k_damaged_go', l:'My card is damaged', img:'damaged'}, main:{a:'reset', l:'Back to home', ic:'home'}})}`; },
 
  registry: () => { const age = S.year ? YEAR - S.year : null;
   return `${topbar('ID card')}${head('New photo needed.', 'Visit the registry.')}${chip()}
-  ${age !== null ? `<div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Over 7 years: new photo'))}</div></div></div></div>${tag('reg')}` : ''}
+  ${age !== null ? `<div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Over 7 years: new photo'))}</div></div></div></div>${tag('saved')}` : ''}
   <div class="steps tight">${step(1, 'registry', T('Go to the registry'), true)}${step(2, 'id', T('Bring your old card'))}${step(3, 'video', T('Photo at the desk'))}</div>
   ${bottom({main:{a:'visit_reg', l:'Plan my visit', ic:'cal'}})}`; },
 
@@ -723,8 +725,9 @@ const screens = {
     const used = new Set(sv.pics); bpics = assign(bring.map(b => ({text:b})), used); }
   return `${topbar('ID card')}${head(pol ? 'Your police visit.' : 'Your registry visit.', p ? (LANG === 'ar' ? num(steps.length) + ' ' + T('steps.') : steps.length + ' steps.') : 'One moment.')}${chip()}
    ${p ? `${sv.other ? langMark(p.lang) : ''}<div class="steps tight">${steps.map((x, i) => step(i + 1, sv.pics[i], sv.texts[i], i === 0)).join('')}</div>${p.log && p.log.length ? tag('reg', 'checks_visit') : tag(p.from === 'agent' ? 'reg' : 'saved')}
+   ${btn('s wide', note === 'visit' ? {saved:true} : {a:'visit_remind', l:'Remind me', ic:'bell'})}
    ${bring.length ? `<div class="card bringc"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${bring.map((b, i) => `<div class="bi">${art(bpics[i])}<bdi>${esc(bringShort(b))}</bdi></div>`).join('')}</div>${fee ? `<div class="lbl">${esc(T('Fee'))}: <bdi>${esc(fee)}</bdi></div>` : ''}</div>` : ''}` : `<div class="steps" aria-hidden="true">${skel(3)}</div>`}
-   ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : null, sec: p ? (note === 'visit' ? {saved:true} : {a:'visit_remind', l:'Remind me', ic:'bell'}) : visitSlow ? {a:'use_saved_visit', l:'Use saved plan now', ic:'rule'} : null,
+   ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : null, sec: !p && visitSlow ? {a:'use_saved_visit', l:'Use saved plan now', ic:'rule'} : null,
      main:{a:'visit_desk', l:"I'm at the counter", ic:'counter', dis:!p}, interp:false})}`; },
 
  visit_desk: () => { const all = (S.visit && S.visit.staff) || []; const i = Math.min(S.askI || 0, all.length - 1);
@@ -769,7 +772,7 @@ const screens = {
 
  portal: () => { const lost = S.kind === 'lost';
   const row = (isLost, en, ar) => { const on = isLost === lost;
-   return `<div class="opt${on ? ' on' : ''}">${on && LANG !== 'ar' ? `<span>${esc(en)}</span>` : ''}<bdi class="oar" lang="ar">${ar}</bdi>${on ? `<span class="ptr" role="img" aria-label="${esc(T('Tap this.'))}">${ico('check', 20, 2.4)}</span>` : ''}</div>`; };
+   return `<div class="opt${on ? ' on' : ''}"><span class="oart">${art(isLost ? 'lost' : 'damaged')}</span>${on && LANG !== 'ar' ? `<span>${esc(en)}</span>` : ''}<bdi class="oar" lang="ar">${ar}</bdi>${on ? `<span class="ptr" role="img" aria-label="${esc(T('Tap this.'))}">${ico('check', 20, 2.4)}</span>` : ''}</div>`; };
   return `${topbar('ID card')}${head('Open Digital Egypt.', 'Tap this.')}${chip('Watch how')}
   <div class="card portal">${row(true, 'Lost card', 'بدل فاقد')}${row(false, 'Damaged card', 'بدل تالف')}</div>${tag(lost ? 'saved' : 'card')}
   ${bottom({sec:{a:'shot_pick', l:'Share screenshot', ic:'shot'}, main:{a:'open_de', l:'Open Digital Egypt', ic:'globe'}})}`; },
