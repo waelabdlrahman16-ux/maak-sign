@@ -46,7 +46,7 @@ import { agentClaim, allowedOrigins, asData, callerAddress, claimOk, DATA_GUARD,
 const ALLOWED = allowedOrigins((k) => Deno.env.get(k));
 // Model-call limits (Cairo day): per caller, per caller per hour, photo reads per caller, and for everyone together.
 const LIMIT_PER_CALLER = 200;
-const LIMIT_PER_CALLER_HOUR = 60;
+const LIMIT_PER_CALLER_HOUR = 150;   // one venue Wi-Fi or carrier NAT can share an IP (Notebook round 18); the daily total still caps cost
 const LIMIT_READ_PER_CALLER = 30;
 const LIMIT_TOTAL = 2000;
 // One deadline per request (the app gives up at 30 s): the backup call starts only with at least BACKUP_MIN_MS left.
