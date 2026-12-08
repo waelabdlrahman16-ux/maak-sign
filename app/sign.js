@@ -58,7 +58,7 @@ const CSS = `.sg{position:fixed;inset:0;background:var(--bg,#fff);z-index:20;dis
 .sg .pill.err .dot{background:#B45309}.sg .pill .pi{display:none}.sg .pill.err .pi{display:inline-flex;color:#B42318}.sg .pill.err .dot{display:none}
 .sg .bar{height:8px;border-radius:4px;background:var(--surface2,#E5E5E5);overflow:hidden}.sg .bar i{display:block;height:100%;width:0;background:var(--primary,#5E4074);transition:width .3s}
 .sg .load{display:flex;flex-direction:column;gap:10px}.sg .load .lt{display:flex;justify-content:space-between;color:var(--muted,#707070);font-size:15px}
-.sg .pill .dot{width:10px;height:10px;border-radius:50%;background:var(--check,#6A7F3F)}.sg .pill.rec .dot{background:#D33}.sg .pill.busy .dot{animation:sgp 1s infinite}
+.sg .pill .dot{width:10px;height:10px;border-radius:50%;background:var(--check,#6A7F3F)}.sg .pill.load .dot{background:#9E9E9E}.sg .pill .pt:empty{display:none}.sg .pill.rec .dot{background:#D33}.sg .pill.busy .dot{animation:sgp 1s infinite}
 @keyframes sgp{50%{opacity:.25}}
 .sg .res{display:flex;flex-direction:column;gap:10px}.sg .lbl{color:var(--muted,#707070);font-size:15px}
 .sg .said{font-size:32px;font-weight:700;line-height:1.2}.sg .said small{display:block;font-size:18px;font-weight:600;color:var(--muted,#707070);margin-top:4px}
@@ -70,7 +70,7 @@ function shell(){
   if (!document.getElementById('sg-css')){ const st = document.createElement('style'); st.id = 'sg-css'; st.textContent = CSS; document.head.appendChild(st); }
   el = document.createElement('div'); el.className = 'sg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Sign it'));
   el.innerHTML = `<div class="top"><b>${esc(T(opts.title || 'Sign it'))}</b><button class="btn s" data-sg="close">${ic('x')}<span>${esc(T('Close'))}</span></button></div>
-   <div class="cam"><video playsinline muted autoplay></video><canvas></canvas><div class="pill busy"><span class="dot"></span><span class="pi"></span><span class="pt">${esc(T('Getting the sign reader ready…'))}</span></div></div>
+   <div class="cam"><video playsinline muted autoplay></video><canvas></canvas><div class="pill busy load"><span class="dot"></span><span class="pi"></span><span class="pt">${ready ? esc(T('Getting the sign reader ready…')) : ''}</span></div></div>
    <div class="res">${ready ? '' : `<div class="load"><div class="lt"><span>${esc(T('Getting the sign reader ready…'))}</span><span class="pct">${digits(0)}%</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
      <button class="btn s" data-sg="close">${ic('pickbox')}<span>${esc(T('Tap your answer instead'))}</span></button></div>`}</div><div class="grow"></div><div class="hint">${esc(T('The video stays on this phone.'))}</div>`;
   el.addEventListener('click', onClick);

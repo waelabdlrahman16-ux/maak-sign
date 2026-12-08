@@ -60,7 +60,7 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .btn .ico{flex:none}.bimg{width:28px;height:28px;flex:none}
 .btn:active,.tile:not(.soon):active,.keypad button:active,.vrow:active,.status.tap:active{transform:scale(.97);filter:brightness(.92)}
 /* Show staff next to the main button: icon + caption, so the main button keeps most of the row */
-.btn.stf{flex:none;width:84px;flex-direction:column;gap:2px;padding:6px 4px;line-height:1.15}
+.btn.stf{flex:none;width:84px;flex-direction:column;gap:2px;padding:6px 4px;line-height:1.15;white-space:nowrap}
 .btn::after{content:"";position:absolute;inset:-3px 0}
 .btn.p{background:var(--primary);color:var(--on-primary);flex:1}
 .btn.s{background:var(--surface);color:var(--text)}
@@ -80,8 +80,9 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .steps{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r-card);padding:6px 16px 6px 12px;min-height:84px}
 .step.now{background:var(--asoft);outline:1.5px solid var(--primary)}
-.step .n{width:28px;height:28px;border-radius:14px;background:#D4D4D4;display:grid;place-items:center;font-weight:600;font-size:15px;flex:none}
+.step .n{min-width:40px;height:52px;border-radius:12px;background:#E5E5E5;color:#404040;display:grid;place-items:center;font-weight:700;font-size:32px;line-height:1;flex:none;padding:0 6px}
 .step.now .n{background:var(--primary);color:#fff}
+.steps.tight .step .n{height:44px}
 .step .pic{width:72px;height:72px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;flex:none}
 .step.now .pic{background:#fff}
 .step .pic img{width:64px;height:64px}
@@ -111,8 +112,8 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .field .val{font-size:32px;font-weight:700;direction:rtl;text-align:right}
 .field .btn.s{background:#fff}
 .field textarea{border:1px solid var(--border);border-radius:10px;min-height:120px;padding:10px 12px;background:#fff;direction:rtl;text-align:right;font:inherit;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:20px;line-height:1.4;resize:none}
-.cards .tile{cursor:default}.cards .tile span{font-size:18px;text-align:center;color:var(--text,#1a1a1a)}
-.replies{display:flex;flex-wrap:wrap;gap:8px}.replies .btn{min-height:44px}
+.cards .tile{cursor:default;background:#fff;border:1px solid #D4D4D4;border-radius:6px}.cards .tile span{font-size:18px;text-align:center;color:var(--text,#1a1a1a)}
+.replies{display:flex;flex-wrap:wrap;gap:8px}.replies .btn{min-height:44px}.replies.col{flex-direction:column;gap:10px}.replies.col .btn{min-height:56px;justify-content:flex-start;font-size:18px;text-align:start}.replies.col .btn img,.replies.col .btn svg{width:40px;height:40px}
 .btn.pic{display:inline-flex;align-items:center;gap:8px}.btn.pic img{width:28px;height:28px;flex:none}
 /* Bring: one column, picture + full label, nothing cut */
 .bringc{padding:10px 14px;display:flex;flex-direction:column;gap:6px}.bring{display:flex;flex-direction:column;gap:6px}.bring .bi{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}.bring .bi img{width:40px;height:40px;flex:none}
@@ -138,8 +139,8 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .thumb{max-height:200px;max-width:100%;border-radius:12px;align-self:center}
 /* online-path progress in the top bar: the plan's steps as pictures, current one marked */
 .pbar{flex:1;display:flex;gap:6px;justify-content:center;min-width:0}.pbar span{flex:1;max-width:56px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.pbar img{width:26px;height:26px}.pbar i{display:block;width:100%;height:5px;border-radius:3px;background:var(--surface2)}.pbar .done i,.pbar .on i{background:var(--primary)}
-.pbar span:not(.done):not(.on) img{opacity:.4}.pbar .on i{height:7px}
+.pbar img{width:32px;height:32px}.pbar b{font-size:15px;line-height:1;font-weight:700;color:#525252}.pbar .on b{color:var(--primary)}.pbar i{display:block;width:100%;height:5px;border-radius:3px;background:var(--surface2)}.pbar .done i,.pbar .on i{background:var(--primary)}
+.pbar .on i{height:7px}
 /* Digital Egypt choice mock: the right option outlined with a tick */
 .portal{display:flex;flex-direction:column;gap:8px}.opt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px;min-height:56px;color:#525252}
 .opt.on{outline:3px solid var(--primary);outline-offset:-3px;color:var(--text);font-weight:600}.opt .oar{margin-inline-start:auto;font-weight:600}
@@ -149,7 +150,26 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .yn .btn{flex:1}.yn .btn.on{background:var(--asoft);outline:3px solid var(--primary);outline-offset:-3px;color:var(--primary)}
 .field>.btn.p{width:100%}
 /* the action area stays on screen (small phones, keyboard open) */
-.bottom{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0 calc(-1 * var(--pad));padding:12px var(--pad) 4px}
+/* Only the main row is pinned (review N6): status, secondaries and everything above scroll with the page, so the pinned
+   part stays one row high (about 72 px) and never hides keys, replies or tags for long. Safe area respected (N8). */
+html{scroll-padding-bottom:96px}
+.bottom{display:contents}
+.bmain{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0 calc(-1 * var(--pad));padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom,0px))}
+.bmain:empty{display:none}
+.bottom.free .bmain{position:static;margin:0;padding:0;background:none}
+@media (max-height:700px){ .scr{gap:16px} .bmain{padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom,0px))} .kd .big{min-height:48px!important}.kd{padding:12px}
+  .replies.col .btn{min-height:48px}.replies.col .btn img,.replies.col .btn svg{width:32px;height:32px} .cards .tile{min-height:0;padding:8px 4px}.cards .tile img{width:56px;height:56px} }
+body.kbd .bmain{padding:8px var(--pad)}
+/* tab bar stays on screen (N4) */
+.navw{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:0 calc(-1 * var(--pad));padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom,0px))}.navw .nav{margin-top:0}
+@media (max-height:760px){ .tile{min-height:96px;padding:10px 8px 12px}.tile img{width:72px;height:72px}.tiles.three .tile img{width:60px;height:60px} .deafc{padding:14px;margin-top:6px} }
+/* pressed primary waits for the next screen (#47) */
+.btn.pend .ico,.btn.pend .bimg{display:none}.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}
+/* a reminder file was made: the button turns into its done state in place (N7) */
+.savedst{display:flex;align-items:center;gap:10px;justify-content:center;min-height:48px;border-radius:var(--r-btn);background:var(--check-soft);color:var(--on-check);font-weight:600;font-size:15px;padding:6px 16px}
+.langm{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:#404040;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
+.handover{display:flex;align-items:center;gap:12px;color:var(--primary);font-weight:600;font-size:15px}
+.govs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:236px;overflow:auto;padding:2px}.govs .btn{min-height:44px;padding:4px 6px;font-size:15px;background:#fff}.govs .btn.on{outline:3px solid var(--primary);outline-offset:-3px;color:var(--primary)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ic{width:20px;height:20px;display:inline-block;vertical-align:middle}
 .ico{display:inline-block;vertical-align:middle;flex:none}
@@ -193,12 +213,12 @@ const AR = {
  "Your card is damaged: tap this":"بطاقتك تالفة: دوس هنا","Your card is lost: tap this":"بطاقتك ضايعة: دوس هنا","Done? Show Maak your screen.":"خلصت؟ ورّي معاك الشاشة.",
  "Maak picked this from your card check":"معاك اختار ده من فحص البطاقة","Open Digital Egypt":"افتح مصر الرقمية",
  "Back? Show me.":"رجعت؟ ورّيني.","Share a screenshot.":"ابعت صورة الشاشة.","Share screenshot":"ابعت صورة الشاشة","Maak read your screenshot":"معاك قرا صورة الشاشة",
- "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","Sign it":"اعمل الإشارة","Sign your answer":"رد بالإشارة","Getting the sign reader ready…":"بجهّز قراءة الإشارة…","The video stays on this phone.":"الفيديو بيفضل على الموبايل ده.","You signed":"إشارتك","Sign again":"اعمل الإشارة تاني","Use this":"تمام كده","Send to staff":"ابعت للموظف","Not sure. Pick one.":"مش متأكد. اختار واحدة.","Did you mean?":"قصدك؟","None of these. Sign again":"ولا واحدة. اعمل الإشارة تاني","Raise your hands and sign.":"ارفع إيدك واعمل الإشارة.","Reading your sign…":"بقرا إشارتك…","Camera is off here.":"الكاميرا مقفولة هنا.","Sign reader did not load.":"قراءة الإشارة ماشتغلتش.","Allow the camera, or tap your answer instead.":"افتح الكاميرا، أو اختار ردك بلمسة.","Check the internet, or tap your answer instead.":"شوف النت، أو اختار ردك بلمسة.","Tap instead":"اختار بلمسة","Maak read:":"معاك قرا:","Pick with a tap.":"اختار بلمسة.","Need a police report?":"محتاج محضر؟","Police report?":"محضر؟","Only if asked.":"لو طلبوه بس.","Digital Egypt lists no papers. Some offices ask.":"مصر الرقمية مش طالبة ورق. بعض المكاتب بتطلب.","Fee appears before you pay":"الرسوم بتظهر قبل ما تدفع","Digital Egypt shows the total, with delivery":"مصر الرقمية بتوريك الإجمالي مع التوصيل","Check the total, then pay.":"راجع الإجمالي، وبعدين ادفع.","Staff types a reply":"الموظف يكتب الرد","Type your reply.":"اكتب ردك.","Send":"ابعت","Staff said.":"الموظف قال.","In pictures.":"بالصور.","Reading the reply.":"بقرا الرد.","Maak is reading the reply…":"معاك بيقرا الرد…","Maak turned the reply into pictures":"معاك حوّل الرد لصور","Maak could not read it now. This is what the staff wrote.":"معاك ماقدرش يقراه دلوقتي. ده اللي الموظف كتبه.","Next question":"السؤال اللي بعده","Staff types again":"الموظف يكتب تاني","Your answer":"ردّك","Type something first":"اكتب حاجة الأول","What Maak checked":"معاك راجع إيه","Your registry visit.":"زيارة السجل المدني.","Your police visit.":"زيارة القسم.","steps.":"خطوات.","Bring":"هات معاك","Fee":"الرسوم","Ask the fee at the desk":"اسأل عن الرسوم عند الشباك","Remind me":"فكّرني","I'm at the counter":"أنا عند الشباك","For the staff.":"للموظف.","Show this screen.":"ورّيله الشاشة دي.","Next sentence":"الجملة اللي بعدها","Done":"خلصت","of":"من","Maak checked Civil Registry facts":"معاك راجع معلومات السجل المدني","Plan from Maak's saved rules.":"الخطة من القواعد المحفوظة.","Old ID card":"البطاقة القديمة","Police report number":"رقم المحضر","Reminder added for tomorrow 9:00. Change it in your calendar.":"اتضاف تذكير بكرة ٩ الصبح. غيّره من التقويم.","Maak is making your visit plan…":"معاك بيجهّز خطة الزيارة…","This is the front.":"دي الوش.","Photo the back.":"صوّر الضهر.","Hard to read.":"مش واضحة.","Photo the back again.":"صوّر الضهر تاني.","Maak needs the date on the back":"معاك محتاج التاريخ اللي على الضهر","Type the year instead":"أو اكتب السنة","Wait.":"استنى.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
+ "Share another screenshot":"ابعت صورة تانية","Reading your screenshot.":"بقرا صورة الشاشة.","You picked:":"اخترت:","Got it.":"تمام.","Sign it":"قولها بالإشارة","Sign your answer":"رد بالإشارة","Getting the sign reader ready…":"بجهّز قراءة الإشارة…","The video stays on this phone.":"الفيديو بيفضل على الموبايل ده.","You signed":"إشارتك","Sign again":"قولها تاني","Use this":"تمام كده","Send to staff":"ابعت للموظف","Not sure. Pick one.":"مش متأكد. اختار واحدة.","Did you mean?":"قصدك؟","None of these. Sign again":"ولا واحدة. قولها تاني","Raise your hands and sign.":"ارفع إيدك واعمل الإشارة.","Reading your sign…":"بقرا إشارتك…","Camera is off here.":"الكاميرا مقفولة هنا.","Sign reader did not load.":"قراءة الإشارة ماشتغلتش.","Allow the camera, or tap your answer instead.":"افتح الكاميرا، أو اختار ردك بلمسة.","Check the internet, or tap your answer instead.":"شوف النت، أو اختار ردك بلمسة.","Tap instead":"اختار بلمسة","Maak read:":"معاك قرا:","Pick with a tap.":"اختار بلمسة.","Need a police report?":"محتاج محضر؟","Police report?":"محضر؟","Only if asked.":"لو طلبوه بس.","Digital Egypt lists no papers. Some offices ask.":"مصر الرقمية مش طالبة ورق. بعض المكاتب بتطلب.","Fee appears before you pay":"الرسوم بتظهر قبل ما تدفع","Digital Egypt shows the total, with delivery":"مصر الرقمية بتوريك الإجمالي مع التوصيل","Check the total, then pay.":"راجع الإجمالي، وبعدين ادفع.","Staff types a reply":"الموظف يكتب الرد","Type your reply.":"اكتب ردك.","Send":"ابعت","Staff said.":"الموظف قال.","In pictures.":"بالصور.","Reading the reply.":"بقرا الرد.","Maak is reading the reply…":"معاك بيقرا الرد…","Maak turned the reply into pictures":"معاك حوّل الرد لصور","Maak could not read it now. This is what the staff wrote.":"معاك ماقدرش يقراه دلوقتي. ده اللي الموظف كتبه.","Next question":"السؤال اللي بعده","Staff types again":"الموظف يكتب تاني","Your answer":"ردّك","Type something first":"اكتب حاجة الأول","What Maak checked":"معاك راجع إيه","Your registry visit.":"زيارة السجل المدني.","Your police visit.":"زيارة القسم.","steps.":"خطوات.","Bring":"هات معاك","Fee":"الرسوم","Ask the fee at the desk":"اسأل عن الرسوم عند الشباك","Remind me":"فكّرني","I'm at the counter":"أنا عند الشباك","For the staff.":"للموظف.","Show this screen.":"ورّيله الشاشة دي.","Next sentence":"الجملة اللي بعدها","Done":"خلصت","of":"من","Maak checked Civil Registry facts":"معاك راجع معلومات السجل المدني","Plan from Maak's saved rules.":"الخطة من القواعد المحفوظة.","Old ID card":"البطاقة القديمة","Police report number":"رقم المحضر","Reminder added for tomorrow 9:00. Change it in your calendar.":"اتضاف تذكير بكرة ٩ الصبح. غيّره من التقويم.","Maak is making your visit plan…":"معاك بيجهّز خطة الزيارة…","This is the front.":"دي الوش.","Photo the back.":"صوّر الضهر.","Hard to read.":"مش واضحة.","Photo the back again.":"صوّر الضهر تاني.","Maak needs the date on the back":"معاك محتاج التاريخ اللي على الضهر","Type the year instead":"أو اكتب السنة","Wait.":"استنى.","Maak read your screen.":"معاك قرا الشاشة.","Same as your card check":"زي ما معاك راجع بطاقتك","Not your case. Go back and tap the other one.":"ده مش طلبك. ارجع ودوس على التاني.",
  "Your job?":"شغلك؟","Pick a picture.":"اختار صورة.","Office":"مكتب","Crafts":"صنايعي","Student":"طالب","At home":"في البيت","Other":"تاني",
  "Your address.":"عنوانك.","One box at a time.":"خانة خانة.","Maak does not save your address":"معاك مش بيحفظ عنوانك","Show big":"كبّر","Copy":"انسخ","Copied":"اتنسخ",
  "Find this word in the list.":"دوّر على الكلمة دي في القايمة.","Tap Copy. Paste it on Digital Egypt.":"دوس انسخ. الصقها في مصر الرقمية.","Maak read this from your ID card":"معاك قرا ده من البطاقة",
  "Type it here":"اكتبها هنا","Next line":"الخانة اللي بعدها","Governorate":"المحافظة","District":"القسم / المركز","Street":"الشارع","Building":"رقم العمارة","Floor":"الدور","Apartment":"الشقة",
- "Sent.":"اتبعت.","Got your number.":"معايا رقمك.","Request number · from your screenshot":"رقم الطلب · من صورة الشاشة","Under review · Maak will tell you when to pay":"قيد المراجعة · معاك هيقولك إمتى تدفع",
+ "Sent.":"اتبعت.","Got your number.":"معايا رقمك.","Request number · from your screenshot":"رقم الطلب · من صورة الشاشة","Under review · Maak will tell you when to pay":"تحت المراجعة · معاك هيقولك إمتى تدفع",
  "Wrong? Type it":"غلط؟ اكتبه","Save":"احفظ","Type the number":"اكتب الرقم",
  "Time to pay.":"وقت الدفع.","You pay. Maak checks.":"إنت بتدفع. معاك بيراجع.","+ delivery, shown on Digital Egypt":"+ التوصيل، ظاهر في مصر الرقمية","Card":"كارت",
  "Your OK first":"موافقتك الأول","Maak opens the page. You pay. Maak never pays.":"معاك بيفتح الصفحة. إنت اللي بتدفع. معاك عمره ما بيدفع.","Open payment":"افتح الدفع",
@@ -209,7 +229,7 @@ const AR = {
  "Maak will remind you":"معاك هيفكّرك","Back to home":"للرئيسية","Add reminder":"ضيف تذكير",
  "Digital Egypt error.":"خطأ في مصر الرقمية.","Maak read it.":"معاك قراه.","Remind me in 10 min":"فكّرني بعد ١٠ دقايق",
  "Hard to read.":"صعب أقراها.","Try one more.":"جرّب واحدة تانية.","Take the whole screen. Don't crop.":"صوّر الشاشة كلها. ماتقصّش.","Wait until the page has loaded.":"استنى الصفحة تحمّل.","Maak could not read it":"معاك ماعرفش يقرا","Type it instead":"اكتبها بدل كده","Share again":"ابعت تاني",
- "No internet.":"مفيش نت.","Your work is saved.":"شغلك محفوظ.","Saved on this phone":"محفوظ على الموبايل","Your step, answers and request number":"خطوتك وإجاباتك ورقم الطلب","When you're back":"لما النت يرجع","Maak continues from the same step":"معاك يكمّل من نفس الخطوة","Waiting for internet…":"مستني النت…",
+ "No internet.":"مفيش نت.","Your work is saved.":"شغلك محفوظ.","Saved on this phone":"محفوظ على الموبايل","Your step, answers and request number":"خطوتك وإجاباتك ورقم الطلب","When you're back":"لما النت يرجع","Maak continues from the same step":"معاك بيكمّل من نفس الخطوة","Waiting for internet…":"مستني النت…",
  "Sign video for this screen is being recorded with deaf signers.":"فيديو الإشارة للشاشة دي بيتسجّل مع صم.","Close":"قفل","Need help now? Tap Interpreter.":"محتاج مساعدة دلوقتي؟ دوس مترجم.",
  "Interpreter call joins in the next build.":"مكالمة المترجم جاية في النسخة الجاية.","Sign reading joins in the next build.":"قراءة الإشارة جاية في النسخة الجاية.","Coming next.":"جاية قريب.",
  "Request number":"رقم الطلب","Maak reads the number from your screenshot":"معاك بيقرا الرقم من صورة الشاشة","Maak waits for your answer":"معاك مستني ردك","You said it did not go through":"قلت إن الدفع ماتمش","Maak saved your request number":"معاك حفظ رقم الطلب","Maak could not read the year":"معاك ماعرفش يقرا السنة",
@@ -217,8 +237,8 @@ const AR = {
  "Delete":"امسح",
  "Continue":"كمّل",
  "Step":"خطوة",
- "Old / expired":"قديمة / خلصت",
- "Maak checks the card age":"معاك يراجع عمر البطاقة",
+ "Old / expired":"قديمة / منتهية",
+ "Maak checks the card age":"معاك بيراجع عمر البطاقة",
  "Registry or online":"السجل المدني أو أونلاين",
  "Use saved plan now":"استخدم الخطة المحفوظة",
  "Maak is reading the photo…":"معاك بيقرا الصورة…",
@@ -280,7 +300,37 @@ const AR = {
  "Maak is not sure. Ask the staff to check.":"معاك مش متأكد. اسأل الموظف يراجع.",
  "Ask staff":"اسأل الموظف",
  "Next: Digital Egypt":"بعد كده: مصر الرقمية",
- "Tap your answer instead":"اختار ردك بلمسة"
+ "Tap your answer instead":"اختار ردك بلمسة",
+ // review round 2 (9 Dec)
+ "Calendar file saved":"ملف التقويم اتحفظ",
+ "Staff":"الموظف",
+ "Arabic from Maak":"بالعربي من معاك",
+ "English from Maak":"بالإنجليزي من معاك",
+ "Maak checks: home or registry":"معاك بيشوف: من البيت ولا السجل",
+ "Housewife":"ربة منزل",
+ "Not working":"مش بشتغل",
+ "Photo":"صورة",
+ "Report":"المحضر",
+ "Money":"فلوس",
+ "ID":"البطاقة",
+ "Year you typed:":"السنة اللي كتبتها:",
+ "Expired":"انتهت",
+ "Your card is still valid.":"بطاقتك لسه سارية.",
+ "Under 7 years: still valid":"أقل من ٧ سنين: لسه سارية",
+ "My card is damaged":"بطاقتي تالفة",
+ "Turn the phone to the staff":"لف الموبايل للموظف",
+ "Back to my sentences":"ارجع لجملي",
+ "Tap yours.":"دوس على محافظتك.",
+ "Or type it here":"أو اكتبها هنا",
+ "Open payment again":"افتح الدفع تاني",
+ "You paid.":"دفعت.",
+ "Paid.":"اتدفع.",
+ "Digital Egypt reviews it now.":"مصر الرقمية بتراجع الطلب.",
+ "Open Digital Egypt again":"افتح مصر الرقمية تاني",
+ "I'll pick it":"هختار بنفسي",
+ "Send it again":"ابعتها تاني",
+ "Check again":"شوف النت تاني",
+ "This is not a task in Maak yet. Pick with a tap.":"ده مش مشوار في معاك لسه. اختار بلمسة."
 };
 let LANG = 'en'; try{ LANG = localStorage.getItem('maakAppLang') || 'en' }catch(e){}
 const T = s => (LANG === 'ar' && AR[s]) ? AR[s] : s;
@@ -292,7 +342,7 @@ let S = Object.assign({}, S0); try{ Object.assign(S, JSON.parse(localStorage.get
 S.addr = {};   // older builds kept address lines here; the address now stays in memory only (ADDRV)
 const save = () => { try{ localStorage.setItem('maakApp', JSON.stringify(S)) }catch(e){} };
 // errand screens: Home offers "Continue" to the last one until the errand is done
-const FLOW = new Set(['kind','plan','card_photo','card_year','online','registry','visit','lost','portal','screen_ok','self_pick','job','address','request','pay','pay_check','pay_fail','error','unclear','cant_check']);
+const FLOW = new Set(['kind','plan','card_photo','card_year','online','still_valid','registry','visit','lost','portal','screen_ok','self_pick','job','address','request','pay','pay_check','pay_fail','error','unclear','cant_check']);
 let note = null;     // screen that shows "Open the file to add it to your calendar" after a reminder download
 let uiErr = null;    // inline error next to a control, kept until the next tap
 let ADDRV = {};      // address lines: memory only, never saved on the phone
@@ -348,6 +398,10 @@ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   nosig:'<path d="M4.5 9.5a11 11 0 0 1 15 0M7.5 12.8a6.5 6.5 0 0 1 9 0"/><path d="M12 17h.01"/><path d="M4 4l16 16"/>',
   q:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4"/><path d="M12 17.5h.01"/>',
+  // 9 Dec (review round 2): one icon per action
+  calok:'<path d="M6 5H18C19.1 5 20 5.9 20 7V18C20 19.1 19.1 20 18 20H6C4.9 20 4 19.1 4 18V7C4 5.9 4.9 5 6 5Z"/><path d="M8 3V7M16 3V7M4 10H20M9 15l2 2 4-4"/>',
+  counter:'<rect x="5" y="3.5" width="14" height="9" rx="1.5"/><path d="M2.5 13.5h19M6 13.5V20M18 13.5V20"/><circle cx="12" cy="7" r="1.4"/>',
+  swap:'<path d="M7 7h11M15 4l3 3-3 3M17 17H6M9 14l-3 3 3 3"/>',
   camoff:'<path d="M7 7H5.5C4.67 7 4 7.67 4 8.5v9c0 .83.67 1.5 1.5 1.5h12.5M10 5h4.5L16 7h2.5c.83 0 1.5.67 1.5 1.5V16"/><path d="M10 10.3a3.5 3.5 0 0 0 4.7 4.7"/><path d="M4 4l16 16"/>',
   head:'<path d="M4 14V12C4 9.87827 4.84285 7.84344 6.34315 6.34315C7.84344 4.84285 9.87827 4 12 4C14.1217 4 16.1566 4.84285 17.6569 6.34315C19.1571 7.84344 20 9.87827 20 12V14"/><path d="M4.5 14H5.5C6.32843 14 7 14.6716 7 15.5V18.5C7 19.3284 6.32843 20 5.5 20H4.5C3.67157 20 3 19.3284 3 18.5V15.5C3 14.6716 3.67157 14 4.5 14Z"/><path d="M18.5 14H19.5C20.3284 14 21 14.6716 21 15.5V18.5C21 19.3284 20.3284 20 19.5 20H18.5C17.6716 20 17 19.3284 17 18.5V15.5C17 14.6716 17.6716 14 18.5 14Z"/>'
 };
@@ -374,16 +428,22 @@ const tag = (k, a) => { const [ic, en, ar, kind] = TAGS[k]; const inner = `${ico
   return a ? `<button class="status tag ${kind} tap" data-a="${a}">${inner}<span class="more">${ico('right', 14)}</span></button>` : `<div class="status tag ${kind}" role="status">${inner}</div>`; };
 // every button: a leading 20 px line icon, or the arrow for "Next" steps, so it reads with the text hidden
 const icn = k => !k ? '' : k === 'staff' ? TABI.staff(false, 20) : ico(k, 20);
-const btn = (cls, b) => `<button class="btn ${cls}" data-a="${b.a}"${b.dis ? ' aria-disabled="true"' : ''}>${b.img ? `<img class="bimg" src="art/still/${b.img}.svg?v=${ART_V}" alt="">` : icn(b.ic)}<span>${esc(T(b.l))}</span>${b.next ? arr : ''}</button>`;
-const bottom = ({st, sec, main, interp = true}) => { const secs = (Array.isArray(sec) ? sec : [sec]).filter(Boolean);
-  return `<div class="grow"></div><div class="bottom">${st ? (st.k ? tag(st.k, st.a) : stat(st.t, st.busy, st.a)) : ''}${secs.map(s => btn('s wide', s)).join('')}${interp || main ? `<div class="row">${interp ? `<button class="btn s stf" data-a="show_staff">${TABI.staff(false, 24)}<span>${esc(T('Show staff'))}</span></button>` : ''}${main ? btn('p', main) : ''}</div>` : ''}</div>`; };
+const btn = (cls, b) => b.saved ? savedSt() : `<button class="btn ${cls}" data-a="${b.a}"${b.dis ? ' aria-disabled="true"' : ''}>${b.img ? `<img class="bimg" src="art/still/${b.img}.svg?v=${ART_V}" alt="">` : icn(b.ic)}<span>${esc(T(b.l))}</span>${b.next ? arr : ''}</button>`;
+// after "Remind me": the button itself turns into "Calendar file saved", with the hint under it, where the customer is looking
+const savedSt = () => `<div class="savedst" role="status">${ico('calok', 24)}<span>${esc(T('Calendar file saved'))}</span></div><div class="hint" style="text-align:center">${esc(T('Open the file to add it to your calendar.'))}</div>`;
+/* Action area. Tall screens: status, secondaries and the main row stay pinned at the bottom. Short screens (under 700 px) and
+   keyboard open: only the main row is pinned, the rest scrolls with the page, so keys and replies are never covered. */
+const bottom = ({st, sec, main, interp = true, free = false}) => { const secs = (Array.isArray(sec) ? sec : [sec]).filter(Boolean);
+  return `<div class="grow"></div><div class="bottom${free ? ' free' : ''}">${st ? (st.k ? tag(st.k, st.a) : stat(st.t, st.busy, st.a)) : ''}${secs.map(s => btn('s wide', s)).join('')}<div class="bmain">${interp || main ? `<div class="row">${interp ? `<button class="btn s stf" data-a="show_staff" aria-label="${esc(T('Show staff'))}">${TABI.staff(false, 24)}<span>${esc(T('Staff'))}</span></button>` : ''}${main ? btn('p', main) : ''}</div>` : ''}</div></div>`; };
 const TABI = {
   home: (on, z = 24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.9L12 4l8 6.9V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="${on ? '#FDE6D0' : 'none'}"/>${on ? '<path d="M9.5 20v-5h5v5" fill="#F4C096"/>' : ''}</svg>`,
   visits: (on, z = 24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" fill="${on ? '#FDE6D0' : 'none'}"/>${on ? '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3H4z" fill="#F4C096"/>' : '<path d="M4 10h16"/>'}<path d="M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>`,
   staff: (on, z = 24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="4" width="7.4" height="15" rx="1.8" fill="${on ? '#FDE6D0' : 'none'}"/><path d="M4.3 8.5h2.4M4.3 11.2h2.4"/><path d="M10.8 12h3.4M12.8 10.4l1.6 1.6-1.6 1.6"/><circle cx="19" cy="8.4" r="2.3" fill="${on ? '#F4C096' : 'none'}"/><path d="M15.6 19.5c0-2.8 1.5-4.6 3.4-4.6s3.4 1.8 3.4 4.6"/></svg>`};
-const nav = on => `<nav class="nav">${[['Home','home','tab_home'],['Visits','visits','tab_visits'],['Show staff','staff','tab_staff']].map(([n, k, a], i) => `<button class="${i === on ? 'on' : ''}" data-a="${a}"${i === on ? ' aria-current="page"' : ''}>${TABI[k](i === on)}${esc(T(n))}</button>`).join('')}</nav>`;
+const nav = on => `<div class="navw"><nav class="nav">${[['Home','home','tab_home'],['Visits','visits','tab_visits'],['Show staff','staff','tab_staff']].map(([n, k, a], i) => `<button class="${i === on ? 'on' : ''}" data-a="${a}"${i === on ? ' aria-current="page"' : ''}>${TABI[k](i === on)}${esc(T(n))}</button>`).join('')}</nav></div>`;
 const vt = () => S.visit && S.visit.kind === 'general' ? 'At the counter' : 'ID card';
-const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><span class="n">${num(i)}</span><span class="pic">${art(pic)}</span><span><div class="tx">${esc(t)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span></div>`;
+// a step: big number, its own picture ('staff' = the hand-over picture), and the text (bdi: a text in the other language keeps its own direction)
+const pics = n => n === 'staff' ? TABI.staff(true, 56) : art(n);
+const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><span class="n">${num(i)}</span><span class="pic">${pics(pic)}</span><span><div class="tx"><bdi>${esc(t)}</bdi></div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span></div>`;
 const skel = n => Array.from({length:n}, () => `<div class="step sk"><span class="n"></span><span class="pic"></span><span class="skl"></span></div>`).join('');
 const chk = (state, html) => `<div class="chk ${state}"><span class="b">${state === 'ok' ? ico('check', 14) : state === 'bad' ? ico('x', 14) : ''}</span><span>${html}</span></div>`;
 // the screen's main picture; a small badge marks errors (x), doubt (?) and no internet, so they read with the text hidden
@@ -391,11 +451,10 @@ const BADGE = {x:'x', q:'q', net:'nosig', ok:'check'};
 const pic = (n, badge, cls = '') => `<div class="pic-c ${cls}"><span class="pw">${artMove(n)}${badge ? `<span class="pb ${badge}" aria-hidden="true">${ico(BADGE[badge], 22, 2.4)}</span>` : ''}</span></div>`;
 // "This is the front": the front crossed out, then the back with a tick (Wael 8 Dec: card back picture)
 const frontBack = () => `<div class="pic-c pair"><span class="pw">${art('idzoom')}<span class="pb x" aria-hidden="true">${ico('x', 22, 2.4)}</span></span><span class="parr">${ico('right', 28)}</span><span class="pw">${artMove('cardback')}<span class="pb ok" aria-hidden="true">${ico('check', 22, 2.4)}</span></span></div>`;
-const noteRow = () => `<div class="it" role="status">${art('calendar')}<div>${esc(T('Open the file to add it to your calendar.'))}</div></div>`;
 const svgBack = ico('back', 20).replace('class="ico"', 'class="ic ico"');
 const svgPlay = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.52636 6.44489C8.86016 6.03248 8 6.51164 8 7.29515V16.7048C8 17.4884 8.86016 17.9675 9.52635 17.5551L17.1265 12.8503C17.758 12.4593 17.758 11.5407 17.1265 11.1497L9.52636 6.44489Z" fill="#fff"/></svg>';
 /* Online path progress (top bar): the plan's steps as pictures, current one marked. card · form · delivery · pay */
-const SEG = {card_photo:0, reading_card:0, card_year:0, checking:0, online:0, portal:1, screen_ok:1, self_pick:1, job:1, address:2, request:2, pay:3, pay_check:3, pay_fail:3, done:4};
+const SEG = {card_photo:0, reading_card:0, card_year:0, checking:0, online:0, still_valid:0, portal:1, screen_ok:1, self_pick:1, job:1, address:2, request:2, pay:3, pay_check:3, pay_fail:3, done:4};
 const RF = {card:0, pick:1, request:2, receipt:3};
 function segOf(scr){ if (!S.kind) return null;
   let i = SEG[scr]; if (i === undefined && ['reading_screen','error','unclear','cant_check'].includes(scr)) i = RF[S.readFor || 'pick'];
@@ -404,7 +463,7 @@ function segOf(scr){ if (!S.kind) return null;
   if (S.kind === 'lost'){ if (i === 0) return null; i--; }
   return {i: Math.min(i, pics.length), n: pics.length, pics}; }
 function progressBar(){ const g = segOf(S.scr); if (!g) return '';
-  return `<div class="pbar" role="img" aria-label="${esc(T('Step') + ' ' + num(Math.min(g.i + 1, g.n)) + ' ' + T('of') + ' ' + num(g.n))}">${g.pics.map((p, k) => `<span class="${k < g.i ? 'done' : k === g.i ? 'on' : ''}">${art(p)}<i></i></span>`).join('')}</div>`; }
+  return `<div class="pbar" role="img" aria-label="${esc(T('Step') + ' ' + num(Math.min(g.i + 1, g.n)) + ' ' + T('of') + ' ' + num(g.n))}">${g.pics.map((p, k) => `<span class="${k < g.i ? 'done' : k === g.i ? 'on' : ''}">${art(p)}<b>${num(k + 1)}</b><i></i></span>`).join('')}</div>`; }
 const topbar = (title) => { const pb = progressBar(); return `<div class="top"><button class="iconbtn" data-a="back" aria-label="${esc(T('Back'))}">${svgBack}</button>${pb || `<span class="t">${esc(T(title))}</span>`}${langBtn()}</div>`; };
 const langBtn = () => LANG === 'ar' ? `<button class="lang" data-a="lang" lang="en">English</button>` : `<button class="lang" data-a="lang" lang="ar">عربي</button>`;
 const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span>${l2 ? `<span class="l2">${esc(T(l2))}</span>` : ''}</h1>`;
@@ -500,34 +559,66 @@ function decide(){
   if (S.kind === 'lost') return 'lost';
   const age = YEAR - S.year;
   if (age >= 7) return 'registry';   // Wael 7 Dec: 7+ years or expired = desk visit at any age
+  if (S.kind === 'old') return 'still_valid';   // under 7 years the card is still valid: nothing to replace (review N11)
   return 'online';
 }
 
 /* ---------- screens ---------- */
 const FALLBACK = {
-  damaged: [['cardback','Photo the back'],['form','Fill the form'],['house','Home delivery'],['pay','Pay the fee']],
+  damaged: [['cardback','Photo the back'],['calendar','Maak checks: home or registry'],['pay','Pay the fee']],
   lost:    [['form','Apply on Digital Egypt'],['house','Home delivery'],['pay','Pay the fee']],
   old:     [['cardback','Photo the back'],['calendar','Maak checks the card age'],['registry','Registry or online']]};
-const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, text:T(t)}));
+const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, key:t, text:T(t)}));
 const STAFF_QUICK = ['هات البطاقة القديمة', 'هات صورة شخصية حديثة', 'ادفع الرسوم في الشباك', 'استنى دورك شوية', 'تعالى بكرة', 'خلصنا، كده تمام'];
 const CARDPIC = {payments:'pay', event:'calendar', schedule:'calendar', badge:'id', id_card:'id', description:'form', edit_document:'form', location_on:'registry', storefront:'registry', hourglass_top:'chair', photo_camera:'idzoom', home:'house', local_hospital:'hospital', medication:'medicine', account_balance:'bank', receipt_long:'receipt', inventory_2:'box', local_police:'roomsign', credit_card:'id', person:'id', task_alt:'form', check_circle:'form'};
 const firstDate = v => { const m = String(v || '').match(/\d{4}(?:[\/\-.]\d{1,2}){0,2}|\d{1,2}(?:[\/\-.]\d{1,2})?[\/\-.]\d{4}/); return m ? m[0] : String(v || ''); };
 const ICONMAP = {badge:'id', credit_card:'id', credit_card_off:'id', id_card:'id', local_police:'roomsign', photo_camera:'idzoom', receipt_long:'receipt', payments:'pay', home:'house', description:'form', edit_document:'form', event:'calendar', schedule:'calendar', location_on:'registry', storefront:'registry', task_alt:'form', person:'id', call:'phone', password:'phone', support_agent:'phone', account_balance:'bank', local_hospital:'hospital', medication:'medicine', hourglass_top:'chair', inventory_2:'box', school:'book'};
-// the step's own words pick the picture first (the agent often gives every step the same icon); the icon is the backup
-const STEPWORDS = [[/police|شرطة|قسم|محضر/i,'roomsign'],[/\bpay\b|fee|ادفع|رسوم|الدفع/i,'pay'],[/photo|صورة/i,'idzoom'],[/tomorrow|when|what time|\bday\b|date|بكرة|امتى|إمتى|الساعة|يوم/i,'calendar'],[/deliver|address|home|توصيل|عنوان|البيت/i,'house'],[/portal|online|digital egypt|website|sign in|log in|account|app\b|call|اتصل|البوابة|مصر الرقمية|الموقع|حسابك|سجّل|سجل الدخول/i,'phone'],[/wait|turn|queue|استنى|انتظر|دور/i,'chair'],[/office|registry|branch|مكتب|السجل المدني|الفرع/i,'registry'],[/form|fill|استمارة|نموذج|املا/i,'form'],[/\bid\b|card|بطاقة/i,'id']];
-const stepPic = (icon, text) => { const hit = STEPWORDS.find(w => w[0].test(String(text || ''))); return hit ? hit[1] : (ICONMAP[icon] || 'form'); };
+/* Pictures (review round 2, N1). The step's own words pick the picture (the agent often gives every step the same icon); the icon
+   is the backup. Each idea lists its pictures best first, and on one screen no picture is used twice: when the best one is taken,
+   the next one is used. Pictures with their own shape come first (registry, house, chair, coins, calendar, door). */
+const CONCEPTS = [
+  [/police|شرطة|قسم|محضر/i, ['roomsign','receipt']],
+  [/\bpay\b|fee|money|ادفع|رسوم|الدفع|فلوس/i, ['pay','receipt','bank']],
+  [/paper|document|ورق|أوراق|مستند/i, ['form','book']],
+  [/photo|صورة|صوره/i, ['video','idzoom']],
+  [/tomorrow|when|what time|\bday\b|date|بكرة|امتى|إمتى|الساعة|يوم|ميعاد/i, ['calendar']],
+  [/deliver|address|home|توصيل|عنوان|البيت/i, ['house','box']],
+  [/portal|online|digital egypt|website|sign in|log in|account|\bapp\b|call|اتصل|البوابة|مصر الرقمية|الموقع|حسابك|سجّل|سجل الدخول|أونلاين/i, ['phone','phone-burst']],
+  [/wait|turn|queue|ticket|استنى|انتظر|دورك|دور |تذكرة/i, ['chair','ticket']],
+  [/office|registry|branch|window|counter|مكتب|السجل المدني|الفرع|شباك/i, ['registry','roomsign']],
+  [/form|fill|استمارة|نموذج|املا/i, ['form','book']],
+  [/\bsay\b|\btell\b|\bask\b|staff|قول |اسأل|الموظف/i, ['staff']],
+  [/\bid\b|card|بطاقة/i, ['id','cardback','idzoom']]];
+const candidates = (text, icon) => { const t = String(text || ''); const c = [];
+  CONCEPTS.forEach(([re, ps]) => { if (re.test(t)) ps.forEach(p => c.includes(p) || c.push(p)); });
+  [ICONMAP[icon] || 'form', 'form', 'other', 'book', 'more'].forEach(p => c.includes(p) || c.push(p)); return c; };
+// items: [{text, icon, pic}] -> one picture each, none twice on the screen (used: pictures already on the screen)
+function assign(items, used = new Set()){ return items.map(it => { const c = (it.pic ? [it.pic] : []).concat(candidates(it.text, it.icon));
+  const p = c.find(x => !used.has(x)) || c[0]; used.add(p); return p; }); }
+const stepPic = (icon, text) => candidates(text, icon)[0];
+/* Language of agent text. Saved steps have a key and are translated. Agent text comes in the language it was asked in; the Arabic
+   copy asked at the same time (visit, staff reply) is shown in Arabic mode. Without a copy the text is shown as it came, marked
+   "English from Maak", and Maak is not asked again (owner decision 42 pending). */
+const isAr = t => /[\u0600-\u06FF]/.test(String(t || ''));
+const langMark = from => `<div class="langm" role="note">${ico('globe', 20)}<span>${esc(T(from === 'ar' ? 'Arabic from Maak' : 'English from Maak'))}</span></div>`;
+function stepsView(list, from, alt){ let other = false;
+  const texts = list.map((s, i) => { if (s.key) return T(s.key); if (from === LANG) return s.text; if (alt && alt[i]) return alt[i]; other = true; return s.text; });
+  const shown = assign(list.map((s, i) => ({text: s.key || (s.text + ' ' + texts[i]), icon: s.icon, pic: s.key ? s.pic : null})));
+  return {texts, pics: shown, other}; }
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
 const LIST_FIELDS = new Set(['Governorate','District']);
+// the 27 governorates as Digital Egypt lists them: tap one instead of typing it
+const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
 
 const KINDS = [['damaged','damaged','Damaged'], ['lost','lost','Lost'], ['old','calendar','Old / expired']];   // Wael 8 Dec: "Old / expired" tile (one entry, removable)
-const JOBS = [['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','At home'],['other','Other']];
-const JOBAR = {Office:'موظف', Crafts:'حِرَفي', Student:'طالب', 'At home':'ربة منزل / لا يعمل'};   // the job word as written on Egyptian papers
-const LASTPIC = {kind:'id', plan:'form', card_photo:'idzoom', card_year:'idzoom', online:'phone', registry:'registry', visit:'registry', lost:'lost', portal:'phone', screen_ok:'phone', self_pick:'phone', job:'briefcase', address:'house', request:'receipt', pay:'pay', pay_check:'pay', pay_fail:'pay', error:'phone', unclear:'phone', cant_check:'phone'};
+const JOBS = [['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','Housewife'],['chair','Not working'],['other','Other']];
+const JOBAR = {Office:'موظف', Crafts:'حِرَفي', Student:'طالب', Housewife:'ربة منزل', 'Not working':'لا يعمل'};   // the job word as written on Egyptian papers, one word per tile
+const LASTPIC = {kind:'id', plan:'form', card_photo:'cardback', card_year:'cardback', online:'phone', still_valid:'calendar', registry:'registry', visit:'registry', lost:'lost', portal:'phone', screen_ok:'phone', self_pick:'phone', job:'briefcase', address:'house', request:'ticket', pay:'pay', pay_check:'pay', pay_fail:'pay', error:'phone', unclear:'phone', cant_check:'phone'};
 // Bring items as a picture + a short label
-const BRINGWORD = [[/photo|صورة/i,'New photo'],[/report|محضر/i,'Report number'],[/fee|money|pay|رسوم|فلوس/i,'Fee money'],[/\bid\b|card|بطاقة/i,'Old card']];
+const BRINGWORD = [[/photo|صورة/i,'Photo'],[/report|محضر/i,'Report'],[/fee|money|pay|رسوم|فلوس/i,'Money'],[/\bid\b|card|بطاقة/i,'ID']];
 const bringShort = b => { const hit = BRINGWORD.find(w => w[0].test(String(b || ''))); return hit ? T(hit[1]) : b; };
 // what to offer when a screenshot can't be read: the customer can always go on without Maak's read
-const SELF = {pick:{a:'self_pick_go', l:"I'll pick it myself", ic:'pickbox'}, request:{a:'req_type', l:'Type the number', ic:'keypad'}, receipt:{a:'to_pay_check', l:'Pick it myself', ic:'pickbox'}};
+const SELF = {pick:{a:'self_pick_go', l:"I'll pick it", ic:'pickbox'}, request:{a:'req_type', l:'Type the number', ic:'keypad'}, receipt:{a:'to_pay_check', l:"I'll pick it", ic:'pickbox'}};
 const want = () => S.kind === 'lost' ? 'Lost card' : 'Damaged card';
 
 const screens = {
@@ -554,15 +645,16 @@ const screens = {
  staff_card: () => `${S.hist.length ? topbar('Show staff') : `<div class="top"><span class="brand">Maak</span>${langBtn()}</div>`}
   <span class="forstaff">${esc(T('Show this to the staff'))}</span>
   <div class="deafc"><div class="dico">${TABI.staff(true, 88)}</div><div class="ar1" lang="ar" dir="rtl">أنا مش بسمع.</div><div class="ar2" lang="ar" dir="rtl">من فضلك اكتب على الموبايل ده، أو شاور.</div><div class="en" lang="en" dir="ltr">I can't hear. Please type on this phone, or point.</div></div>
-  ${bottom({sec:{a:'free_sign', l:'Sign it', ic:'hand'}, main:{a:'free_type', l:'Staff types', ic:'pen'}, interp:false})}
+  <div class="grow"></div><div class="bottom free"><div class="bmain"><div class="row">${btn('s', {a:'free_sign', l:'Sign it', ic:'hand'})}${btn('p', {a:'free_type', l:'Staff types', ic:'pen'})}</div></div></div>
   ${nav(2)}`,
 
  plan: () => { const busy = !S.plan; const steps = S.plan || [];
   // while Maak is planning: a skeleton, never steps that may change under the customer
+  const sv = busy ? null : stepsView(steps, S.planFrom === 'agent' ? (S.planLang || 'en') : LANG, null);
   return `${topbar('ID card')}${head('Your plan.', busy ? 'One moment.' : (LANG === 'ar' ? num(steps.length) + ' خطوات.' : steps.length + ' steps.'))}${chip()}
    ${busy ? `<div class="steps" aria-hidden="true">${skel(3)}</div>`
-     : `<div class="steps${steps.length > 4 ? ' tight' : ''}">${steps.map((s, i) => step(i + 1, s.pic, s.text, i === 0)).join('')}</div>${S.planLog && S.planLog.length ? tag('rule', 'checks_plan') : tag(S.planFrom === 'agent' ? 'rule' : 'saved')}`}
-   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : null,
+     : `${sv.other ? langMark(S.planLang) : ''}<div class="steps${steps.length > 4 ? ' tight' : ''}">${steps.map((s, i) => step(i + 1, sv.pics[i], sv.texts[i], i === 0)).join('')}</div>${S.planLog && S.planLog.length ? tag('rule', 'checks_plan') : tag(S.planFrom === 'agent' ? 'rule' : 'saved')}`}
+   ${bottom({st: busy ? {t:'Maak is making your plan…', busy:true} : null, interp: !busy,
      sec: busy ? (planSlow ? {a:'use_saved_plan', l:'Use saved plan now', ic:'rule'} : null) : S.kind === 'lost' ? {a:'lost', l:'Need a police report?', ic:'help'} : null,
      main:{a:'plan_go', l:'Start step 1', next:true, dis:busy}})}`; },
 
@@ -580,7 +672,7 @@ const screens = {
   if (!y && S.readFail && S.readFor === 'card')   // the agent could not be reached: say so, offer the same photo again or typing
    return `${topbar('ID card')}${head("Maak can't read photos now.", 'Type the year, or try again.')}${chip()}
     ${pic('cardback', 'net')}${tag('net')}
-    ${bottom({sec:{a:'year_type', l:'Type the year instead', ic:'keypad'}, main:{a:'retry_read', l:'Try again', ic:'refresh'}})}`;
+    ${bottom({sec:{a:'year_type', l:'Type the year instead', ic:'keypad'}, main:{a:'retry_read', l:'Send it again', ic:'refresh'}})}`;
   if (!y && S.read && S.readFor === 'card')   // photo did not give a date: ask for the back again, typing is the fallback
    return `${topbar('ID card')}${head(S.sawFront ? 'This is the front.' : 'Hard to read.', S.sawFront ? 'Photo the back.' : 'Photo the back again.')}${chip()}
     ${S.sawFront ? frontBack() : pic('cardback', 'q')}
@@ -589,14 +681,14 @@ const screens = {
   const exp = y && S.yearFrom === 'photo_expiry', k4 = (S._kyear || '').length === 4;
   return `${topbar('ID card')}${head('Your card.', y ? `${T('Issued:')} ${num(y)}?` : T('Type the year'))}${chip()}
    ${y ? `${pic('idzoom', '', 'sm')}<div class="card" style="text-align:center">${exp
-      ? `<div class="lbl">${esc(T('Expires'))}</div><div class="big">${num(S.yearExp || y + 7)}</div><div class="lbl">${esc(T('Maak worked this out: issued about'))} ${num(y)}</div>`
+      ? `<div class="lbl">${esc(T((S.yearExp || y + 7) < YEAR ? 'Expired' : 'Expires'))}</div><div class="big">${num(S.yearExp || y + 7)}</div><div class="lbl">${esc(T('Maak worked this out: issued about'))} ${num(y)}</div>`
       : `<div class="lbl">${esc(T('Issue year'))}</div><div class="big">${num(y)}</div>${S.yearSeen ? `<div class="lbl">${esc(T('On card:'))} <span dir="ltr">${esc(LANG === 'ar' ? num(S.yearSeen) : S.yearSeen)}</span></div>` : ''}`}</div>
       ${S.yearFrom === 'photo_issue' ? tag('card') : exp ? tag('unsure', 'check_it') : ''}` : keypad('year')}
    ${bottom({sec: y ? {a:'year_type', l:'No, type the year', ic:'keypad'} : {a:'photo_card', l:'Photo the back', ic:'camera'}, main:{a:'year_ok', l:'Yes, that is right', ic:'check', dis: !y && !k4}})}`; },
 
  checking: () => { const age = YEAR - S.year;
   return `${topbar('ID card')}${head('One moment.', 'Checking the rules.')}${chip()}${pic('idzoom', '', 'sm')}
-   <div class="checks">${chk('ok', `${esc(T('Card year read:'))} ${num(S.year)}`)}${chk('ok', `${esc(T('7-year rule:'))} ${esc(T('card is'))} ${num(age)} ${esc(T('years old'))}`)}${chk('wait', esc(T('Updating your plan…')))}</div>${tag('reg')}
+   <div class="checks">${chk('ok', `${esc(T(S.yearFrom === 'typed' ? 'Year you typed:' : 'Card year read:'))} ${num(S.year)}`)}${chk('ok', `${esc(T('7-year rule:'))} ${esc(T('card is'))} ${num(age)} ${esc(T('years old'))}`)}</div>${tag('reg')}
    ${bottom({interp:false})}`; },
 
  online: () => { const age = YEAR - S.year;
@@ -604,24 +696,35 @@ const screens = {
   <div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Under 7 years: no new photo needed'))}</div></div></div></div>${tag('reg')}
   ${bottom({main:{a:'portal', l:'Next: Digital Egypt', next:true}})}`; },
 
+ // Old / expired, under 7 years: the card is still valid. Nothing to replace; a damaged card can still go on (N11)
+ still_valid: () => { const age = YEAR - S.year;
+  return `${topbar('ID card')}${head('Good news.', 'Your card is still valid.')}${chip()}${pic('calendar', 'ok', 'sm')}
+  <div class="info"><div class="it">${art('id')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Under 7 years: still valid'))}</div></div></div></div>${tag('reg')}
+  ${bottom({sec:{a:'k_damaged_go', l:'My card is damaged', img:'damaged'}, main:{a:'reset', l:'Back to home', ic:'home'}})}`; },
+
  registry: () => { const age = S.year ? YEAR - S.year : null;
   return `${topbar('ID card')}${head('New photo needed.', 'Visit the registry.')}${chip()}
   ${age !== null ? `<div class="info"><div class="it">${art('calendar')}<div><div>${esc(T('Your card is'))} ${num(age)} ${esc(T('years old'))}</div><div class="sub">${esc(T('Over 7 years: new photo'))}</div></div></div></div>${tag('reg')}` : ''}
-  <div class="steps tight">${step(1, 'registry', T('Go to the registry'), true)}${step(2, 'damaged', T('Bring your old card'))}${step(3, 'idzoom', T('Photo at the desk'))}</div>
+  <div class="steps tight">${step(1, 'registry', T('Go to the registry'), true)}${step(2, 'id', T('Bring your old card'))}${step(3, 'video', T('Photo at the desk'))}</div>
   ${bottom({main:{a:'visit_reg', l:'Plan my visit', ic:'cal'}})}`; },
 
  visit: () => { const p = S.visit && S.visit.plan; const pol = S.visit && S.visit.kind === 'police';
   const steps = p ? p.steps : [];
+  let sv = null, bring = [], bpics = [], fee = '';
+  if (p){ const from = p.from === 'agent' ? (p.lang || 'en') : LANG, alt = from !== LANG && LANG === 'ar' && p.alt ? p.alt : null;
+    sv = stepsView(steps, from, alt && alt.steps);
+    bring = (alt && alt.bring && alt.bring.length ? alt.bring : p.bring).slice(0, 3); fee = alt && alt.fee ? alt.fee : p.fee;
+    const used = new Set(sv.pics); bpics = assign(bring.map(b => ({text:b})), used); }
   return `${topbar('ID card')}${head(pol ? 'Your police visit.' : 'Your registry visit.', p ? (LANG === 'ar' ? num(steps.length) + ' ' + T('steps.') : steps.length + ' steps.') : 'One moment.')}${chip()}
-   ${p ? `<div class="steps tight">${steps.map((x, i) => step(i + 1, x.pic, x.text, i === 0)).join('')}</div>${p.log && p.log.length ? tag('reg', 'checks_visit') : tag(p.from === 'agent' ? 'reg' : 'saved')}
-   ${p.bring.length ? `<div class="card bringc"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${p.bring.slice(0, 3).map(b => `<div class="bi">${art(stepPic('', b))}<span>${esc(bringShort(b))}</span></div>`).join('')}</div>${p.fee ? `<div class="lbl">${esc(T('Fee'))}: ${esc(p.fee)}</div>` : ''}</div>` : ''}
-   ${note === 'visit' ? `<div class="info">${noteRow()}</div>` : ''}` : `<div class="steps" aria-hidden="true">${skel(3)}</div>`}
-   ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : null, sec: p ? {a:'visit_remind', l:'Remind me', ic:'bell'} : visitSlow ? {a:'use_saved_visit', l:'Use saved plan now', ic:'rule'} : null,
-     main:{a:'visit_desk', l:"I'm at the counter", ic:'staff', dis:!p}, interp:false})}`; },
+   ${p ? `${sv.other ? langMark(p.lang) : ''}<div class="steps tight">${steps.map((x, i) => step(i + 1, sv.pics[i], sv.texts[i], i === 0)).join('')}</div>${p.log && p.log.length ? tag('reg', 'checks_visit') : tag(p.from === 'agent' ? 'reg' : 'saved')}
+   ${bring.length ? `<div class="card bringc"><div class="lbl">${esc(T('Bring'))}</div><div class="bring">${bring.map((b, i) => `<div class="bi">${art(bpics[i])}<bdi>${esc(bringShort(b))}</bdi></div>`).join('')}</div>${fee ? `<div class="lbl">${esc(T('Fee'))}: <bdi>${esc(fee)}</bdi></div>` : ''}</div>` : ''}` : `<div class="steps" aria-hidden="true">${skel(3)}</div>`}
+   ${bottom({st: !p ? {t:'Maak is making your visit plan…', busy:true} : null, sec: p ? (note === 'visit' ? {saved:true} : {a:'visit_remind', l:'Remind me', ic:'bell'}) : visitSlow ? {a:'use_saved_visit', l:'Use saved plan now', ic:'rule'} : null,
+     main:{a:'visit_desk', l:"I'm at the counter", ic:'counter', dis:!p}, interp:false})}`; },
 
  visit_desk: () => { const all = (S.visit && S.visit.staff) || []; const i = Math.min(S.askI || 0, all.length - 1);
   return `${topbar(vt())}${head('For the staff.', 'Show this screen.')}${chip()}
-   <div class="card"><div class="lbl">${num(i + 1)} ${esc(T('of'))} ${num(all.length)}</div><div class="desk" lang="ar">${esc(all[i] || '')}</div></div>
+   <div class="handover">${TABI.staff(true, 56)}<span>${esc(T('Turn the phone to the staff'))}</span></div>
+   <div class="card"><div class="lbl">${num(i + 1)} ${esc(T('of'))} ${num(all.length)}</div><div class="desk" lang="ar" dir="rtl"><bdi>${esc(all[i] || '')}</bdi></div></div>
    ${bottom({sec: i < all.length - 1 ? {a:'visit_next', l:'Next sentence', next:true} : {a:'visit_done', l:'Finish visit', ic:'exit'}, main:{a:'staff_type', l:'Staff types', ic:'pen'}, interp:false})}`; },
 
  // for Arabic-reading staff: Arabic headline in both languages, Send right under the text box (visible with the keyboard open)
@@ -629,25 +732,29 @@ const screens = {
   return `${topbar(vt())}<h1 lang="ar" dir="rtl"><span class="l1">للموظف.</span><span class="l2">اكتب ردك.</span></h1>
    <div class="field" lang="ar" dir="rtl"><div class="desk" style="font-size:20px">اكتب ردك، أو دوس على رد جاهز تحت، وبعدين «ابعت».</div><textarea id="staffmsg" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"${err ? ' aria-invalid="true" aria-describedby="serr"' : ''}></textarea>
    ${err ? `<div class="ferr" id="serr" role="alert">${ico('warn', 20)}<span>اكتب حاجة الأول</span></div>` : ''}
+   ${sqSend ? `<div class="warnl" role="status" style="align-items:center"><span class="spin"></span><span style="flex:1">بيتبعت…</span><button class="btn s" data-a="sq_undo" style="background:#fff">${ico('back', 20)}<span>رجوع</span></button></div>` : ''}
    <button class="btn p" data-a="staff_send">${ico('send', 20)}<span>ابعت</span></button></div>
    <div class="replies" lang="ar" dir="rtl">${STAFF_QUICK.map((x, k) => `<button class="btn s" data-a="sq_${k}">${esc(x)}</button>`).join('')}</div>
    ${bottom({interp:false})}`; },
 
- staff_said: () => { const r = S.visit.reply; const busy = !r;
+ staff_said: () => { const r0 = S.visit.reply; const busy = !r0;
   if (busy) return `${topbar(vt())}${head('One moment.', 'Reading the reply.')}${pic('phone')}${bottom({st:{t:'Maak is reading the reply…', busy:true}, interp:false})}`;
-  const cards = (r.cards || []).map(c => `<div class="tile">${art(CARDPIC[c.icon] || 'other')}<span>${esc(c.text)}</span></div>`).join('');
-  const signBtn = `<button class="btn s pic" data-a="reply_sign">${ico('hand', 28)}<span>${esc(T('Sign it'))}</span></button>`;
+  const r = replyView(r0);
+  const cl = r.cards || [], cpics = assign(cl.map(c => ({text: (c.key || '') + ' ' + (c.text || ''), icon: c.icon, pic: CARDPIC[c.icon]})));
+  const used = new Set(cpics), rl = (r.replies || []).slice(0, 2), rpics = assign(rl.map(x => ({text:x})), used);
+  const cards = cl.map((c, i) => `<div class="tile">${art(cpics[i])}<span><bdi>${esc(c.key ? T(c.key) : c.text)}</bdi></span></div>`).join('');
+  const signBtn = `<button class="btn s pic wide" data-a="reply_sign">${ico('hand', 28)}<span>${esc(T('Sign it'))}</span></button>`;
   if (r.raw && !cards)   // Maak could not turn it into pictures: say so, and ask staff for a ready reply (those have fixed pictures)
    return `${topbar(vt())}${head('No pictures this time.', '')}${chip()}${pic('phone', 'q', 'sm')}
    <div class="hint">${esc(T('Maak could not read it now. This is what the staff wrote.'))}</div>
    <div class="card"><div class="desk" lang="ar" style="font-size:22px">${esc(r.raw)}</div></div>${tag('unsure', 'check_it')}
    <div class="replies">${signBtn}</div>
    ${bottom({sec:{a:'visit_done', l:'Finish visit', ic:'exit'}, main:{a:'staff_type', l:'Ask staff to tap a ready reply', ic:'pen'}, interp:false})}`;
-  return `${topbar(vt())}${head('Staff said.', cards ? 'In pictures.' : '')}${chip()}
-   ${cards ? `<div class="tiles cards${(r.cards || []).length > 2 ? ' three' : ''}">${cards}</div>` : ''}
-   ${r.tell && !cards ? `<div class="card" style="font-weight:600">${esc(r.tell)}</div>` : ''}
-   <div class="replies">${(r.replies || []).slice(0, 2).map((x, k) => `<button class="btn s pic" data-a="reply_${k}">${art(stepPic('', x))}<bdi>${esc(x)}</bdi></button>`).join('')}${signBtn}</div>
-   ${bottom({sec:[{a:'staff_type', l:'Staff types', ic:'pen'}, {a:'visit_done', l:'Finish visit', ic:'exit'}], main: r.askAr ? {a:'staff_next', l:'Next question', next:true} : {a:'visit_desk', l:'Show staff my answer', ic:'staff'}, interp:false})}`; },
+  return `${topbar(vt())}${head('Staff said.', cards ? 'In pictures.' : '')}${chip()}${r.other ? langMark(r.from) : ''}
+   ${cards ? `<div class="tiles cards${cl.length > 2 ? ' three' : ''}">${cards}</div>` : ''}
+   ${r.tell && !cards ? `<div class="card" style="font-weight:600"><bdi>${esc(r.tell)}</bdi></div>` : ''}
+   ${rl.length ? `<div class="lbl">${esc(T('Your answer'))}</div>` : ''}<div class="replies col">${rl.map((x, k) => `<button class="btn s pic wide" data-a="reply_${k}">${art(rpics[k])}<bdi>${esc(x)}</bdi></button>`).join('')}${signBtn}</div>
+   ${bottom({sec:[{a:'staff_type', l:'Staff types', ic:'pen'}, {a:'visit_done', l:'Finish visit', ic:'exit'}], main: r0.askAr ? {a:'staff_next', l:'Next question', next:true} : {a:'desk_last', l:'Back to my sentences', ic:'counter'}, interp:false})}`; },
 
  // lost card: apply online first; the police report only if the office asks
  lost: () => `${topbar('ID card')}${head('Police report?', 'Only if asked.')}${chip()}
@@ -681,21 +788,21 @@ const screens = {
   ${S.job ? `<div class="field"><div class="lbl">${esc(T('Your job in Arabic'))}</div>
     ${w ? `<div class="val" lang="ar">${esc(w)}</div><div class="row">${btn('s', {a:'bigjob', l:'Show big', ic:'zoom'})}</div>` : `<div>${esc(T('Type it as it is on your work paper'))}</div>`}
     <div class="lbl">${esc(T('Same job as on your card?'))}</div>
-    <div class="row yn"><button class="btn s${S.jobSame === true ? ' on' : ''}" data-a="jsame" aria-pressed="${S.jobSame === true}">${ico('check', 20)}<span>${esc(T('Yes'))}</span></button><button class="btn s${S.jobSame === false ? ' on' : ''}" data-a="jchg" aria-pressed="${S.jobSame === false}">${ico('refresh', 20)}<span>${esc(T('Changed'))}</span></button></div>
+    <div class="row yn"><button class="btn s${S.jobSame === true ? ' on' : ''}" data-a="jsame" aria-pressed="${S.jobSame === true}">${ico('check', 20)}<span>${esc(T('Yes'))}</span></button><button class="btn s${S.jobSame === false ? ' on' : ''}" data-a="jchg" aria-pressed="${S.jobSame === false}">${ico('swap', 20)}<span>${esc(T('Changed'))}</span></button></div>
     ${S.jobSame === false ? `<div class="warnl" role="status">${ico('warn', 20)}<span>${esc(T('A new job needs a paper that proves it, like a letter from work.'))}</span></div>` : ''}</div>` : ''}
   ${bottom({main:{a:'address', l:'Next: your address', next:true, dis:!S.job}})}`; },
 
- address: () => { const i = S.addrI, f = ADDR[i], v = ADDRV[f] || '', list = LIST_FIELDS.has(f);
+ address: () => { const i = S.addrI, f = ADDR[i], v = ADDRV[f] || '', list = LIST_FIELDS.has(f), gov = f === 'Governorate';
   return `${topbar('ID card')}${head('Your address.', 'One box at a time.')}${chip()}<div class="priv">${ico('lock', 16)} ${esc(T('Maak does not save your address'))}</div>
   <div class="progress">${ADDR.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
-  <div class="field"><label class="lbl" for="addr">${esc(T(f))}</label><input id="addr" placeholder="${esc(T('Type it here'))}" value="${esc(v)}">
+  <div class="field"><label class="lbl" for="addr">${esc(T(f))}</label>${gov ? `<div class="lbl">${esc(T('Tap yours.'))}</div><div class="govs" lang="ar" dir="rtl">${GOVS.map((g, k) => `<button class="btn s${v === g ? ' on' : ''}" data-a="gov_${k}" aria-pressed="${v === g}">${g}</button>`).join('')}</div>` : ''}<input id="addr" placeholder="${esc(T(gov ? 'Or type it here' : 'Type it here'))}" value="${esc(v)}">
    <div class="row">${list ? btn('s', {a:'showbig', l:'Show big', ic:'zoom'}) : btn('s', {a:'copy', l:'Copy', ic:'copy'})}</div></div>
   <div class="hint">${esc(T(list ? 'Find this word in the list.' : 'Tap Copy. Paste it on Digital Egypt.'))}</div>
   ${bottom({main:{a:'addr_next', l:'Next box', next:true}})}`; },
 
  request: () => { const has = !!S.req, typing = !has && S.reqTyping;
   return `${topbar('ID card')}${has ? head('Sent.', 'Got your number.') : typing ? head('Your number.', 'Type the number') : head('Sent it?', 'Show Maak your number.')}${chip()}
-  ${typing ? '' : pic('receipt', has ? '' : 'q', has ? 'sm' : '')}
+  ${typing ? '' : pic('ticket', has ? '' : 'q', has ? 'sm' : '')}
   ${has ? `<div class="card" style="text-align:center"><div class="lbl">${esc(T('Request number'))}</div><div class="big">${esc(S.req)}</div></div>${S.reqFrom === 'screenshot' ? tag('shot') : ''}` : typing ? keypad('req') : ''}
   ${bottom(has ? {sec:{a:'req_type', l:'Wrong? Type it', ic:'keypad'}, main:{a:'pay', l:'Next: pay', ic:'pay'}}
      : typing ? {sec:{a:'shot_req', l:'Share screenshot', ic:'shot'}} : {sec:{a:'req_type', l:'Type the number', ic:'keypad'}, main:{a:'shot_req', l:'Share screenshot', ic:'shot'}})}`; },
@@ -710,33 +817,34 @@ const screens = {
   ${bottom({main:{a:'shot_receipt', l:'Share the receipt', ic:'shot'}})}`,
 
  pay_fail: () => `${topbar('ID card')}${head('Payment not done.', 'Show Maak the screen.')}${chip()}${pic('pay', 'x')}${tag('fix')}
-  ${bottom({sec:{a:'pay_open', l:'Try again', ic:'refresh'}, main:{a:'shot_receipt', l:'Share the error screen', ic:'shot'}})}`,
+  ${bottom({sec:{a:'pay_open', l:'Open payment again', ic:'pay'}, main:{a:'shot_receipt', l:'Share the error screen', ic:'shot'}})}`,
 
- done: () => `${topbar('ID card')}${head('All done.', 'Card on the way.')}${chip()}${pic('box-burst', '', 'sm')}
-  <div class="info">
-   <div class="it">${art('phone')}<div>${esc(T('Track it on Digital Egypt'))}</div></div>${tag(S.paidFrom === 'shot' ? 'shot' : 'review')}
-   ${note === 'done' ? noteRow() : `<button class="it vrow" data-a="ics">${art('calendar')}<div class="vtx"><div>${esc(T('Add a reminder in 3 days'))}</div></div><span class="arr">${ico('bell', 20)}</span></button>`}
+ // Done says what the customer did. Maak never says the card is on the way: only Digital Egypt knows that (N13)
+ done: () => `${topbar('ID card')}${head(S.paidFrom === 'shot' ? 'Paid.' : 'You paid.', 'Digital Egypt reviews it now.')}${chip()}${pic('pay', 'ok', 'sm')}
+  <div class="info">${tag(S.paidFrom === 'shot' ? 'shot' : 'review')}
+   <button class="it vrow" data-a="track_de">${art('phone')}<div class="vtx"><div>${esc(T('Track it on Digital Egypt'))}</div></div><span class="arr">${ico('globe', 20)}</span></button>
+   ${note === 'done' ? `<div class="it" role="status">${art('calendar')}<div><div>${esc(T('Calendar file saved'))}</div><div class="sub">${esc(T('Open the file to add it to your calendar.'))}</div></div><span class="glyph">${ico('calok', 24)}</span></div>` : `<button class="it vrow" data-a="ics">${art('calendar')}<div class="vtx"><div>${esc(T('Add a reminder in 3 days'))}</div></div><span class="arr">${ico('bell', 20)}</span></button>`}
   </div>
   ${bottom({main:{a:'reset', l:'Back to home', ic:'home'}})}`,
 
  error: () => { const r = S.read || {}; const t = String(r.title || '').trim(), nx = String(r.next || '').trim();
   return `${topbar('ID card')}${head('Digital Egypt error.', 'Maak read it.')}${chip()}${pic('phone', 'x', 'sm')}
-  <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div>${esc(t || T('Digital Egypt showed a problem.'))}</div></div></div>${t ? tag('shot') : ''}${nx ? `<div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div>${esc(nx)}</div></div></div>` : ''}${note === 'error' ? noteRow() : ''}</div>${tag('fix')}
-  ${bottom({sec:{a:'remind10', l:'Remind me in 10 min', ic:'bell'}, main:{a:'err_retry', l:'Try again', ic:'refresh'}})}`; },
+  <div class="info"><div class="it"><div><div class="sub">${esc(T('What it says'))}</div><div><bdi>${esc(t || T('Digital Egypt showed a problem.'))}</bdi></div></div></div>${t ? tag('shot') : ''}${nx ? `<div class="it"><div><div class="sub">${esc(T('What to do'))}</div><div><bdi>${esc(nx)}</bdi></div></div></div>` : ''}</div>${tag('fix')}
+  ${bottom({sec: note === 'error' ? {saved:true} : {a:'remind10', l:'Remind me in 10 min', ic:'bell'}, main:{a:'err_retry', l:'Open Digital Egypt again', ic:'globe'}})}`; },
 
- unclear: () => `${topbar('ID card')}${head('Hard to read.', 'Try one more.')}${chip()}${pic('idzoom', 'q', 'sm')}
-  <div class="info"><div class="it"><div>${num(1)} · ${esc(T("Take the whole screen. Don't crop."))}</div></div><div class="it"><div>${num(2)} · ${esc(T('Wait until the page has loaded.'))}</div></div></div>${tag('unsure', 'check_it')}
+ unclear: () => `${topbar('ID card')}${head('Hard to read.', 'Try one more.')}${chip()}${pic('phone', 'q', 'sm')}
+  <div class="info"><div class="it">${ico('shot', 24)}<div>${esc(T("Take the whole screen. Don't crop."))}</div></div></div>${tag('unsure', 'check_it')}
   ${bottom({sec: SELF[S.readFor] || SELF.pick, main:{a:'shot_' + (S.readFor || 'pick'), l:'Share screenshot', ic:'shot'}})}`,
 
  // the agent could not be reached for a screenshot: say it plainly, and let the customer go on without it
  cant_check: () => { const rf = SELF[S.readFor] ? S.readFor : 'pick';
-  const main = rf === 'pick' ? {a:'self_pick_go', l:'I picked it myself', ic:'pickbox'} : SELF[rf];
+  const main = SELF[rf];
   return `${topbar('ID card')}${head("Maak can't check now.", rf === 'request' ? 'Type the number.' : 'Pick it yourself.')}${chip()}${pic('phone', 'net')}${tag('net')}
-  ${bottom({sec:{a:'retry_read', l:'Try again', ic:'refresh'}, main})}`; },
+  ${bottom({sec:{a:'retry_read', l:'Send it again', ic:'refresh'}, main})}`; },
 
- offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}${pic('box', 'net', 'sm')}
-  <div class="info"><div class="it"><div><div class="sub">${esc(T('Saved on this phone'))}</div><div>${esc(T('Your step, answers and request number'))}</div></div></div><div class="it"><div><div class="sub">${esc(T("When you're back"))}</div><div>${esc(T('Maak continues from the same step'))}</div></div></div></div>${tag('net')}
-  ${bottom({main:{a:'retry', l:'Try again', ic:'refresh'}})}`
+ offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}${pic('phone', 'net', 'sm')}
+  <div class="info"><div class="it">${ico('lock', 24)}<div>${esc(T('Saved on this phone'))}</div></div></div>${tag('net')}
+  ${bottom({main:{a:'retry', l:'Check again', ic:'nosig'}})}`
 };
 screens.card_unclear = () => screens.card_year();   // older builds saved this name for an unreadable photo file
 
@@ -755,12 +863,22 @@ const app = document.getElementById('app');
    internet (staff card, desk sentences, typing for staff, visits, done...) stays usable with a "Waiting for internet" tag. */
 const needNet = () => S.scr === 'reading_card' || S.scr === 'reading_screen' || (S.scr === 'plan' && !S.plan)
   || (S.scr === 'visit' && !(S.visit && S.visit.plan)) || (S.scr === 'staff_said' && !(S.visit && S.visit.reply));
-let shown = null;
+let shown = null, lastBlock = false, staffDraft = '', sqSend = null;
+// the "Waiting for internet" tag under the top bar, on screens that work offline
+function netTag(){ const off = !navigator.onLine, have = app.querySelector('.nettag');
+  if (off && !lastBlock && S.scr !== 'offline' && !have){ const t = app.querySelector('.top'); if (t) t.insertAdjacentHTML('afterend', tag('net').replace('class="status', 'class="nettag status')); }
+  if ((!off || lastBlock) && have) have.remove(); }
+// internet on/off: rebuild only when the screen itself changes (offline screen in or out); otherwise just the tag, so nothing typed is lost
+function onNet(){ const block = !navigator.onLine && needNet(); if (block !== lastBlock) return render(); netTag(); }
 function render(){
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   const off = !navigator.onLine, block = off && needNet();
+  const ta0 = document.getElementById('staffmsg'), hadFocus = ta0 && document.activeElement === ta0, caret = ta0 ? ta0.selectionStart : null;
   app.innerHTML = `<div class="scr">${block ? screens.offline() : (screens[S.scr] || screens.home)()}</div>`;
-  if (off && !block && S.scr !== 'offline'){ const t = app.querySelector('.top'); if (t) t.insertAdjacentHTML('afterend', tag('net')); }
+  lastBlock = block; netTag();
+  // the staff's typed text survives every re-render (language, internet on/off, inline errors)
+  const ta = document.getElementById('staffmsg'); if (ta){ if (staffDraft) ta.value = staffDraft; if (hadFocus){ ta.focus(); const c = caret == null ? ta.value.length : Math.min(caret, ta.value.length); try{ ta.setSelectionRange(c, c); }catch(e){} } }
+  const ae = document.activeElement; if (!(ae && ae.matches && ae.matches('input,textarea'))) document.body.classList.remove('kbd');
   // new screen: move focus to its headline so keyboard and screen-reader users hear where they are
   const key = block ? 'offline' : S.scr;
   if (shown !== key){ shown = key; const h = app.querySelector('h1'); if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); } }
@@ -805,19 +923,22 @@ function loadSign(cb){ if (window.MaakSign) return cb(true);
   s.onerror = () => { loadSign.q = null; s.remove(); q.forEach(f => f(false)); };
   document.head.appendChild(s); }
 function openSign(o){ if (openSign.wait) return; openSign.wait = true; if (TT.cur){ TT.cur.signs++; ttSave(); }
-  loadSign(ok => { openSign.wait = false; if (!ok) return toast(T('Sign reader did not load.')); guardOn(); window.MaakSign.open(Object.assign({T, lang: LANG, ico, num}, o)); }); }
+  loadSign(ok => { openSign.wait = false; if (!ok) return signFail(); guardOn(); window.MaakSign.open(Object.assign({T, lang: LANG, ico, num}, o)); }); }
+function signFail(){ sheet(`${pic('video', 'net', 'sm')}<div style="font-weight:600;font-size:18px">${esc(T('Sign reader did not load.'))}</div><div>${esc(T('Check the internet, or tap your answer instead.'))}</div>
+  <button class="btn p" data-close>${ico('pickbox', 20)}<span>${esc(T('Tap instead'))}</span></button>`, true); }
 /* The reader is about 39 MB the first time. On the desk-visit plan, load it quietly so it is ready at the desk.
    Not on the online path, and not when the phone asks to save data. No camera until the customer taps Sign it. */
 function warmSign(){ if (warmSign.done || (navigator.connection && navigator.connection.saveData)) return; warmSign.done = true;
   setTimeout(() => loadSign(ok => { if (ok) window.MaakSign.boot().catch(() => {}); }), 1500); }
 const SIGN_GOAL = {'Damaged card replacement':'damaged', 'Lost card replacement':'lost', 'My card is lost':'lost', 'The card':'kind', 'Copy of the ID card':'kind'};
 function signedGoal(p){ const k = SIGN_GOAL[p.en];
-  if (!k) return toast(T('Maak read:') + ' ' + (LANG === 'ar' ? p.ar : p.en) + '. ' + T('Pick with a tap.'));
+  if (!k) return sheet(`<div class="lbl">${esc(T('Maak read:'))}</div><div style="font-weight:700;font-size:32px;line-height:1.2"><bdi>${esc(LANG === 'ar' ? p.ar : p.en)}</bdi></div><div>${esc(T('This is not a task in Maak yet. Pick with a tap.'))}</div>
+    <button class="btn p" data-close>${ico('pickbox', 20)}<span>${esc(T('Tap instead'))}</span></button>`, true);
   S.visits = archive(true); Object.assign(S, {kind:null, plan:null, year:null, age60:null, req:null, job:null, jobSame:null, addrI:0, last:null, picked:null, pickSelf:false, paidFrom:null}); ADDRV = {};
   if (k === 'kind') return go('kind');
   S.kind = k; go('plan'); return makePlan(); }
 function signedReply(p){ const v = S.visit; if (!v) return; v.turns.push({who:'customer', text: LANG === 'ar' ? p.ar : p.en, signed:true}); v.staff.push(p.ar); S.askI = v.staff.length - 1; return go('visit_desk'); }
-function sheet(html){ const d = document.createElement('div'); d.className = 'sheet'; d.setAttribute('role', 'dialog'); d.innerHTML = `<div class="in">${html}<button class="btn s wide" data-close>${ico('x', 20)}<span>${esc(T('Close'))}</span></button></div>`;
+function sheet(html, own){ const d = document.createElement('div'); d.className = 'sheet'; d.setAttribute('role', 'dialog'); d.innerHTML = `<div class="in">${html}${own ? '' : `<button class="btn s wide" data-close>${ico('x', 20)}<span>${esc(T('Close'))}</span></button>`}</div>`;
   d.addEventListener('click', e => { const x = e.target.closest('[data-sa]'); if (x){ d.remove(); if (x.dataset.sa === 'ask_staff') go('staff_card'); return; } if (e.target === d || e.target.closest('[data-close]')) d.remove(); });
   document.body.appendChild(d); guardOn(); }
 
@@ -825,7 +946,7 @@ const VISIT = {
   general: {goal:'Deaf customer at a service counter in Egypt: help them understand what the staff says and answer back.', fb:[], bring:[],
     staff:['أنا أصم وبتكلم بلغة الإشارة. من فضلك اكتب لي الرد.']},
   registry: {goal:'Renew my national ID at the Civil Registry office: card is 7+ years old or expired, new photo at the desk.',
-    fb:[['registry','Go to the registry'],['damaged','Bring your old card'],['idzoom','Photo at the desk']], bring:['Old ID card'],
+    fb:[['registry','Go to the registry'],['id','Bring your old card'],['video','Photo at the desk']], bring:['Old ID card'],
     staff:['أنا أصم وبتكلم بلغة الإشارة. من فضلك اكتب لي الرد.','عايز أجدد البطاقة الشخصية. البطاقة عدّت ٧ سنين، ومحتاج أتصور صورة جديدة.']},
   police: {goal:'Lost national ID: get a police loss report (محضر فقد) at the police station before applying online.',
     fb:[['roomsign','Report it at the police station'],['form','Keep the report number'],['id','Then apply online']], bring:['Police report number'],
@@ -841,16 +962,24 @@ function visitList(){ const L = []; const cur = S.visit && S.visit.plan && S.vis
   const vrow = (v, at) => ({t: v.kind === 'police' ? 'Police station visit' : 'Registry visit', pic: v.kind === 'police' ? 'roomsign' : 'registry', open:true, sub: day(at), at, src:{visit:v}});
   const same = v => cur && (v.id || cur.id ? v.id === cur.id : JSON.stringify(v) === JSON.stringify(cur));
   if (cur) L.push(vrow(cur, cur.id));
-  if (S.req) L.push({t:'ID card request', sub:S.req, pic:'receipt', k:'review'});
-  (S.visits || []).forEach(v => { if (v.type === 'req'){ if (v.req !== S.req) L.push({t:'ID card request', sub:v.req + (v.at ? ' · ' + day(v.at) : ''), pic:'receipt', k:'review'}); }
+  if (S.req) L.push({t:'ID card request', sub:S.req, pic:'ticket', k:'review'});
+  (S.visits || []).forEach(v => { if (v.type === 'req'){ if (v.req !== S.req) L.push({t:'ID card request', sub:v.req + (v.at ? ' · ' + day(v.at) : ''), pic:'ticket', k:'review'}); }
     else if (!same(v.visit)) L.push(vrow(v.visit, v.at)); });
   return L.slice(0, 6); }
+// the staff reply in the screen's language: the Arabic copy in Arabic mode when Maak has it, else as it came, marked
+function replyView(r){ const from = r.lang || 'en';
+  if (r.fixed || r.raw || from === LANG) return Object.assign({other:false, from}, r);
+  if (LANG === 'ar' && r.alt) return Object.assign({}, r, r.alt, {other:false, from});
+  const rep = LANG === 'ar' && (r.repliesAr || []).length ? r.repliesAr : r.replies;
+  return Object.assign({}, r, {replies: rep, other: !!(((r.cards || []).length) || r.tell), from}); }
 // ready staff replies (staff_type chips) map to fixed pictures, so they work even when the agent can't be reached
 const QUICK_CARDS = {'هات البطاقة القديمة':['badge','Bring your old card'], 'هات صورة شخصية حديثة':['photo_camera','Bring a recent photo'], 'ادفع الرسوم في الشباك':['payments','Pay the fee at the window'],
   'استنى دورك شوية':['hourglass_top','Wait for your turn'], 'تعالى بكرة':['event','Come back tomorrow'], 'خلصنا، كده تمام':['task_alt','All done here']};
 async function sendStaff(){
-  const t = document.getElementById('staffmsg'); const text = t ? t.value.trim().slice(0, 300) : '';
+  const t = document.getElementById('staffmsg'); const text = String((t ? t.value : staffDraft) || '').trim().slice(0, 300);
+  if (sqSend){ clearTimeout(sqSend.t); sqSend = null; }
   if (!text){ uiErr = {k:'staff'}; render(); const t2 = document.getElementById('staffmsg'); if (t2) t2.focus(); return; }
+  staffDraft = '';
   const v = S.visit; v.turns = v.turns || [];
   const shown = v.staff[Math.min(S.askI || 0, v.staff.length - 1)];
   if (shown && !v.turns.some(x => x.who === 'maak' && x.text === shown)) v.turns.push({who:'maak', text:shown});
@@ -861,8 +990,11 @@ async function sendStaff(){
   const [out, outAr] = await Promise.all([agent('next', base), LANG === 'ar' ? null : agent('next', Object.assign({}, base, {lang:'ar'}))]);
   const ar = LANG === 'ar' ? out : outAr;
   const quick = text.split('، ').filter(x => x !== 'كده تمام').map(x => x === 'خلصنا' ? 'خلصنا، كده تمام' : x);
-  const fixed = quick.length && quick.every(x => QUICK_CARDS[x]) ? quick.slice(0, 3).map(x => ({icon:QUICK_CARDS[x][0], text:T(QUICK_CARDS[x][1])})) : null;
-  v.reply = out ? {cards: (out.cards || []).slice(0, 3), tell: out.tell_customer || '', replies: (out.replies || []).slice(0, 3), repliesAr: (out.replies_ar || []).slice(0, 3), askAr: ar && ar.ask_staff ? ar.ask_staff : '', finished: !!out.finished}
+  const fixed = quick.length && quick.every(x => QUICK_CARDS[x]) ? quick.slice(0, 3).map(x => ({icon:QUICK_CARDS[x][0], key:QUICK_CARDS[x][1]})) : null;
+  // an answer with no pictures and nothing to tell counts as a failure: fixed pictures, else the "No pictures" state (N10)
+  const useful = o => !!(o && (((o.cards || []).length) || String(o.tell_customer || '').trim()));
+  v.reply = useful(out) ? {lang: LANG, cards: (out.cards || []).slice(0, 3), tell: out.tell_customer || '', replies: (out.replies || []).slice(0, 3), repliesAr: (out.replies_ar || []).slice(0, 3), askAr: ar && ar.ask_staff ? ar.ask_staff : '', finished: !!out.finished,
+                alt: LANG !== 'ar' && useful(outAr) ? {cards: (outAr.cards || []).slice(0, 3), tell: outAr.tell_customer || '', replies: (outAr.replies || []).slice(0, 3)} : null}
               : fixed ? {cards: fixed, fixed:true, replies: [], askAr: ''} : {raw: text, cards: [], replies: [], askAr: ''};
   save(); if (S.scr === 'staff_said') render();
 }
@@ -877,14 +1009,16 @@ async function makeVisit(kind){
   const ar = LANG === 'ar' ? out : outAr;
   if (out && Array.isArray(out.steps) && out.steps.length && (!out.status || out.status === 'ok')){
     // the server keeps a fee only when a fact backs it
-    S.visit.plan = {from:'agent', log: Array.isArray(out.log) ? out.log : [], steps: out.steps.slice(0, 4).map(x => ({pic: stepPic(x.icon, x.text), text: x.text})),
-      bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: out.fee && out.fee.text ? out.fee.text : ''};
+    const okAr = LANG !== 'ar' && ar && Array.isArray(ar.steps) && ar.steps.length;
+    S.visit.plan = {from:'agent', lang: LANG, log: Array.isArray(out.log) ? out.log : [], steps: out.steps.slice(0, 4).map(x => ({icon: x.icon, text: x.text})),
+      bring: (out.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: out.fee && out.fee.text ? out.fee.text : '',
+      alt: okAr ? {steps: ar.steps.slice(0, 4).map(x => x.text), bring: (ar.bring || []).map(b => b.text).filter(Boolean).slice(0, 3), fee: ar.fee && ar.fee.text ? ar.fee.text : ''} : null};
   } else S.visit.plan = savedVisitPlan(kind, out && Array.isArray(out.log) ? out.log : []);
   const asks = ar && Array.isArray(ar.steps) ? ar.steps.map(x => x.ask).filter(a => a && a.trim()) : [];
   S.visit.staff = [v.staff[0], ...(asks.length ? asks.slice(0, 3) : v.staff.slice(1))];
   save(); if (S.scr === 'visit') render();
 }
-const savedVisitPlan = (kind, log) => ({from:'saved', log: log || [], steps: VISIT[kind].fb.map(([p, t]) => ({pic:p, text:T(t)})), bring: VISIT[kind].bring.map(T), fee:''});
+const savedVisitPlan = (kind, log) => ({from:'saved', log: log || [], steps: VISIT[kind].fb.map(([p, t]) => ({pic:p, key:t, text:T(t)})), bring: VISIT[kind].bring.map(T), fee:''});
 function useSavedVisit(){ if (!S.visit) return; visitReq++; S.visit.plan = savedVisitPlan(S.visit.kind); S.visit.staff = VISIT[S.visit.kind].staff.slice(); save(); render(); }
 function useSavedPlan(){ planReq++; S.plan = fallbackPlan(); S.planFrom = 'saved'; S.planLog = []; save(); render(); }
 
@@ -894,12 +1028,12 @@ async function makePlan(){
   const goal = S.kind === 'lost'
     ? 'Lost national ID: replace online on Digital Egypt from home, home delivery. Police report only if asked.'
     : S.kind === 'old' ? 'Old or expired national ID: renew it. Check the card age first: 7+ years needs a new photo at the Civil Registry, under 7 years can be done online on Digital Egypt.'
-    : 'Damaged national ID (I still have it): replace online on Digital Egypt from home, home delivery. No counter.';
+    : 'Damaged national ID (I still have it): check the card age first: 7+ years needs a new photo at the Civil Registry; under 7 years replace it online on Digital Egypt with home delivery.';
   const out = await agent('plan', {goal, place:'civil_registry'});
   if (id !== planReq) return;
   S.planLog = out && Array.isArray(out.log) ? out.log : [];
   if (out && Array.isArray(out.steps) && out.steps.length && (!out.status || out.status === 'ok')){
-    S.plan = out.steps.slice(0, 5).map(s => ({pic: stepPic(s.icon, s.text), text: s.text})); S.planFrom = 'agent';
+    S.plan = out.steps.slice(0, 5).map(s => ({icon: s.icon, text: s.text})); S.planFrom = 'agent'; S.planLang = LANG;
   } else { S.plan = fallbackPlan(); S.planFrom = 'saved'; }
   save(); if (S.scr === 'plan') render();
 }
@@ -913,13 +1047,19 @@ function ics(title, when){
 // a tap on a greyed-out button points to what is missing (the job tiles, the year...)
 function needPulse(){ const n = app.querySelector('[data-need]'); if (!n) return; n.classList.remove('pulse2'); void n.offsetWidth; n.classList.add('pulse2'); }
 function bigShow(v){ const d = document.createElement('div'); d.className = 'bigshow'; d.innerHTML = `<div class="w" lang="ar">${esc(v)}</div><div class="hint">${esc(T('Find this word in the list.'))}</div><button class="btn s">${ico('x', 20)}<span>${esc(T('Close'))}</span></button>`; d.onclick = () => d.remove(); document.body.appendChild(d); guardOn(); }
-app.addEventListener('input', e => { if (e.target.id === 'addr') ADDRV[ADDR[S.addrI]] = e.target.value.trim(); });
+app.addEventListener('input', e => { if (e.target.id === 'addr') ADDRV[ADDR[S.addrI]] = e.target.value.trim(); if (e.target.id === 'staffmsg'){ staffDraft = e.target.value; cancelSq(false); } });
+// a tapped ready reply goes out after 3 s; «رجوع» stops it and takes the reply back out of the box
+function cancelSq(restore){ if (!sqSend) return; clearTimeout(sqSend.t); const prev = sqSend.prev; sqSend = null; if (restore){ staffDraft = prev; } if (S.scr === 'staff_type') render(); }
+// a pressed button shows a spinner until the next screen (file picker, Digital Egypt tab, agent) (#47)
+function pend(b){ if (!b.classList.contains('btn') || b.classList.contains('pend')) return; b.classList.add('pend'); b.insertAdjacentHTML('afterbegin', '<span class="spin" aria-hidden="true"></span>');
+  setTimeout(() => { if (b.isConnected){ b.classList.remove('pend'); const s = b.querySelector('.spin'); if (s) s.remove(); } }, 2500); }
 app.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a;
   if (b.getAttribute('aria-disabled') === 'true' && a !== 'soon') return needPulse();
   if (TT.cur){ TT.cur.taps++; ttSave(); }
   uiErr = null;   // inline errors stay until the next tap
+  if (b.classList.contains('btn') && !['lang','back','sq_undo'].includes(a) && !a.startsWith('sq_') && !a.startsWith('kp_')) pend(b);
   if (a === 'back') return back();
   if (a === 'home' ) return;
   if (a === 'lang'){ LANG = LANG === 'ar' ? 'en' : 'ar'; try{ localStorage.setItem('maakAppLang', LANG) }catch(e){}
@@ -937,19 +1077,29 @@ app.addEventListener('click', async e => {
   }
   // "Not sure. Check it": show what Maak read from, and a way to ask the staff
   if (a === 'check_it') return sheet(`<div style="font-weight:600">${esc(T('Check it'))}</div>${lastUrl && (S.scr === 'card_year' || S.scr === 'unclear') ? `<img class="thumb" src="${lastUrl}" alt="">` : ''}<div>${esc(T('Maak is not sure. Ask the staff to check.'))}</div>${btn('p', {a:'ask_staff', l:'Ask staff', ic:'staff'}).replace('data-a=', 'data-sa=')}`);
-  if (a === 'soon') return toast(T('Hospital and bank visits come after the ID card.'));
+  if (a === 'soon') return sheet(`${pic('calendar', '', 'sm')}<div style="font-weight:600;font-size:18px">${esc(T('Soon'))}</div><div>${esc(T('Hospital and bank visits come after the ID card.'))}</div>`);
   if (a === 'visit_reg' || a === 'visit_pol') return makeVisit(a === 'visit_pol' ? 'police' : 'registry');
   if (a === 'use_saved_plan') return useSavedPlan();
   if (a === 'use_saved_visit') return useSavedVisit();
   if (a === 'visit_desk'){ S.askI = 0; return go('visit_desk'); }
+  // back to the desk at the customer's last sentence (her last answer), not at "I am deaf" (N3)
+  if (a === 'desk_last'){ S.askI = Math.max(0, ((S.visit && S.visit.staff) || []).length - 1); return go('visit_desk'); }
   if (a === 'visit_next'){ S.askI = (S.askI || 0) + 1; save(); return render(); }
-  if (a === 'visit_done') return go('home');
+  // Finish visit: the visit goes to Visits with its date and Home no longer offers to continue it (N9)
+  if (a === 'visit_done'){ S.visits = archive(); S.last = null; S.hist = []; return go('home', false); }
   if (a === 'staff_type'){ go('staff_type'); const t = document.getElementById('staffmsg'); if (t) t.focus(); return; }
   if (a === 'staff_send') return sendStaff();
-  if (a.startsWith('sq_')){ const t = document.getElementById('staffmsg'); const x = STAFF_QUICK[+a.slice(3)]; const er = app.querySelector('.ferr'); if (er) er.remove();
-    if (t && x){ t.removeAttribute('aria-invalid'); t.value = (t.value.trim() ? t.value.trim() + '، ' : '') + x; t.focus(); } return; }
+  if (a === 'sq_undo') return cancelSq(true);
+  // one tap on a ready reply sends it after 3 s, with «رجوع» to stop it (#51)
+  if (a.startsWith('sq_')){ const t = document.getElementById('staffmsg'); const x = STAFF_QUICK[+a.slice(3)]; if (!t || !x) return;
+    const prev = sqSend ? sqSend.prev : t.value; if (sqSend) clearTimeout(sqSend.t);
+    staffDraft = (t.value.trim() ? t.value.trim() + '، ' : '') + x;
+    sqSend = {prev, t: setTimeout(() => { sqSend = null; if (S.scr === 'staff_type') sendStaff(); }, 3000)}; return render(); }
   if (a === 'staff_next'){ const v = S.visit; v.staff.push(v.reply.askAr); v.turns.push({who:'maak', text:v.reply.askAr}); S.askI = v.staff.length - 1; return go('visit_desk'); }
-  if (a.startsWith('reply_')){ const v = S.visit; const k = +a.slice(6); const x = v.reply.replies[k]; if (!x) return; const xs = LANG === 'ar' ? x : ((v.reply.repliesAr || [])[k] || x); v.turns.push({who:'customer', text:x}); v.staff.push(xs); S.askI = v.staff.length - 1; return go('visit_desk'); }
+  // the staff always get the Arabic reply, whatever language the customer reads (N2)
+  if (a.startsWith('reply_')){ const v = S.visit; const k = +a.slice(6); const rv = replyView(v.reply); const x = (rv.replies || [])[k]; if (!x) return;
+    const xs = (v.reply.repliesAr || [])[k] || (v.reply.alt && isAr((v.reply.alt.replies || [])[k]) ? v.reply.alt.replies[k] : '') || x;
+    v.turns.push({who:'customer', text:x}); v.staff.push(xs); S.askI = v.staff.length - 1; return go('visit_desk'); }
   // reminders: Maak downloads a calendar file; it never claims the reminder was added
   if (a === 'visit_remind'){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
     ics(S.visit && S.visit.kind === 'police' ? 'Maak: police station, lost ID report' : 'Maak: Civil Registry, ID renewal (bring old card)', d);
@@ -957,6 +1107,7 @@ app.addEventListener('click', async e => {
   if (a === 'goal_id'){ S.visits = archive(true);   // a request number is never lost: it stays in Visits
     Object.assign(S, {kind:null, plan:null, year:null, age60:null, req:null, job:null, jobSame:null, addrI:0, last:null, picked:null, pickSelf:false, paidFrom:null}); ADDRV = {}; return go('kind'); }
   if (a === 'continue'){ const to = S.last; if (!to) return; S.hist = []; go(to); return resume(); }
+  if (a === 'k_damaged_go'){ S.kind = 'damaged'; return go('online'); }
   if (a === 'kind') return go('kind');
   if (a === 'lost') return go('lost');
   if (/^k_(damaged|lost|old)$/.test(a)){ S.kind = a.slice(2); S.picked = null; S.pickSelf = false; S.paidFrom = null; go('plan'); return makePlan(); }
@@ -969,7 +1120,7 @@ app.addEventListener('click', async e => {
   if (a === 'retry_read'){ const rf = S.readFor || 'pick'; return lastFile ? readFile(lastFile, rf) : pick(rf); }
   if (a === 'portal') return go('portal');
   if (a === 'open_de'){ window.open(DE_URL, '_blank', 'noopener'); return; }
-  if (a === 'err_retry'){ window.open(DE_URL, '_blank', 'noopener'); return go({pick:'portal', request:'request', receipt:'pay_check'}[S.readFor] || 'portal'); }
+  if (a === 'err_retry' || a === 'track_de'){ window.open(DE_URL, '_blank', 'noopener'); return; }   // stays here: the customer comes back to the same screen
   if (a === 'shot_pick') return pick('pick');
   if (a === 'shot_req') return pick('request');
   if (a === 'shot_card') return pick('card');
@@ -983,6 +1134,7 @@ app.addEventListener('click', async e => {
   if (a === 'jsame' || a === 'jchg'){ S.jobSame = a === 'jsame'; save(); return render(); }
   if (a === 'bigjob'){ const w = JOBAR[S.job]; if (w) bigShow(w); return; }
   if (a === 'address'){ S.addrI = 0; return go('address'); }
+  if (a.startsWith('gov_')){ const g = GOVS[+a.slice(4)]; if (!g) return; ADDRV.Governorate = g; render(); return bigShow(g); }
   if (a === 'copy' || a === 'showbig'){
     const f = ADDR[S.addrI]; const inp = document.getElementById('addr'); const v = (inp && inp.value.trim()) || ADDRV[f] || '';
     if (!v) return inp && inp.focus();
@@ -1000,7 +1152,7 @@ app.addEventListener('click', async e => {
   if (a === 'paid_no') return go('pay_fail');
   if (a === 'ics'){ ics('Maak: check your ID card delivery on Digital Egypt', new Date(Date.now() + 3 * 864e5)); note = 'done'; return render(); }
   if (a === 'remind10'){ ics('Maak: try Digital Egypt again', new Date(Date.now() + 10 * 6e4)); note = 'error'; return render(); }
-  if (a === 'retry') return render();
+  if (a === 'retry'){ shown = null; return render(); }
   if (a === 'reset'){ const V = archive(); S = Object.assign({}, S0, {hist:[], visits:V}); ADDRV = {}; save(); return render(); }
   if (a === 'tab_home'){ S.hist = []; return go('home', false); }
   if (a === 'tab_visits'){ S.hist = []; return go('visits', false); }
@@ -1029,7 +1181,10 @@ function resume(){
   if (S.scr === 'checking'){ if (S.year) afterCheck(); else { S.scr = 'card_year'; save(); } }
 }
 // first time on Home after "My ID card": nothing to restore; a reload resumes the saved step
-window.addEventListener('offline', render); window.addEventListener('online', render);
+window.addEventListener('offline', onNet); window.addEventListener('online', onNet);
+// keyboard open: only the main row stays pinned, so the field and its keys are not covered
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input,textarea')) document.body.classList.add('kbd'); });
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea')) document.body.classList.remove('kbd'); });
 if (S.scr.startsWith('reading')) S.scr = S.hist.pop() || 'home';
 if (S.scr === 'staff_said' && !(S.visit && S.visit.reply)) S.scr = 'visit_desk';   // reload while the reply was being read
 resume();
