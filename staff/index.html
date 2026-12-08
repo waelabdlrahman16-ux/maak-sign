@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>معاك · شاشة الموظف</title>
+<title>Maak</title>
+<!-- 8 Dec: the old teller screen is retired. /staff opens the app; staff use "Show staff" on the customer's phone. -->
 <script>if(location.protocol==="http:"&&/(^|\.)maaksign\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
-<script>location.replace('../#teller'+(location.hash.match(/^#?(\d{6})$/)?'-'+location.hash.replace('#',''):''))</script>
-<meta http-equiv="refresh" content="0; url=../#teller">
+<script>location.replace('/app/')</script>
+<meta http-equiv="refresh" content="0; url=/app/">
 </head>
-<body><p><a href="../#teller">افتح شاشة الموظف</a></p></body>
+<body><p><a href="/app/">Open Maak</a></p></body>
 </html>
