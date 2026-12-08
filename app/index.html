@@ -69,8 +69,8 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .btn:disabled,.btn[aria-disabled=true]{background:#D4D4D4;color:#525252;cursor:default}
 .btn .arr{display:inline-block}[dir=rtl] .btn .arr{transform:scaleX(-1)}
 /* tiles, cards, steps */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.tiles.three{grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{overflow-wrap:anywhere}
 .tile{background:var(--surface);border:0;border-radius:var(--r-card);padding:14px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--primary);font-weight:600;cursor:pointer;min-height:120px}
 .tile img{width:96px;height:96px}.tiles.three .tile img{width:72px;height:72px}
 .tile{position:relative}.tile.sel{outline:3px solid var(--primary);outline-offset:-3px;background:var(--asoft)}
@@ -92,7 +92,7 @@ h1 .l1{color:var(--primary);display:block}h1 .l2{color:#525252;display:block}
 .pic-c{display:flex;justify-content:center}.pic-c img{width:112px;height:112px}.pic-c.sm img{width:80px;height:80px}
 /* badge on the main picture: x = wrong, ? = not sure, crossed signal = no internet */
 .pw{position:relative;display:inline-block}.pb{position:absolute;bottom:0;inset-inline-end:-10px;width:42px;height:42px;border-radius:21px;display:grid;place-items:center;border:3px solid #fff}
-.pb.x{background:#B42318;color:#fff}.pb.q{background:#F5B83D;color:#3D2600}.pb.net{background:#525252;color:#fff}
+.pb.x{background:#B42318;color:#fff}.pb.ok{background:var(--primary);color:#fff}.pic-c.pair{align-items:center;gap:12px}.pic-c.pair img{width:96px;height:96px}.parr{color:var(--primary);display:inline-flex}[dir=rtl] .parr{transform:scaleX(-1)}.pb.q{background:#F5B83D;color:#3D2600}.pb.net{background:#525252;color:#fff}
 .checks{display:flex;flex-direction:column;gap:10px}
 .chk{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px 14px}
 .chk .b{width:22px;height:22px;border-radius:11px;flex:none;border:2px solid var(--primary);display:grid;place-items:center;color:#fff;font-size:13px}
@@ -355,7 +355,7 @@ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
 // stroke 1.5 on the 24 grid like Figma; below 24 px keep the line about 1.5 px on screen
 const ico = (n, size = 20, w = size < 24 ? 36 / size : 1.5) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ART_V = '7dec-4'; // bump when any picture changes, so phones never show an old cached copy
+const ART_V = '8dec-1'; // bump when any picture changes, so phones never show an old cached copy
 // art(): still picture (lists, tiles, steps). artMove(): the screen's main picture, breathes twice then rests.
 const art = n => `<img src="art/still/${n}.svg?v=${ART_V}" alt="" draggable="false">`;
 const artMove = n => `<img src="art/${n}.svg?v=${ART_V}" alt="" draggable="false">`;
@@ -387,8 +387,10 @@ const step = (i, pic, t, now, sub) => `<div class="step${now ? ' now' : ''}"><sp
 const skel = n => Array.from({length:n}, () => `<div class="step sk"><span class="n"></span><span class="pic"></span><span class="skl"></span></div>`).join('');
 const chk = (state, html) => `<div class="chk ${state}"><span class="b">${state === 'ok' ? ico('check', 14) : state === 'bad' ? ico('x', 14) : ''}</span><span>${html}</span></div>`;
 // the screen's main picture; a small badge marks errors (x), doubt (?) and no internet, so they read with the text hidden
-const BADGE = {x:'x', q:'q', net:'nosig'};
+const BADGE = {x:'x', q:'q', net:'nosig', ok:'check'};
 const pic = (n, badge, cls = '') => `<div class="pic-c ${cls}"><span class="pw">${artMove(n)}${badge ? `<span class="pb ${badge}" aria-hidden="true">${ico(BADGE[badge], 22, 2.4)}</span>` : ''}</span></div>`;
+// "This is the front": the front crossed out, then the back with a tick (Wael 8 Dec: card back picture)
+const frontBack = () => `<div class="pic-c pair"><span class="pw">${art('idzoom')}<span class="pb x" aria-hidden="true">${ico('x', 22, 2.4)}</span></span><span class="parr">${ico('right', 28)}</span><span class="pw">${artMove('cardback')}<span class="pb ok" aria-hidden="true">${ico('check', 22, 2.4)}</span></span></div>`;
 const noteRow = () => `<div class="it" role="status">${art('calendar')}<div>${esc(T('Open the file to add it to your calendar.'))}</div></div>`;
 const svgBack = ico('back', 20).replace('class="ico"', 'class="ic ico"');
 const svgPlay = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.52636 6.44489C8.86016 6.03248 8 6.51164 8 7.29515V16.7048C8 17.4884 8.86016 17.9675 9.52635 17.5551L17.1265 12.8503C17.758 12.4593 17.758 11.5407 17.1265 11.1497L9.52636 6.44489Z" fill="#fff"/></svg>';
@@ -398,7 +400,7 @@ const RF = {card:0, pick:1, request:2, receipt:3};
 function segOf(scr){ if (!S.kind) return null;
   let i = SEG[scr]; if (i === undefined && ['reading_screen','error','unclear','cant_check'].includes(scr)) i = RF[S.readFor || 'pick'];
   if (i === undefined) return null;
-  const pics = S.kind === 'lost' ? ['form','house','pay'] : ['idzoom','form','house','pay'];
+  const pics = S.kind === 'lost' ? ['form','house','pay'] : ['cardback','form','house','pay'];
   if (S.kind === 'lost'){ if (i === 0) return null; i--; }
   return {i: Math.min(i, pics.length), n: pics.length, pics}; }
 function progressBar(){ const g = segOf(S.scr); if (!g) return '';
@@ -503,9 +505,9 @@ function decide(){
 
 /* ---------- screens ---------- */
 const FALLBACK = {
-  damaged: [['idzoom','Photo the back'],['form','Fill the form'],['house','Home delivery'],['pay','Pay the fee']],
+  damaged: [['cardback','Photo the back'],['form','Fill the form'],['house','Home delivery'],['pay','Pay the fee']],
   lost:    [['form','Apply on Digital Egypt'],['house','Home delivery'],['pay','Pay the fee']],
-  old:     [['idzoom','Photo the back'],['calendar','Maak checks the card age'],['registry','Registry or online']]};
+  old:     [['cardback','Photo the back'],['calendar','Maak checks the card age'],['registry','Registry or online']]};
 const fallbackPlan = () => (FALLBACK[S.kind] || FALLBACK.damaged).map(([p, t]) => ({pic:p, text:T(t)}));
 const STAFF_QUICK = ['هات البطاقة القديمة', 'هات صورة شخصية حديثة', 'ادفع الرسوم في الشباك', 'استنى دورك شوية', 'تعالى بكرة', 'خلصنا، كده تمام'];
 const CARDPIC = {payments:'pay', event:'calendar', schedule:'calendar', badge:'id', id_card:'id', description:'form', edit_document:'form', location_on:'registry', storefront:'registry', hourglass_top:'chair', photo_camera:'idzoom', home:'house', local_hospital:'hospital', medication:'medicine', account_balance:'bank', receipt_long:'receipt', inventory_2:'box', local_police:'roomsign', credit_card:'id', person:'id', task_alt:'form', check_circle:'form'};
@@ -517,10 +519,10 @@ const stepPic = (icon, text) => { const hit = STEPWORDS.find(w => w[0].test(Stri
 const ADDR = ['Governorate','District','Street','Building','Floor','Apartment'];
 const LIST_FIELDS = new Set(['Governorate','District']);
 
-const KINDS = [['damaged','damaged','Damaged'], ['lost','roomsign','Lost'], ['old','calendar','Old / expired']];   // Wael 8 Dec: "Old / expired" tile (one entry, removable)
-const JOBS = [['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','At home'],['more','Other']];
+const KINDS = [['damaged','damaged','Damaged'], ['lost','lost','Lost'], ['old','calendar','Old / expired']];   // Wael 8 Dec: "Old / expired" tile (one entry, removable)
+const JOBS = [['briefcase','Office'],['toolbox','Crafts'],['book','Student'],['house','At home'],['other','Other']];
 const JOBAR = {Office:'موظف', Crafts:'حِرَفي', Student:'طالب', 'At home':'ربة منزل / لا يعمل'};   // the job word as written on Egyptian papers
-const LASTPIC = {kind:'id', plan:'form', card_photo:'idzoom', card_year:'idzoom', online:'phone', registry:'registry', visit:'registry', lost:'roomsign', portal:'phone', screen_ok:'phone', self_pick:'phone', job:'briefcase', address:'house', request:'receipt', pay:'pay', pay_check:'pay', pay_fail:'pay', error:'phone', unclear:'phone', cant_check:'phone'};
+const LASTPIC = {kind:'id', plan:'form', card_photo:'idzoom', card_year:'idzoom', online:'phone', registry:'registry', visit:'registry', lost:'lost', portal:'phone', screen_ok:'phone', self_pick:'phone', job:'briefcase', address:'house', request:'receipt', pay:'pay', pay_check:'pay', pay_fail:'pay', error:'phone', unclear:'phone', cant_check:'phone'};
 // Bring items as a picture + a short label
 const BRINGWORD = [[/photo|صورة/i,'New photo'],[/report|محضر/i,'Report number'],[/fee|money|pay|رسوم|فلوس/i,'Fee money'],[/\bid\b|card|بطاقة/i,'Old card']];
 const bringShort = b => { const hit = BRINGWORD.find(w => w[0].test(String(b || ''))); return hit ? T(hit[1]) : b; };
@@ -569,19 +571,19 @@ const screens = {
   ${bottom({})}`,
 
  card_photo: () => `${topbar('ID card')}${head('Photo of your card.', 'Back side, flat.')}${chip()}
-  ${pic('idzoom')}<div class="priv">${ico('lock', 16)} ${esc(T('Maak reads it once and does not save it'))}</div>
+  ${pic('cardback')}<div class="priv">${ico('lock', 16)} ${esc(T('Maak reads it once and does not save it'))}</div>
   ${bottom({sec:{a:'year_type', l:'Type the year instead', ic:'keypad'}, main:{a:'photo_card', l:'Photo the back', ic:'camera'}})}`,
 
- reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}${pic('idzoom')}${bottom({st:{t:'Maak is reading the photo…', busy:true}, interp:false})}`,
+ reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}${pic('cardback')}${bottom({st:{t:'Maak is reading the photo…', busy:true}, interp:false})}`,
 
  card_year: () => { const y = S.year;
   if (!y && S.readFail && S.readFor === 'card')   // the agent could not be reached: say so, offer the same photo again or typing
    return `${topbar('ID card')}${head("Maak can't read photos now.", 'Type the year, or try again.')}${chip()}
-    ${pic('idzoom', 'net')}${tag('net')}
+    ${pic('cardback', 'net')}${tag('net')}
     ${bottom({sec:{a:'year_type', l:'Type the year instead', ic:'keypad'}, main:{a:'retry_read', l:'Try again', ic:'refresh'}})}`;
   if (!y && S.read && S.readFor === 'card')   // photo did not give a date: ask for the back again, typing is the fallback
    return `${topbar('ID card')}${head(S.sawFront ? 'This is the front.' : 'Hard to read.', S.sawFront ? 'Photo the back.' : 'Photo the back again.')}${chip()}
-    ${pic('idzoom', S.sawFront ? 'x' : 'q')}
+    ${S.sawFront ? frontBack() : pic('cardback', 'q')}
     <div class="priv">${ico('help', 16)} ${esc(T('The back has the dates.'))}</div>${S.sawFront ? tag('fix') : tag('unsure', 'check_it')}
     ${bottom({sec:{a:'year_type', l:'Type the year instead', ic:'keypad'}, main:{a:'photo_card', l:'Photo the back', ic:'camera'}})}`;
   const exp = y && S.yearFrom === 'photo_expiry', k4 = (S._kyear || '').length === 4;
@@ -625,15 +627,15 @@ const screens = {
  // for Arabic-reading staff: Arabic headline in both languages, Send right under the text box (visible with the keyboard open)
  staff_type: () => { const err = uiErr && uiErr.k === 'staff';
   return `${topbar(vt())}<h1 lang="ar" dir="rtl"><span class="l1">للموظف.</span><span class="l2">اكتب ردك.</span></h1>
-   <div class="replies" lang="ar" dir="rtl">${STAFF_QUICK.map((x, k) => `<button class="btn s" data-a="sq_${k}">${esc(x)}</button>`).join('')}</div>
-   <div class="field" lang="ar" dir="rtl"><div class="desk" style="font-size:20px">دوس على رد جاهز، أو اكتب ردك، وبعدين «ابعت».</div><textarea id="staffmsg" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"${err ? ' aria-invalid="true" aria-describedby="serr"' : ''}></textarea>
+   <div class="field" lang="ar" dir="rtl"><div class="desk" style="font-size:20px">اكتب ردك، أو دوس على رد جاهز تحت، وبعدين «ابعت».</div><textarea id="staffmsg" maxlength="300" placeholder="مثلاً: هات صورة شخصية وتعالى بكرة الساعة ١٠"${err ? ' aria-invalid="true" aria-describedby="serr"' : ''}></textarea>
    ${err ? `<div class="ferr" id="serr" role="alert">${ico('warn', 20)}<span>اكتب حاجة الأول</span></div>` : ''}
    <button class="btn p" data-a="staff_send">${ico('send', 20)}<span>ابعت</span></button></div>
+   <div class="replies" lang="ar" dir="rtl">${STAFF_QUICK.map((x, k) => `<button class="btn s" data-a="sq_${k}">${esc(x)}</button>`).join('')}</div>
    ${bottom({interp:false})}`; },
 
  staff_said: () => { const r = S.visit.reply; const busy = !r;
   if (busy) return `${topbar(vt())}${head('One moment.', 'Reading the reply.')}${pic('phone')}${bottom({st:{t:'Maak is reading the reply…', busy:true}, interp:false})}`;
-  const cards = (r.cards || []).map(c => `<div class="tile">${art(CARDPIC[c.icon] || 'more')}<span>${esc(c.text)}</span></div>`).join('');
+  const cards = (r.cards || []).map(c => `<div class="tile">${art(CARDPIC[c.icon] || 'other')}<span>${esc(c.text)}</span></div>`).join('');
   const signBtn = `<button class="btn s pic" data-a="reply_sign">${ico('hand', 28)}<span>${esc(T('Sign it'))}</span></button>`;
   if (r.raw && !cards)   // Maak could not turn it into pictures: say so, and ask staff for a ready reply (those have fixed pictures)
    return `${topbar(vt())}${head('No pictures this time.', '')}${chip()}${pic('phone', 'q', 'sm')}
@@ -663,7 +665,7 @@ const screens = {
 
  // Maak could not tell which option was tapped (or could not check): the customer says it, Maak marks it "Not sure"
  self_pick: () => `${topbar('ID card')}${head('Which did you tap?', 'Tap the same one.')}${chip()}
-  <div class="tiles">${[['lost', 'roomsign', 'Lost card', 'بدل فاقد'], ['damaged', 'damaged', 'Damaged card', 'بدل تالف']].map(([k, p, en, ar]) => `<button class="tile" data-a="self_${k}">${art(p)}<span class="tar" lang="ar">${ar}</span>${LANG === 'ar' ? '' : `<span class="ten">${esc(en)}</span>`}</button>`).join('')}</div>${tag('unsure')}
+  <div class="tiles">${[['lost', 'lost', 'Lost card', 'بدل فاقد'], ['damaged', 'damaged', 'Damaged card', 'بدل تالف']].map(([k, p, en, ar]) => `<button class="tile" data-a="self_${k}">${art(p)}<span class="tar" lang="ar">${ar}</span>${LANG === 'ar' ? '' : `<span class="ten">${esc(en)}</span>`}</button>`).join('')}</div>${tag('unsure')}
   ${bottom({sec:{a:'shot_pick', l:'Share screenshot', ic:'shot'}})}`,
 
  screen_ok: () => { if (!S.picked) return screens.self_pick();
