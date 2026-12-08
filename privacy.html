@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.protocol==="http:"&&/(^|\.)maaksign\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maak · Privacy (draft)</title>
+<meta name="description" content="What Maak sends, to whom, why, how long it is kept, and how to ask for deletion.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/maak-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171717;--soft:#525252;--line:#e5e5e5;--card:#f5f5f5;--plum:#5E4074;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:20px;line-height:1.3;margin:32px 0 10px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px}
+a{color:var(--plum);text-underline-offset:3px}
+.draft{display:inline-block;background:#fdf2e9;color:#7a3e12;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+.lead{color:var(--soft)}
+.item{background:var(--card);border-radius:14px;padding:16px 18px;margin:12px 0}
+.item dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin:8px 0 0}
+.item dt{color:var(--soft);font-size:15px}
+.item dd{margin:0;font-size:15px}
+ul{margin:0 0 12px;padding-inline-start:22px}li{margin-bottom:6px}
+.ar{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;border-top:1px solid var(--line);margin-top:36px;padding-top:8px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;font-size:14px;color:var(--soft)}
+@media(max-width:420px){.item dl{grid-template-columns:minmax(0,1fr)}.item dt{margin-top:6px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p class="draft">Draft · 8 Dec 2026 · under review</p>
+<h1>Maak privacy</h1>
+<p class="lead">What Maak sends, to whom, why, how long it is kept, and how to ask for deletion. In short: sign video never leaves your phone; the photos and text you choose to share are sent once to be read and are not stored by Maak.</p>
+
+<h2>Who runs Maak</h2>
+<p>Maak is a project by Wael Abdlrahman in Egypt. It is a working prototype, not a bank or a government service.</p>
+<p data-contact hidden>Contact: <a data-contact-link href="#"></a></p>
+
+<h2>What leaves your phone</h2>
+
+<div class="item"><h3>Sign video and the camera</h3>
+<dl><dt>Sent to</dt><dd>Nobody. The camera picture is turned into hand and body points on your phone, and the sign reader runs on your phone.</dd>
+<dt>Kept</dt><dd>Not kept.</dd></dl></div>
+
+<div class="item"><h3>Photos you choose to share</h3>
+<p>The back of your ID card (to read the issue and expiry dates) or a Digital Egypt screenshot (to read the request number or an error).</p>
+<dl><dt>Sent to</dt><dd>Maak's server (hosted by Supabase), then Anthropic, the company that makes the Claude AI model, which reads it.</dd>
+<dt>Why</dt><dd>To read the dates or the request number for you.</dd>
+<dt>Kept</dt><dd>Maak does not store the photo; it is used once. Anthropic handles it under its own commercial terms and privacy policy. Long numbers (card, ID, account, phone) come back showing only their last 4 digits.</dd>
+<dt>Tip</dt><dd>Take the photo of the back of the card only. If the front is sent by mistake, Maak asks for the back instead.</dd></dl></div>
+
+<div class="item"><h3>Text</h3>
+<p>The goal you tapped and what the staff types at the counter.</p>
+<dl><dt>Sent to</dt><dd>Maak's server, then Anthropic.</dd>
+<dt>Why</dt><dd>To plan your steps and turn the staff's reply into short words and pictures.</dd>
+<dt>Kept</dt><dd>Not stored by Maak. Plans for the fixed goals on the home screen (no personal details) are kept for 2 days so the next person gets them faster.</dd></dl></div>
+
+<div class="item"><h3>Your internet address</h3>
+<dl><dt>Sent to</dt><dd>Maak's server, like any website you open.</dd>
+<dt>Why</dt><dd>To limit how many requests one caller can make per hour and per day.</dd>
+<dt>Kept</dt><dd>Only as a one-way code made from it (the address itself is not stored), deleted after 3 days. The site host (GitHub Pages) and Google Fonts also see your address when your browser loads the page.</dd></dl></div>
+
+<div class="item"><h3>On your phone</h3>
+<dl><dt>Kept</dt><dd>Your current visit and your language choice, in your browser's storage. Clear the site's data in your browser to remove them.</dd></dl></div>
+
+<div class="item"><h3>Volunteer signers (/try)</h3>
+<dl><dt>Sent to</dt><dd>Maak's database, only after you agree.</dd>
+<dt>What</dt><dd>Hand and face points (numbers, never video), the sentence you signed, your session code and a random code for your device.</dd>
+<dt>Why</dt><dd>To train Maak's sign reader.</dd>
+<dt>Kept</dt><dd>Until you ask us to delete them. Use "Delete" on the /try page with your session code.</dd></dl></div>
+
+<div class="item"><h3>The retired bank-agent page</h3>
+<dl><dt>Kept</dt><dd>If you used it: saved case copies, locked on your phone with a code only you have (Maak can't read them), deleted after 180 days; and reminder jobs (your browser's push address, a date, a short fixed text), deleted 7 days after they are sent or 3 days after their date.</dd></dl></div>
+
+<h2>What Maak does not do</h2>
+<ul>
+<li>No accounts, no ads, no selling of data, no tracking or analytics tools.</li>
+<li>Maak never pays, submits or sends anything for you.</li>
+<li>Your camera video is never recorded or uploaded.</li>
+</ul>
+
+<h2>Asking for deletion</h2>
+<p>Most things are not stored, so there is nothing to delete. For volunteer recordings, use "Delete" on the /try page with your session code.</p>
+<p data-contact hidden>For anything else, write to <a data-contact-link href="#"></a> and say what you would like deleted.</p>
+
+<section class="ar" lang="ar" dir="rtl">
+<h2>الخصوصية باختصار</h2>
+<ul>
+<li>فيديو الإشارة مش بيخرج من موبايلك. الكاميرا بتتحول لنقط حركة على الموبايل نفسه.</li>
+<li>الصور اللي إنت بتختار تبعتها (ضهر البطاقة، أو صورة شاشة مصر الرقمية) بتروح لسيرفر معاك ولشركة Anthropic (اللي عاملة Claude) علشان تتقري مرة واحدة. معاك مش بيحفظها.</li>
+<li>الكلام اللي الموظف بيكتبه بيروح بنفس الطريقة، ومش بيتحفظ.</li>
+<li>عنوان النت بتاعك بيتحوّل لكود مش بيرجع، علشان الحد اليومي، وبيتمسح بعد ٣ أيام.</li>
+<li>لو سجّلت إشارات في صفحة try: بنحفظ نقط حركة الإيد والوش بس، من غير فيديو. تقدر تمسحها بالكود بتاعك من نفس الصفحة.</li>
+</ul>
+<p data-contact hidden>للتواصل: <a data-contact-link href="#"></a></p>
+</section>
+
+<footer>Draft for review, 8 Dec 2026 · <a href="/">Maak</a> · <a href="/tests/">Test results</a></footer>
+</main>
+<script>
+// Contact address: left empty on purpose until one is chosen; while empty, every contact line stays hidden.
+const CONTACT = '';
+if (CONTACT) {
+  document.querySelectorAll('[data-contact]').forEach(el => el.hidden = false);
+  document.querySelectorAll('[data-contact-link]').forEach(a => { a.textContent = CONTACT; a.href = 'mailto:' + CONTACT; });
+}
+</script>
+</body>
+</html>
