@@ -337,7 +337,7 @@ const T = s => (LANG === 'ar' && AR[s]) ? AR[s] : s;
 const num = n => LANG === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
 
 /* ---------- state (saved on this phone) ---------- */
-const S0 = {scr:'home', hist:[], kind:null, plan:null, planFrom:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0, read:null, readFor:null, paid:null};
+const S0 = {scr:'home', hist:[], kind:null, plan:null, planFrom:null, year:null, age60:null, req:null, job:null, addr:{}, addrI:0, read:null, readFor:null, readNet:false, paid:null};
 let S = Object.assign({}, S0); try{ Object.assign(S, JSON.parse(localStorage.getItem('maakApp') || '{}')) }catch(e){}
 S.addr = {};   // older builds kept address lines here; the address now stays in memory only (ADDRV)
 const save = () => { try{ localStorage.setItem('maakApp', JSON.stringify(S)) }catch(e){} };
@@ -470,14 +470,20 @@ const head = (l1, l2) => `<h1><span class="l1">${esc(T(l1))}</span>${l2 ? `<span
 const svgHead = ico('head', 20).replace('class="ico"', 'class="ic ico"');
 
 /* ---------- agent ---------- */
+/* Every goal sent here is a fixed string of at most 120 characters (the server refuses longer ones); tests/app_goals_test.ts
+   checks each one. Live plans take 4.2-10.5 s and the server's own deadline is 25 s, so the app waits 25 s; the plan and
+   visit screens offer "Use saved plan now" after 8 s. agentFail says why the last call failed: 'net' = no connection
+   (offline, or the request never reached the server), 'agent' = Maak answered but could not help (refused, limit, timeout). */
+let agentFail = null;
 async function agent(task, payload){
-  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000);   // then saved rules (plans) or the "can't check" state (reads)
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);   // then saved rules (plans) or the "can't check" state (reads)
+  agentFail = null;
   try{
     const r = await fetch(AGENT.url, {method:'POST', signal:ctl.signal, headers:{'content-type':'application/json', apikey:AGENT.key, authorization:'Bearer ' + AGENT.key}, body:JSON.stringify({task, payload:Object.assign({lang: LANG === 'ar' ? 'ar' : 'en'}, payload)})});
     const j = await r.json(); clearTimeout(tm);
-    if (!r.ok || j.fallback || j.error) return null;
+    if (!r.ok || j.fallback || j.error){ agentFail = 'agent'; return null; }
     return j;
-  }catch(e){ clearTimeout(tm); return null; }
+  }catch(e){ clearTimeout(tm); agentFail = !navigator.onLine || (e && e.name === 'TypeError') ? 'net' : 'agent'; return null; }
 }
 // photo to jpeg base64, longest side 1600 px (keeps it under the agent's 3 MB limit)
 function shrink(file){
@@ -502,22 +508,22 @@ fileEl.addEventListener('change', () => {
    unreadable picture = "Hard to read". */
 async function readFile(f, what){
   const id = ++readId; const at = what === 'card' ? 'reading_card' : 'reading_screen';
-  S.readFor = what; S.read = null; S.readFail = false;
+  S.readFor = what; S.read = null; S.readFail = false; S.readNet = false;
   if (what === 'card'){ S.year = null; S.yearFrom = null; S.yearSeen = null; S.yearExp = null; S.sawFront = false; S._kyear = ''; }
   if (what === 'request'){ S.req = null; S._kreq = ''; S.reqTyping = false; }
   if (what === 'pick'){ S.picked = null; S.pickSelf = false; }
   go(at);
   const live = () => id === readId && S.scr === at;
   let b64; try{ b64 = await shrink(f) }catch(e){ if (!live()) return; S.read = {unclear:true}; return go(what === 'card' ? 'card_year' : 'unclear', false); }
-  const KIND = " Add a fact labelled Kind with one value: error, service, request or other.";
+  // the facts Maak needs back (Kind, Picked) are asked for on the server, keyed by read_for (v34.1)
   const goal = what === 'card' ? 'Back of Egyptian ID card: give facts Issue date and Expiry date. Never the birth date. If front side: unclear.' :
-               what === 'request' ? 'Read the request number and status on this Digital Egypt screen.' + KIND :
-               what === 'receipt' ? 'Read the payment result on this Digital Egypt screen: paid or not, the amount and the request number.' + KIND :
-               'Read which service was picked on this Digital Egypt screen, or the error message. Add a fact labelled Picked with one value: lost, damaged or none.' + KIND;
-  const out = await agent('read', {goal, image:b64, media_type:'image/jpeg'});
+               what === 'request' ? 'Read the request number and status on this Digital Egypt screen.' :
+               what === 'receipt' ? 'Read the payment result on this Digital Egypt screen: paid or not, the amount and the request number.' :
+               'Read which service was picked on this Digital Egypt screen, or the error message.';
+  const out = await agent('read', {goal, read_for: what, image:b64, media_type:'image/jpeg'});
   if (!live()) return;
   S.read = out;
-  if (!out){ S.readFail = true; return go(what === 'card' ? 'card_year' : 'cant_check', false); }
+  if (!out){ S.readFail = true; S.readNet = agentFail === 'net'; return go(what === 'card' ? 'card_year' : 'cant_check', false); }
   if (what === 'card'){ cardYear(out); return go('card_year', false); }
   if (out.unclear) return go('unclear', false);
   const facts = Array.isArray(out.facts) ? out.facts : [];
@@ -669,9 +675,9 @@ const screens = {
  reading_card: () => `${topbar('ID card')}${head('One moment.', 'Reading your card.')}${chip()}${pic('cardback')}${bottom({st:{t:'Maak is reading the photo…', busy:true}, interp:false})}`,
 
  card_year: () => { const y = S.year;
-  if (!y && S.readFail && S.readFor === 'card')   // the agent could not be reached: say so, offer the same photo again or typing
-   return `${topbar('ID card')}${head("Maak can't read photos now.", 'Type the year, or try again.')}${chip()}
-    ${pic('cardback', 'net')}${tag('net')}
+  if (!y && S.readFail && S.readFor === 'card')   // the read failed: "Waiting for internet" only when there is no connection (gate #5)
+   return `${topbar('ID card')}${head(S.readNet ? "Maak can't read photos now." : "Maak can't check now.", 'Type the year, or try again.')}${chip()}
+    ${S.readNet ? pic('cardback', 'net') + tag('net') : pic('cardback', 'q') + tag('unsure')}
     ${bottom({sec:{a:'year_type', l:'Type the year instead', ic:'keypad'}, main:{a:'retry_read', l:'Send it again', ic:'refresh'}})}`;
   if (!y && S.read && S.readFor === 'card')   // photo did not give a date: ask for the back again, typing is the fallback
    return `${topbar('ID card')}${head(S.sawFront ? 'This is the front.' : 'Hard to read.', S.sawFront ? 'Photo the back.' : 'Photo the back again.')}${chip()}
@@ -836,10 +842,11 @@ const screens = {
   <div class="info"><div class="it">${ico('shot', 24)}<div>${esc(T("Take the whole screen. Don't crop."))}</div></div></div>${tag('unsure', 'check_it')}
   ${bottom({sec: SELF[S.readFor] || SELF.pick, main:{a:'shot_' + (S.readFor || 'pick'), l:'Share screenshot', ic:'shot'}})}`,
 
- // the agent could not be reached for a screenshot: say it plainly, and let the customer go on without it
+ // the screenshot could not be checked: say it plainly, and let the customer go on without it. The no-signal picture and
+ // "Waiting for internet" only when there is no connection; an agent refusal or limit while online is "can't check" + unsure
  cant_check: () => { const rf = SELF[S.readFor] ? S.readFor : 'pick';
   const main = SELF[rf];
-  return `${topbar('ID card')}${head("Maak can't check now.", rf === 'request' ? 'Type the number.' : 'Pick it yourself.')}${chip()}${pic('phone', 'net')}${tag('net')}
+  return `${topbar('ID card')}${head("Maak can't check now.", rf === 'request' ? 'Type the number.' : 'Pick it yourself.')}${chip()}${S.readNet ? pic('phone', 'net') + tag('net') : pic('phone', 'q') + tag('unsure')}
   ${bottom({sec:{a:'retry_read', l:'Send it again', ic:'refresh'}, main})}`; },
 
  offline: () => `${topbar('ID card')}${head('No internet.', 'Your work is saved.')}${chip()}${pic('phone', 'net', 'sm')}
@@ -1002,7 +1009,7 @@ let planReq = 0, planSlow = false, visitReq = 0, visitSlow = false;
 async function makeVisit(kind){
   const v = VISIT[kind]; const vid = Date.now(); S.visit = {id:vid, kind, plan:null, turns:[]}; S.askI = 0; go('visit');
   const id = ++visitReq; visitSlow = false;
-  setTimeout(() => { if (id === visitReq && S.visit && !S.visit.plan){ visitSlow = true; if (S.scr === 'visit') render(); } }, 5000);
+  setTimeout(() => { if (id === visitReq && S.visit && !S.visit.plan){ visitSlow = true; if (S.scr === 'visit') render(); } }, 8000);
   const yr = kind === 'registry' && S.year ? {card_year: S.year} : {};
   const [out, outAr] = await Promise.all([agent('plan', Object.assign({goal:v.goal, place:'civil_registry'}, yr)), LANG === 'ar' ? null : agent('plan', Object.assign({goal:v.goal, place:'civil_registry', lang:'ar'}, yr))]);
   if (id !== visitReq || !S.visit || S.visit.id !== vid) return;   // "Use saved plan now" was tapped, or a newer visit started
@@ -1024,11 +1031,11 @@ function useSavedPlan(){ planReq++; S.plan = fallbackPlan(); S.planFrom = 'saved
 
 async function makePlan(){
   const id = ++planReq; planSlow = false; S.plan = null; save(); render();
-  setTimeout(() => { if (id === planReq && !S.plan){ planSlow = true; if (S.scr === 'plan') render(); } }, 5000);
+  setTimeout(() => { if (id === planReq && !S.plan){ planSlow = true; if (S.scr === 'plan') render(); } }, 8000);
   const goal = S.kind === 'lost'
     ? 'Lost national ID: replace online on Digital Egypt from home, home delivery. Police report only if asked.'
-    : S.kind === 'old' ? 'Old or expired national ID: renew it. Check the card age first: 7+ years needs a new photo at the Civil Registry, under 7 years can be done online on Digital Egypt.'
-    : 'Damaged national ID (I still have it): check the card age first: 7+ years needs a new photo at the Civil Registry; under 7 years replace it online on Digital Egypt with home delivery.';
+    : S.kind === 'old' ? 'Old or expired national ID. 7+ years old or expired: new photo at the Civil Registry. Under 7 years: still valid.'
+    : 'Damaged national ID (I still have it). Under 7 years: Digital Egypt from home. 7+ years: new photo at Civil Registry.';
   const out = await agent('plan', {goal, place:'civil_registry'});
   if (id !== planReq) return;
   S.planLog = out && Array.isArray(out.log) ? out.log : [];
