@@ -55,12 +55,12 @@ a{color:inherit;text-underline-offset:3px}
 <header class="band top"><div class="wrap">
 <p class="kicker">Maak · test results · updated 8 Dec 2026</p>
 <h1>Single signs: Maak named the right sign for 194 of 303 clips (64%) from 5 signers it never saw.</h1>
-<p style="margin-top:16px">With 3 choices shown, the right sign was on screen for 287 of 303 (95%). It stated a wrong sign for 4 of 303 (about 1 in 100). These are isolated single words from the Kaggle "ArSL for Words" set, not sentences and not translation. Whole signed sentences from new signers still mostly fail, and no deaf person has used Maak yet: both are listed below.</p>
-<p class="scope">Tested: isolated single words only · Not claimed: sentences, translation</p>
+<p style="margin-top:16px">With 3 choices shown, the right sign was on screen for 288 of 303 (95%). It stated a wrong sign for 4 of 303; the threshold for stating a sign was chosen on these same 5 signers, and when it is chosen fairly on the other signers, about 2 in 100 are stated wrong (7 of 303). The 303 clips cover 7 everyday signs, not all 108 counter phrases. These are isolated single words from the Kaggle "ArSL for Words" set, not sentences and not translation. Whole signed sentences from new signers still mostly fail, and no deaf person has used Maak yet: both are listed below.</p>
+<p class="scope">Tested: 7 everyday signs, isolated · Not claimed: sentences, translation · Not measured: low light, left-handed signers, slow phones</p>
 <div class="kpis">
 <div class="kpi"><b>64%</b><span>named the right sign: 194 of 303 single-word clips, 5 unseen signers</span></div>
-<div class="kpi"><b>95%</b><span>right sign on screen when 3 choices are shown: 287 of 303</span></div>
-<div class="kpi bad"><b>1.3%</b><span>stated a wrong sign: 4 of 303 (about 1 in 100)</span></div>
+<div class="kpi"><b>95%</b><span>right sign on screen when 3 choices are shown: 288 of 303</span></div>
+<div class="kpi bad"><b>2.3%</b><span>stated a wrong sign with a fairly chosen threshold: 7 of 303 (4 of 303 with the threshold tuned on these signers)</span></div>
 <div class="kpi"><b>9 of 49</b><span>whole sentences from other signers: right one on screen</span></div>
 </div>
 </div></header>
@@ -113,7 +113,7 @@ a{color:inherit;text-underline-offset:3px}
 {
 const names=['stated, right','asked, right one in the 3 choices','asked, right one not among them','stated wrong'];
 const sets=[
- {t:'Single words (isolated), 5 unseen signers',n:303,s:'194 named right (64%) · 287 on screen with 3 choices (95%)',p:[['s-ok',194],['s-ch',93],['s-miss',12],['s-bad',4]]},
+ {t:'Single words (isolated), 5 unseen signers',n:303,s:'194 named right (64%) · 288 on screen with 3 choices (95%)',p:[['s-ok',194],['s-ch',94],['s-miss',11],['s-bad',4]]},
  {t:'Whole counter sentences, other signers',n:49,s:'9 of 49 on screen',p:[['s-ok',1],['s-ch',8],['s-miss',38],['s-bad',2]]}
 ];
 document.getElementById('bars').innerHTML=sets.map(b=>`<div><div class="bar-h"><h3>${b.t}</h3><small>${b.s} · ${b.n} clips</small></div><div class="bar" role="img" aria-label="${b.t}: ${b.p.map(x=>x[1]).join(', ')}">${b.p.map(([c,v])=>`<i class="${c}" style="width:${(v/b.n*100).toFixed(2)}%;min-width:${v?8:0}px" title="${v}"></i>`).join('')}</div><p class="counts">${b.p.map(([c,v],k)=>`<span class="${c==='s-bad'?'wrong':''}"><em class="${c}"></em>${v} ${names[k]}</span>`).join('')}</p></div>`).join('');

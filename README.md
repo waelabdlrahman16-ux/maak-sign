@@ -52,7 +52,7 @@ Full details, how long things are kept and how to ask for deletion: [privacy pag
 
 | Claim | Result | Test | Date |
 |---|---|---|---|
-| **Isolated single words** | Named the right sign for **194 of 303** clips (64%); right sign on screen with 3 choices for 287 of 303 (95%); stated a wrong sign for 4 of 303 (about 1 in 100) | Kaggle "ArSL for Words" clips, 15 words, 5 signers left out of training. 93 of Maak's 108 phrases are not in this test. | 1 Dec 2026 |
+| **Isolated single words** | Named the right sign for **194 of 303** clips (64%); right sign on screen with 3 choices for 288 of 303 (95%); stated a wrong sign for 4 of 303, or 7 of 303 (2.3%) when the threshold is chosen on other signers instead of these. The clips cover 7 everyday signs | Kaggle "ArSL for Words" clips, 15 words, 5 signers left out of training. 93 of Maak's 108 phrases are not in this test. | 1 Dec 2026 |
 | **Whole sentences** | Right sentence on screen for **9 of 49** clips | Other signers, counter sentences | 3 Dec 2026 |
 | **Translation** (free signing to a full sentence) | **Not claimed** | Not tested | |
 
