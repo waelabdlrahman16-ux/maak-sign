@@ -739,7 +739,10 @@ $('#finishBtn').onclick=finish;
 
 /* ---------- 1.08 thanks ---------- */
 async function finish(){
-  stopCamera();st='idle';show('thanks');renderThanks();
+  stopCamera();st='idle';
+  /* #66: X with no takes and nothing waiting to send goes back to Welcome (no "Nothing recorded yet" page) */
+  if(recorded()===0&&!mineQ().length){show('welcome');renderWelcome();return}
+  show('thanks');renderThanks();
   $('#pending').hidden=true;$('#retry').hidden=true;$('#sending').hidden=!mineQ().length;
   const left=await flush();renderPending(left);
 }
