@@ -5,7 +5,7 @@
 //      The model picks the tools (generic agentLoop, MAX_STEPS 5, backup as for plan). Shape guard: every fee, paper,
 //      tile and clip id must come from a tool result in this request, and every number from the fact it cites.
 //      Maak never acts: it can only return proposed_action (interpreter_handoff, simulated) with an HMAC token
-//      (MAAK_ACT_SECRET, single use, 5 min); task "act" checks origin, underLimit("act"), HMAC, expiry, single use, then
+//      (MAAK_ACT_SECRET, single use across midnight, 5 min); task "act" checks origin, underLimit("act"), HMAC, expiry, single use, then
 //      writes one agent_runs row. MAAK_AGENT_OFF=1 stops every task before any model call. errand passes req.signal into
 //      its model calls and counts model calls in their own limit bucket. One agent_runs row per errand/act (no user text).
 //      The ID-card plan task, the origin check and underLimit() are unchanged.
@@ -750,7 +750,7 @@ function shape(task: string, out: any, p: any): any | null {
 }
 
 // ---------- v35: errand task ----------
-const cairoDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const cairoDate = (ms = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 async function sha256hex(s: string): Promise<string> {
@@ -762,11 +762,11 @@ async function hmac(secret: string, data: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data)));
 }
 const ACT_KINDS = ["interpreter_handoff"];
-// Token = body.sig. body = {r: run id, k: kind, p: payload, h: payload hash, e: expiry ms}; sig = HMAC-SHA256(MAAK_ACT_SECRET, body).
+// Token = body.sig. body = {r: run id, k: kind, p: payload, h: payload hash, e: expiry ms, d: Cairo issue day}; sig = HMAC-SHA256(MAAK_ACT_SECRET, body).
 async function mintToken(secret: string, runId: string, kind: string, payload: Record<string, unknown>) {
-  const e = Date.now() + ACT_TTL_MS;
+  const now = Date.now(), e = now + ACT_TTL_MS, d = cairoDate(now);
   const h = (await sha256hex(JSON.stringify([kind, payload]))).slice(0, 32);
-  const body = b64url(new TextEncoder().encode(JSON.stringify({ r: runId, k: kind, p: payload, h, e })));
+  const body = b64url(new TextEncoder().encode(JSON.stringify({ r: runId, k: kind, p: payload, h, e, d })));
   return { token: body + "." + b64url(await hmac(secret, body)), expires: new Date(e).toISOString() };
 }
 async function checkToken(secret: string, token: string): Promise<{ ok: true; t: any } | { ok: false; why: string }> {
@@ -780,20 +780,24 @@ async function checkToken(secret: string, token: string): Promise<{ ok: true; t:
   let t: any;
   try { t = JSON.parse(new TextDecoder().decode(fromB64url(body))); } catch { return { ok: false, why: "token" }; }
   if (!t || !ACT_KINDS.includes(t.k) || (await sha256hex(JSON.stringify([t.k, t.p]))).slice(0, 32) !== t.h) return { ok: false, why: "token" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(t.d || ""))) return { ok: false, why: "token" };
   if (!(Number(t.e) > Date.now())) return { ok: false, why: "expired" };
   return { ok: true, t };
 }
-// One counter row per key per Cairo day (public.rate_hit, no new table): the first use passes, any reuse fails.
-async function hitOnce(key: string): Promise<boolean> {
+// Single use, across midnight too (no new table). rate_hit() counts per Cairo day of the call, so a token issued at
+// 23:58 and used at 23:59 and again at 00:01 would land in two day rows and pass twice. Instead the used mark is one
+// row (key, day) in public.rate_hits with day = the token's signed Cairo issue day, written with a plain insert: the
+// primary key (key, day) lets exactly one insert succeed (201); any reuse conflicts (409). Any error: refuse.
+async function markUsed(key: string, issueDay: string): Promise<boolean> {
   const url = Deno.env.get("SUPABASE_URL"), sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !sk) return false;
   try {
-    const r = await fetch(url + "/rest/v1/rpc/rate_hit", {
+    const r = await fetch(url + "/rest/v1/rate_hits", {
       method: "POST",
-      headers: { apikey: sk, Authorization: "Bearer " + sk, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_key: key, p_limit: 1 }),
+      headers: { apikey: sk, Authorization: "Bearer " + sk, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ key, day: issueDay, n: 1 }),
     });
-    return r.ok && (await r.json()) === true;
+    return r.status === 201;
   } catch { return false; }
 }
 // One row per errand / act in public.agent_runs (service role only). No user text: names, counts and states only.
@@ -1012,8 +1016,8 @@ async function act(req: Request, p: any, h: Record<string, string>, t0: number):
   if (!(await underLimit(req, "act", LIMIT_ACT_PER_CALLER, LIMIT_ACT_TOTAL))) return json({ ok: false, error: "limit" }, 429, h);
   const v = await checkToken(secret, p.token);
   if (!v.ok) return json({ ok: false, error: v.why }, 403, h);
-  // key prefix act_once: (not act:, which underLimit uses for the per-caller count)
-  if (!(await hitOnce("act_once:" + (await sha256hex(p.token)).slice(0, 40)))) return json({ ok: false, error: "used" }, 409, h);
+  // key prefix act_once: (not act:, which underLimit uses for the per-caller count); day = the token's issue day
+  if (!(await markUsed("act_once:" + (await sha256hex(p.token)).slice(0, 40), v.t.d))) return json({ ok: false, error: "used" }, 409, h);
   await logRun({ id: crypto.randomUUID(), task: "act", pack: String(v.t.p?.pack || "") || null, steps: 0, tools: [{ name: v.t.k, ok: true }], status: "handoff_simulated", fallback_reason: null, ms: Date.now() - t0, usage: [] });
   return json({ ok: true, kind: v.t.k, simulated: true, text_en: "Demo: the interpreter request was only logged. No real interpreter yet.", text_ar: "تجربة: طلب المترجم اتسجل بس. مفيش مترجم حقيقي لسه." }, 200, h);
 }

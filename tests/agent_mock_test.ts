@@ -4,15 +4,26 @@ let handler: any;
 (Deno as any).serve = (h: any) => { handler = h; return {} as any; };
 Deno.env.set("MAAK_DEBUG_SECRET", "test-debug-secret"); Deno.env.set("ANTHROPIC_API_KEY", "test"); Deno.env.set("SUPABASE_URL", "http://sb"); Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-key-for-test-only-000000");
 const script: any[] = []; const seen: any[] = [];
-// v35: rate_hit counts act_once: keys (single use) and can deny a bucket; agent_runs rows are captured
-const rateN = new Map<string, number>(); let DENY = (_k: string) => false; const runs: any[] = [];
+// v35: rate_hit counts per key (can deny a bucket); rate_hits keeps the (key, day) primary key for the act single-use
+// mark; agent_runs rows are captured. A fake clock (fakeNow) lets a test cross Cairo midnight.
+const rateN = new Map<string, number>(); let DENY = (_k: string) => false; const runs: any[] = []; const rateRows = new Set<string>();
+const RealDate = Date; let fakeNow: number | null = null;
+(globalThis as any).Date = class extends RealDate {
+  constructor(...a: any[]) { if (a.length === 0 && fakeNow !== null) super(fakeNow); else super(...(a as [])); }
+  static now() { return fakeNow ?? RealDate.now(); }
+};
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url: any, init: any) => {
   const u = String(url);
   if (u.includes("anthropic")) { const body = JSON.parse(init.body); seen.push(body); const next = script.shift(); const o = await next(body, init.signal); return new Response(JSON.stringify(o), { status: o.__status || 200 }); }
+  if (u.endsWith("/rest/v1/rate_hits") && init?.method === "POST") {
+    const b = JSON.parse(init.body); const k = b.key + "|" + b.day;
+    if (rateRows.has(k)) return new Response('{"code":"23505"}', { status: 409 });
+    rateRows.add(k); return new Response("", { status: 201 });
+  }
   if (u.includes("rate_hit")) {
     const b = JSON.parse(init.body); const n = (rateN.get(b.p_key) || 0) + 1; rateN.set(b.p_key, n);
-    return new Response(String(!DENY(b.p_key) && (!b.p_key.startsWith("act_once:") || n <= b.p_limit)), { status: 200 });
+    return new Response(String(!DENY(b.p_key) && n <= b.p_limit), { status: 200 });
   }
   if (u.includes("agent_runs")) { runs.push(JSON.parse(init.body)); return new Response("", { status: 201 }); }
   return new Response("[]", { status: 200 }); // plan cache: empty
@@ -182,10 +193,10 @@ const b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "
 const hex = async (x: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(x))), (v) => v.toString(16).padStart(2, "0")).join("");
 const sign = async (body: string, secret: string) => b64u(new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), enc.encode(body))));
 const pl = { pack: "bank_savings", bank: "nbe" };
-const oldBody = b64u(enc.encode(JSON.stringify({ r: "x", k: "interpreter_handoff", p: pl, h: (await hex(JSON.stringify(["interpreter_handoff", pl]))).slice(0, 32), e: Date.now() - 1000 })));
+const oldBody = b64u(enc.encode(JSON.stringify({ r: "x", k: "interpreter_handoff", p: pl, h: (await hex(JSON.stringify(["interpreter_handoff", pl]))).slice(0, 32), e: Date.now() - 1000, d: "2026-12-09" })));
 r = await post("act", { token: oldBody + "." + await sign(oldBody, "test-act-secret-0123456789") });
 check("E4 act: expired token -> refused (403 expired)", r.status === 403 && (await r.json()).error === "expired");
-const payBody = b64u(enc.encode(JSON.stringify({ r: "x", k: "pay_fee", p: pl, h: (await hex(JSON.stringify(["pay_fee", pl]))).slice(0, 32), e: Date.now() + 60000 })));
+const payBody = b64u(enc.encode(JSON.stringify({ r: "x", k: "pay_fee", p: pl, h: (await hex(JSON.stringify(["pay_fee", pl]))).slice(0, 32), e: Date.now() + 60000, d: "2026-12-09" })));
 r = await post("act", { token: payBody + "." + await sign(payBody, "test-act-secret-0123456789") });
 check("E4 act: a signed token for a kind that is not allowed (pay) -> refused", r.status === 403);
 
@@ -233,6 +244,24 @@ Deno.env.set("MAAK_ACT_SECRET", "test-act-secret-0123456789");
 seen.length = 0;
 o = await E({ pack: "hospital_reception", goal: "?", unsure_turns: 2 });
 check("E6 two unsure turns -> handoff, Wasel + demo, signed action, 0 model calls", o.status === "handoff" && o.interpreter?.[0]?.id === "wasel" && !!o.proposed_action?.token && nModel() === 0, JSON.stringify(o).slice(0, 200));
+
+// E6m midnight: issued 23:58 Cairo, used 23:59 and again 00:01 the next Cairo day -> the second use is refused.
+// (Cairo is UTC+2 in December.) A token issued 23:58 and first used 00:01 still works once.
+const cairo = (hhmm: string, day = "2026-12-09") => RealDate.parse(`${day}T${hhmm}:00+02:00`);
+fakeNow = cairo("23:58");
+o = await E({ pack: "bank_savings", bank: "nbe", goal: "? midnight-1", unsure_turns: 2 });
+const tk = o.proposed_action?.token;
+fakeNow = cairo("23:59"); r = await post("act", { token: tk }); const m1 = r.status;
+fakeNow = cairo("00:01", "2026-12-10"); r = await post("act", { token: tk }); const m2 = r.status;
+check("E6m midnight: issue 23:58, use 23:59 -> ok, reuse 00:01 next day -> refused (409)", !!tk && m1 === 200 && m2 === 409, `${m1} ${m2}`);
+fakeNow = cairo("23:58");
+o = await E({ pack: "bank_savings", bank: "nbe", goal: "? midnight-2", unsure_turns: 2 });
+const tk2 = o.proposed_action?.token;
+fakeNow = cairo("00:01", "2026-12-10"); r = await post("act", { token: tk2 }); const n1 = r.status;
+fakeNow = cairo("00:02", "2026-12-10"); r = await post("act", { token: tk2 }); const n2 = r.status;
+check("E6m midnight: issue 23:58, first use 00:01 -> ok once, reuse 00:02 -> refused", n1 === 200 && n2 === 409, `${n1} ${n2}`);
+check("E6m midnight: the used mark is keyed to the issue day (2026-12-09), not the use day", [...rateRows].filter((k) => k.startsWith("act_once:")).every((k) => k.endsWith("|2026-12-09")) && [...rateRows].length >= 2, JSON.stringify([...rateRows]));
+fakeNow = null;
 
 // E7 missing bank -> missing_info, only the steps that are the same for every bank, no bank-specific tile
 seen.length = 0;
