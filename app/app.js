@@ -93,7 +93,9 @@ function tile(t){
 function meter(level, sm){ const n = {low:1, medium:2, high:3}[level] || 1; return `<div class="meter${sm ? ' sm' : ''}" role="img" aria-label="How sure Maak is: ${level}">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
 const LEVEL = {low:'Low', medium:'Medium', high:'High'};
 function bar(html){ return `<div class="grow"></div><div class="bar">${html}</div>`; }
-function toast(t){ document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+function toast(t){ document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('aria-hidden', 'true'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800);
+  let live = document.getElementById('live'); if (!live){ live = document.createElement('div'); live.id = 'live'; live.className = 'sr'; live.setAttribute('role', 'status'); document.body.appendChild(live); }
+  live.textContent = ''; setTimeout(() => { live.textContent = t; }, 50); }
 const src = s => s && s.publisher ? String(s.publisher).split(/[:(]/)[0].trim() : '';
 
 /* ---------- screens ---------- */
@@ -169,8 +171,8 @@ V.action = () => { const a = S.action;
   <div class="call" style="min-height:150px;margin:0;border-radius:16px"><span class="demo">Demo · simulated</span><span class="face" style="width:72px;height:72px">${ico('person', 36)}</span></div>
   <div class="see"><div class="en" style="color:var(--text);font-size:16px;line-height:22px">${esc(a.preview_en || 'Ask for a sign-language interpreter.')}</div><div class="ar" lang="ar">${esc(a.preview_ar || '')}</div></div>
   ${a.error ? `<div class="checked" role="alert" style="color:var(--danger)">${ico('alert')}<span>${esc(a.error)}</span></div>` : ''}
-  ${(a.options || []).filter(o => o.kind === 'ask_staff').map(o => `<button class="rowbtn" data-a="askstaff" style="background:#fff">${ico('headset')}<div><b>${esc(o.text_en)}</b><span>Show the staff this question</span></div><span class="chev">${ico('chevron-right')}</span></button>`).join('')}
-  </div>${bar(`<div class="row">${btn('s', 'x', 'Cancel', 'cancelact')}${a.token ? btn('p', 'check', 'Yes, ask', 'confirmact') : ''}</div>`)}`; };
+  ${(a.options || []).filter(o => o.kind === 'ask_staff').map(o => `<button class="rowbtn" data-a="askstaff" style="background:var(--bg)">${ico('headset')}<div><b>${esc(o.text_en)}</b><span>Show the staff this question</span></div><span class="chev">${ico('chevron-right')}</span></button>`).join('')}
+  </div>${bar(`<div class="row">${btn('s', 'x', 'Cancel', 'cancelact')}${a.token ? (S.busy ? `<button class="btn p" disabled aria-busy="true"><span class="spin" aria-hidden="true"></span><span>Yes, ask</span></button>` : btn('p', 'check', 'Yes, ask', 'confirmact')) : ''}</div>`)}`; };
 
 V.interp = () => { const r = S.act || {};
   return `<div class="call"><span class="who">${ico('headset')}Interpreter · a person</span><span class="demo">Demo · simulated</span>
@@ -204,7 +206,7 @@ V.point = () => { const m = S.markAt || {x:.5, y:.5};
 
 V.turn = () => { const t = S.ticket || {}; const vib = 'vibrate' in navigator;
   const ar = String(t.num || '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/^A\s?/i, 'أ ');
-  return `<div class="scr turn flash" role="alert"><div class="halo"><div class="disc">${mascot('showing', 140)}</div></div>
+  return `<div class="scr turn flash" role="alert"><div class="halo"><span class="wave" aria-hidden="true"></span><div class="disc">${mascot('showing', 140)}</div></div>
   <div style="font-size:16px;font-weight:500">Your turn</div><div class="num">${esc(t.num)}</div><div class="numar" lang="ar">${esc(ar)}</div>
   ${t.win ? `<div class="tile">${art('roomsign')}<span>Window ${esc(t.win)}</span></div>` : ''}
   <div class="vib">${ico('smartphone')}<span>${vib ? 'Phone vibrates · soft light' : 'Soft light on the screen'}</span></div>
@@ -377,7 +379,7 @@ function pickStep(id){
   if (!t.num){ S.sel.push({id}); return render(false); }
   const d = sheet(`<h2>${esc(t.num)}</h2><div class="nums">${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="btn s" data-n="${n}"><span>${n}</span></button>`).join('')}</div>
     <button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button>`, () => false);
-  d.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; S.sel.push({id, n:+b.dataset.n}); d.remove(); render(false); });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; S.sel.push({id, n:+b.dataset.n}); d.close(); render(false); });
 }
 function showSteps(){
   const p = P(); if (!S.sel.length) return;
@@ -388,27 +390,33 @@ function showSteps(){
   go('answer');
 }
 function sheet(html, onSubmit){
-  const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<form class="in" role="dialog" aria-modal="true">${html}</form>`;
+  const opener = document.activeElement;
+  const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<form class="in" role="dialog" aria-modal="true" aria-labelledby="sheet-h">${html}</form>`;
+  const h = d.querySelector('h2'); if (h) h.id = 'sheet-h';
   document.body.appendChild(d);
-  const f = d.querySelector('form'); const first = f.querySelector('textarea,input'); if (first) first.focus();
-  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.remove(); });
-  f.addEventListener('submit', e => { e.preventDefault(); if (onSubmit(f) !== false) d.remove(); });
+  d.close = () => { if (!d.isConnected) return; d.remove(); if (opener && opener.isConnected && opener.focus) opener.focus({preventScroll:true}); };
+  const f = d.querySelector('form'); const first = f.querySelector('textarea,input,[data-n]'); if (first) first.focus();
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') d.close(); });
+  f.addEventListener('submit', e => { e.preventDefault(); if (onSubmit(f) !== false) d.close(); });
   return d;
 }
+/* an empty field says so (red edge, focus back on it) instead of doing nothing */
+function need(el){ if (el.value.trim()){ el.removeAttribute('aria-invalid'); return true; } el.setAttribute('aria-invalid', 'true'); el.focus(); return false; }
 function talk(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const d = sheet(`<h2>Type or say your answer</h2><textarea name="t" lang="ar" dir="rtl" aria-label="Your answer in Arabic" maxlength="300"></textarea>
-    <div class="row" style="display:flex;gap:12px">${SR ? `<button type="button" class="btn s" data-mic>${ico('ear', 18)}<span>Speak</span></button>` : ''}<button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button><button class="btn p">${ico('check', 18)}<span>Show the customer</span></button></div>`,
-    f => { const t = f.t.value.trim(); if (!t) return false;
+    <div class="row" style="display:flex;gap:12px">${SR ? `<button type="button" class="btn s" data-mic>${ico('ear', 18)}<span>Speak</span></button>` : ''}<button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button><button class="btn p">${ico('check', 18)}<span>Show the ${P().who}</span></button></div>`,
+    f => { if (!need(f.t)) return false; const t = f.t.value.trim();
       S.answer = {ar:t, en:'', free:true, icon:'message'}; event('eye', 'Showed you the staff answer', 'Words only, no sign video'); go('answer'); });
   const mic = d.querySelector('[data-mic]');
   if (mic) mic.addEventListener('click', () => { try { const rec = new SR(); rec.lang = 'ar-EG'; rec.interimResults = false;
     rec.onresult = e => { d.querySelector('textarea').value = e.results[0][0].transcript; }; rec.start(); mic.querySelector('span').textContent = 'Listening…'; rec.onend = () => { mic.querySelector('span').textContent = 'Speak'; }; } catch (e) {} });
 }
 function ticket(){
-  sheet(`<h2>Call the customer's number</h2><input name="n" aria-label="Ticket number" placeholder="A 042" maxlength="8" autocomplete="off"><input name="w" aria-label="Window number" placeholder="Window (optional)" inputmode="numeric" maxlength="3" autocomplete="off">
+  sheet(`<h2>Call the ${P().who}'s number</h2><input name="n" aria-label="Ticket number" placeholder="A 042" maxlength="8" autocomplete="off"><input name="w" aria-label="Window number" placeholder="Window (optional)" inputmode="numeric" maxlength="3" autocomplete="off">
     <div style="display:flex;gap:12px"><button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button><button class="btn p">${ico('smartphone', 18)}<span>Call</span></button></div>`,
-    f => { const n = f.n.value.trim().toUpperCase(); if (!n) return false; S.ticket = {num:n, win:f.w.value.trim()};
+    f => { if (!need(f.n)) return false; const n = f.n.value.trim().toUpperCase(); S.ticket = {num:n, win:f.w.value.trim()};
       if ('vibrate' in navigator) try { navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
       S.screen = 'turn'; render(); });
 }
@@ -429,8 +437,11 @@ function playClip(clip){
   if (!CLIP_OK.includes(clip)) return;
   const d = document.createElement('div'); d.className = 'player'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Sign video');
   d.innerHTML = `<video src="../clips/${clip}.mp4" autoplay muted loop playsinline controls></video><button class="btn w" style="flex:none;width:200px">${ico('x', 18)}<span>Close</span></button>`;
-  d.addEventListener('click', e => { if (e.target.closest('button') || e.target === d) d.remove(); });
-  document.body.appendChild(d);
+  const opener = document.activeElement;
+  const shut = () => { d.remove(); if (opener && opener.isConnected && opener.focus) opener.focus({preventScroll:true}); };
+  d.addEventListener('click', e => { if (e.target.closest('button') || e.target === d) shut(); });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  document.body.appendChild(d); d.querySelector('button').focus();
 }
 
 /* ---------- interpreter (act only after the review-card OK) ---------- */
@@ -440,7 +451,7 @@ async function askPerson(){
 }
 async function confirmAct(){
   const a = S.action; if (!a || !a.token || S.busy) return;
-  S.busy = true;
+  S.busy = true; render(false);
   try {
     const {status, j} = await agent('act', {token:a.token});
     S.busy = false;
@@ -509,6 +520,7 @@ document.addEventListener('click', e => {
   }
 });
 
+document.addEventListener('touchstart', () => {}, {passive:true});   // iOS Safari: lets :active (press feedback) show on touch
 S.screen = location.hash === '#mascots' ? 'mascots' : 'home';
 render(false);
 window.MaakApp = {state:S};   // read by the offline walk-through only

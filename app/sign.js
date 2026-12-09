@@ -17,7 +17,8 @@ function countFetch(){ const f0 = window.fetch; if (f0.__maakCount) return () =>
     return r; };
   w.__maakCount = true; window.fetch = w;
   return () => { if (window.fetch === w) window.fetch = f0; }; }
-function prog(){ if (!el || ready) return; const b = el.querySelector('.sg-bar i'); if (b) b.style.width = Math.min(99, Math.round(got / TOTAL * 100)) + '%'; }
+function prog(){ if (!el || ready) return; const v = Math.min(99, Math.round(got / TOTAL * 100)), b = el.querySelector('.sg-bar i');
+  if (b){ b.style.transform = `scaleX(${v / 100})`; b.parentNode.setAttribute('aria-valuenow', v); } }
 const ic = (n, z) => window.MaakUI ? window.MaakUI.ico(n, z) : '';
 const mas = (s, z) => window.MaakUI ? window.MaakUI.mascot(s, z) : '';
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
@@ -48,14 +49,16 @@ function shell(){
   el.innerHTML = `<div class="sg-cam"><video playsinline muted autoplay aria-hidden="true"></video><canvas aria-hidden="true"></canvas>
     <div class="sg-status"><span class="sg-m">${mas('watching', 40)}</span><span class="sg-t" aria-live="polite">Getting ready…</span></div>
     <div class="sg-low">
-      <div class="sg-bar" role="progressbar" aria-label="Loading the sign reader" ${ready ? 'hidden' : ''}><i></i></div>
+      <div class="sg-bar" role="progressbar" aria-label="Loading the sign reader" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" ${ready ? 'hidden' : ''}><i></i></div>
       <div class="sg-priv">${ic('video-off', 24)}<span>Only dots, no video</span></div>
       <div class="sg-hint">${ic('hand', 24)}${ic('arrow-down', 24)}<span>Lower your hands to finish</span></div>
     </div></div>
     <div class="bar"><button class="iconbtn" data-sg="close" aria-label="Close, choose a picture instead">${ic('x')}</button>
     <button class="btn s grow" data-sg="finish">${ic('square', 18)}<span>Finish</span></button></div>`;
   el.addEventListener('click', onClick);
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.body.appendChild(el);
+  el.querySelector('[data-sg=finish]').focus({preventScroll:true});
   prog();
 }
 function status(text, mascotState, cls){
