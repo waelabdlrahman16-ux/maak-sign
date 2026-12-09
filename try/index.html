@@ -18,486 +18,477 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../icons/maak-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#fff;--surface:#fff;--text:#1f1f1f;--text2:#4d4d4d;--muted:#6b6b6b;--border:#e5e5e5;--divider:#efefef;
- --accent:#b0d4d3;--tint:#eaf4f3;--strong:#2f6b69;--clip:#f5f5f5;--danger:#d92d20;--on-accent:#1f1f1f;--cam:#1f1f1f;color-scheme:light}
+/* /try v2 (9 Dec): built from Figma "Maak 2" › 05 · /try v2 (review), frames 1.01–1.10. White + plum, 60/30/10.
+   Type: 24/30 and 20/26 bold titles, 16/20 body, 15 px minimum everywhere else. Buttons 40 px, 12 px rows, 20 px cards. */
+:root{--bg:#fff;--surface:#F5F5F5;--surface2:#E5E5E5;--text:#171717;--muted:#707070;--primary:#5E4074;--on-primary:#fff;--asoft:#F7F3FA;
+ --error:#B42318;--ok:#1F7A3A;--warn-bg:#FCEFD9;--warn:#6B4300;--cam:#171717;--r-card:20px;--r-btn:12px;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text)}
-body{font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.4}
+body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:20px}
 html[lang=ar] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+p{margin:0}
+[hidden]{display:none!important}
 svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [dir=rtl] .flip{transform:scaleX(-1)}
-[hidden]{display:none!important}
-.screen{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
-.screen.tight{gap:12px}
-/* header */
-.hdr{display:flex;align-items:center;gap:8px;min-height:44px}
-.hdr .name{font-weight:600;font-size:17px}
-.hdr .sp{flex:1}
-.circle{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.circle svg{width:22px;height:22px}
-.lang{height:44px;min-width:60px;padding:0 12px;border-radius:22px;background:var(--clip);font-weight:500;font-size:15px}
-.lang.ar{font-family:"IBM Plex Sans Arabic",sans-serif}
-.lang.en{font-family:Inter,sans-serif}
-.finish{height:44px;padding:0 16px;border-radius:22px;background:var(--clip);font-weight:500;font-size:15px}
-.bar{height:6px;border-radius:3px;background:var(--divider);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
-/* sign card */
-.sc{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border:1px solid var(--border);border-radius:16px;background:var(--surface);text-align:start;width:100%}
-[dir=rtl] .sc{padding:8px 8px 8px 16px}
-.sc .th{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--clip);flex:none}
-.sc .th img{width:100%;height:100%;object-fit:cover;display:block}
-.sc .pl{display:none!important;position:absolute;inset-inline-start:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
-.sc .pl svg{width:14px;height:14px;fill:var(--on-accent);stroke:var(--on-accent)}
-.sc .tx{font-weight:600;font-size:20px;line-height:1.25}
-h1.sc,h2.sc{margin:0;font:inherit;color:inherit;cursor:default}
-/* buttons */
-.btn{min-height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:16px;width:100%;padding:0 20px;position:relative}
-.btn.p{background:var(--accent);color:var(--on-accent)}
-.btn.s{background:var(--bg);border:1px solid var(--border);min-height:50px}
-.btn.q{color:var(--strong)}
-.btn.d{background:var(--danger);color:#fff;border-radius:12px;font-weight:600}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn svg{width:20px;height:20px}
-.row2{display:flex;gap:12px}
-.push{flex:1}
-/* welcome pictures */
-.how{display:flex;align-items:center;justify-content:space-between}
-.how .st{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:500;font-size:15px;text-align:center}
-.tile{width:56px;height:56px;border-radius:16px;background:var(--tint);color:var(--strong);display:flex;align-items:center;justify-content:center;flex:none}
-.tile svg{width:28px;height:28px}
-.tile.sm{width:40px;height:40px;border-radius:12px}.tile.sm svg{width:22px;height:22px}
-.tile.md{width:48px;height:48px;border-radius:12px}.tile.md svg{width:24px;height:24px}
-.arw{color:var(--muted)}.arw svg{width:16px;height:16px}
-.line{display:flex;align-items:center;gap:12px;font-weight:500;font-size:15px}
-/* consent */
-.ck{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:start;width:100%}
-.ck .box{width:24px;height:24px;border-radius:6px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;flex:none}
-.ck .box svg{width:16px;height:16px;stroke-width:3;color:#fff;opacity:0}
-.ck[aria-checked=true] .box{background:var(--strong);border-color:var(--strong)}
-.ck[aria-checked=true] .box svg{opacity:1}
-.ck .ic{color:var(--strong)}
-.ck .t{flex:1;font-weight:500;font-size:15px;line-height:1.3}
-.play{display:none!important;width:36px;height:36px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;flex:none}
-.play svg{width:16px;height:16px;fill:var(--text);stroke:var(--text)}
-.lbl{font-weight:600;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px}
-.chip svg{width:20px;height:20px;color:var(--strong)}
-.chip[aria-pressed=true]{background:var(--tint);border:2px solid var(--strong);padding:0 15px}
-/* camera guide */
-.guide{flex:1;min-height:220px;border-radius:16px;background:var(--clip);display:flex;align-items:center;justify-content:center;color:var(--strong)}
-.guide svg{width:150px;height:150px;opacity:.7;stroke-width:1.5}
-.tips{display:flex;justify-content:space-between}
-.tips .st{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:500;font-size:15px;text-align:center}
-/* record */
-.stage{position:relative;flex:1;min-height:280px;border-radius:16px;background:var(--cam);overflow:hidden}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.stage video.live{transform:scaleX(-1)}
-.corners{position:absolute;inset:12px;pointer-events:none}
-.corners i{position:absolute;width:30px;height:30px;border-color:rgba(255,255,255,.85);border-style:solid;border-width:0}
-.corners i:nth-child(1){top:0;left:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:12px}
-.corners i:nth-child(2){top:0;right:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:12px}
-.corners i:nth-child(3){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:12px}
-.corners i:nth-child(4){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:12px}
-.chipst{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;white-space:nowrap;max-width:calc(100% - 24px)}
-.chipst svg{width:18px;height:18px;color:var(--strong)}
-.chipst .dot{width:10px;height:10px;border-radius:50%;background:var(--danger)}
-.dots{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:8px}
-.dots span{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff}
-.dots span.on{background:var(--accent);border-color:var(--accent)}
-.bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center}
-.bigplay svg{width:28px;height:28px;fill:var(--text);stroke:var(--text)}
-.ring{width:20px;height:20px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke:var(--on-accent);stroke-width:2.5;stroke-linecap:round}
-.camerr{color:var(--danger);font-size:15px;display:flex;gap:8px;align-items:center}
-/* thanks + sessions */
-.hero{display:flex;justify-content:center;padding-top:24px}
-.hero img{width:160px;height:160px}
-.h1{font-weight:600;font-size:22px;margin:0}
-.card{border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
-.card .top{display:flex;align-items:center;gap:12px}
-.small{font-size:15px;color:var(--muted)}
-.code{font-weight:600;font-size:20px;letter-spacing:.04em;direction:ltr;unicode-bidi:isolate}
-.cap{font-weight:600;font-size:15px;color:var(--muted);letter-spacing:.06em}
-.copy{height:44px;padding:0 16px;border-radius:999px;background:var(--tint);color:var(--strong);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
-.copy svg{width:18px;height:18px}
-.hr{height:1px;background:var(--divider)}
-.del{height:44px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--danger);font-weight:500;font-size:15px}
-.del svg{width:20px;height:20px}
-.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:40px;color:var(--text2);font-weight:500;font-size:15px}
-.empty img{width:120px;height:120px}
-.warn{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:15px}
-.warn svg{width:20px;height:20px;color:var(--danger)}
-.pending{display:flex;align-items:center;gap:8px;color:var(--danger);font-size:15px}
-.pending svg{width:20px;height:20px}
-/* sheet + toast */
-.dim{position:fixed;inset:0;background:rgba(14,17,22,.45);z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--surface);border-radius:24px 24px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;z-index:21}
-.handle{width:40px;height:4px;border-radius:2px;background:var(--border)}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:#fff;border-radius:999px;padding:12px 16px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;z-index:30;white-space:nowrap}
-.toast svg{width:20px;height:20px}
-.vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
-/* 7 Dec (2): app spacing and pictures */
-/* 8 Dec (2): welcome pills, consent bottom sheet, camera picture, status tags */
-.sc .tx .l2{display:block;color:#525252}
-.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;background:#F5F5F5;font-size:15px;font-weight:500}.pill svg{width:18px;height:18px;color:var(--accent)}
-.csheet{position:fixed;left:0;right:0;bottom:0;top:auto;min-height:0!important;max-height:90vh;overflow:auto;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;z-index:25;box-shadow:0 -8px 32px rgba(0,0,0,.12);padding-top:12px!important;gap:16px}
-.csheet .ctop{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}.cclose{position:absolute;inset-inline-end:0;top:0;min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-radius:999px;background:#F5F5F5;color:#262626;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
-.csheet .handle{align-self:center;width:40px;height:4px;border-radius:2px;background:#E5E5E5}
-.csheet .hdr{display:none}.csheet .push{display:none}.csheet h1.sc .tx{font-size:22px}
-#cdim{z-index:24}
-.guide img{width:200px;height:200px}
-.tagrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tag{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
-.tag.ok{background:#E6EDD5;color:#3C4A22}.tag.wait{background:#FCEFD9;color:#6B4300}.tag.bad{background:#FBE3E0;color:#8E2418}
-.rows{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto}
-.srow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:8px 10px}
-.srow img,.srow .nopic{width:40px;height:40px;flex:none;border-radius:10px}.srow .nopic{display:grid;place-items:center;background:var(--tint);color:var(--accent)}.srow .nopic svg{width:22px;height:22px}
-.srow .sx{flex:1;min-width:0}.srow .st1{font-weight:600;font-size:15px}
-/* 8 Dec: Watch in sign (same chip as the app) + picture-first consent */
-.wsign{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;background:var(--tint);color:var(--accent);font-size:15px;font-weight:500}
-.wsign .pc{width:28px;height:28px;border-radius:14px;background:var(--accent);display:grid;place-items:center}.wsign .pc svg{width:14px;height:14px;fill:#fff;stroke:#fff}
+/* screen: content on top, main action pinned to the bottom */
+.screen{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.grow{flex:1 1 auto;min-height:16px}
+.foot{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;background:var(--bg);box-shadow:0 -16px 16px -4px var(--bg);z-index:3}
+.foot2{flex-direction:row;gap:16px}.foot2 .btn{flex:1 1 0;min-width:0}
+
+/* type */
+.t24{font-weight:700;font-size:24px;line-height:30px;color:var(--primary);margin:0}
+.t20{font-weight:700;font-size:20px;line-height:26px;letter-spacing:-.02em;margin:0}
+.t16b{font-weight:700;font-size:16px;line-height:20px;margin:0}
+.b16{font-size:16px;line-height:20px;letter-spacing:-.02em}
+.b15{font-size:15px;line-height:20px;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.code-i{direction:ltr;unicode-bidi:isolate}
+
+/* buttons: 40 px, full pill */
+.btn{height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;width:100%;
+ font-weight:500;font-size:15px;line-height:18px;letter-spacing:-.02em;white-space:nowrap}
+.btn svg.i{width:18px;height:18px}
+.btn.p{background:var(--primary);color:var(--on-primary)}
+.btn.s{background:var(--surface);color:var(--text)}
+.btn.s svg.i{color:var(--primary)}
+.btn.d{color:var(--error)}
+.btn.red{background:var(--error);color:#fff}
+.btn[aria-disabled=true]{background:var(--surface2);color:var(--muted)}
+.btn[aria-disabled=true] svg.i{color:var(--muted)}
+.btn[aria-busy=true]{opacity:.6}
+.tbtn{min-height:40px;padding:0 8px;color:var(--primary);font-weight:500;font-size:15px;display:inline-flex;align-items:center;gap:6px;align-self:center}
+.tbtn svg.i{width:18px;height:18px}
+/* 40 px circle drawn, 44 x 44 tap area */
+.circ{position:relative;width:40px;height:40px;border-radius:999px;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--primary)}
+.circ::after{content:"";position:absolute;inset:-2px}
+.circ svg.i{width:20px;height:20px}
+
+/* list row: icon tile + text + trailing control; the whole row is the tap target */
+.row{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:var(--r-btn);background:var(--surface);width:100%;min-height:48px;text-align:start;
+ font-weight:500;font-size:15px;line-height:20px;letter-spacing:-.01em;border:1.5px solid transparent}
+[dir=rtl] .row{padding:8px 8px 8px 12px}
+.row .tl{width:32px;height:32px;display:grid;place-items:center;flex:none;color:var(--primary)}
+.row .tl svg.i{width:24px;height:24px}
+.row .tl svg.i32{width:32px;height:32px}
+.row .tx{flex:1 1 auto;min-width:0}
+.row .tx .sub{display:block;font-weight:400;color:var(--muted)}
+.row .chev{width:20px;height:20px;color:var(--primary);transition:transform .2s}
+.row[aria-expanded=true] .chev{transform:rotate(90deg)}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* sign video spot + "Watch in sign" (shown only when the clip exists) */
+.spot{position:relative;height:240px;border-radius:var(--r-card);background:var(--surface);display:grid;place-items:center;overflow:hidden;flex:none}
+.spot img{width:200px;height:200px}
+.spot .pl{position:absolute;inset-inline-start:8px;bottom:8px;width:32px;height:32px;border-radius:16px;background:rgba(94,64,116,.2);display:grid;place-items:center;color:var(--primary)}
+.spot .pl svg.i{fill:currentColor;width:20px;height:20px}
+.spot.vid{height:214px;padding:4px;background:var(--surface)}
+.spot.vid .in{width:100%;height:100%;border-radius:16px;background:var(--bg)}
+.wsign{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 5px;border-radius:999px;background:var(--asoft);color:var(--primary);font-weight:500;font-size:15px}
+[dir=rtl] .wsign{padding:0 5px 0 14px}
+.wsign .pc{width:24px;height:24px;border-radius:12px;background:var(--primary);display:grid;place-items:center}
+.wsign .pc svg.i{width:14px;height:14px;fill:#fff;stroke:#fff}
 .sgv{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
 .sgv video{width:100%;max-width:430px;max-height:70vh;border-radius:20px;background:#000}
-.ck{min-height:72px;padding:12px 16px;gap:14px}
-.ck .box{width:30px;height:30px;border-radius:8px}
-.ck .ic{width:48px;height:48px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex:none}
-.ck .ic svg{width:28px;height:28px}
-.ck .ic.age{font-weight:800;font-size:18px;letter-spacing:-.02em;direction:ltr;unicode-bidi:isolate}
-.h1{font-size:32px;font-weight:700;line-height:1.2;color:var(--accent)}
-.screen{gap:24px}
-.pic-c{display:grid;place-items:center;background:#F5F5F5;border-radius:20px;height:180px}.pic-c img{height:150px}
-#s-record .sc .th{display:block;width:72px;height:72px;border-radius:16px;background:#F5F5F5}
-#s-record .sc .th[hidden]{display:none!important}
-#s-record .sc .th img{object-fit:contain;padding:6px}
-#s-record .sc{gap:14px}#s-record .sc .tx{font-size:28px}
-/* 7 Dec: new app look, same tokens as maaksign.com/app (Figma "Maak 2", White + Plum). Layout and behaviour unchanged. */
-:root{--surface:#fff;--text:#171717;--text2:#525252;--muted:#707070;--accent:#5E4074;--on-accent:#fff;--tint:#F7F3FA;--strong:#5E4074;--clip:#F5F5F5;--cam:#171717}
-body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
-.screen{max-width:430px;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom));gap:24px}
-.hdr .name{font-weight:700;font-size:22px}
-.circle{border:0;background:#F5F5F5}
-.lang{background:none;color:var(--muted);font-size:15px;min-width:0;padding:0 4px}
-.finish{border-radius:12px;background:#F5F5F5;font-weight:600}
-.bar i{background:var(--accent)}
-.sc{border:0;background:none;padding:0!important;border-radius:0}
-.sc .th{display:none}
-.sc .tx{font-size:32px;font-weight:700;line-height:1.2;color:var(--accent)}
-h2.sc .tx{font-size:22px}
-.btn{border-radius:12px;font-weight:600;font-size:15px;min-height:48px}
-.btn.p{background:var(--accent);color:#fff}
-.btn.s{background:#F5F5F5;border:0}
-.btn.q{color:var(--accent)}
-.btn[disabled]{opacity:.35}
-.tile{background:var(--tint);color:var(--accent)}
-.ck{border:0;background:#F5F5F5}
-.ck[aria-checked=true] .box{background:var(--accent);border-color:var(--accent)}
-.chip{border:0;background:#F5F5F5}
-.chip[aria-pressed=true]{background:var(--tint);border:2px solid var(--accent);padding:0 14px}
-.guide{background:#F5F5F5;color:var(--accent)}
-.card{border:0;background:#F5F5F5;border-radius:20px}
-.copy{background:var(--tint);color:var(--accent);border-radius:12px}
-.chipst svg{color:var(--accent)}
-.hero img{width:180px;height:180px}
-.sheet{background:#fff}
-/* 8 Dec (3): /try audit fixes (TRY_FINDINGS.md). Type scale 32 / 20 / 15 / 13, labelled header buttons, sticky main action,
-   take feedback in the stage, honest errors, icons on every main button. Tokens and tag colours unchanged. */
-body{font-size:15px}
-.hdr .name{font-size:20px}
-.lang{min-width:48px;height:44px;padding:0 8px;color:var(--text2);font-size:15px;font-weight:600;background:none;border-radius:12px}
-.hbtn{height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:12px;background:#F5F5F5;color:var(--text);font-weight:600;font-size:15px;flex:none}
-.hbtn svg{width:20px;height:20px;color:var(--accent)}
-.finish{display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:15px}
-.finish svg{width:18px;height:18px;color:var(--accent)}
-.btn{font-size:15px}
-.btn svg.i{width:20px;height:20px}
-.stick{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 -20px 16px -4px #fff,0 12px 0 12px #fff}
-.sc .tx{font-size:32px}
-h2.sc .tx,.csheet h1.sc .tx{font-size:20px}
-#s-record .sc .tx{font-size:32px}
-.how .st,.tips .st{font-size:15px}
-.how .tile img{width:40px;height:40px}
-.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tips .st{text-align:center}
-.info{display:flex;flex-direction:column;gap:8px}
-.info .ln{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px;color:var(--text2)}
-.info .ln svg{width:20px;height:20px;color:var(--accent)}
-.code-i{font-weight:600;color:var(--text);direction:ltr;unicode-bidi:isolate}
-/* consent */
-.csheet .ctop{justify-content:space-between}
-.csheet .ctop .cclose{position:static;font-size:15px}
-.runby{font-size:15px;color:var(--text2);margin-top:-12px}
-.ck .t{font-size:15px}
-.ck.err{box-shadow:inset 0 0 0 2px var(--danger)}
-h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
-.sentinfo{font-size:15px;color:var(--text2);line-height:1.45;margin-top:-8px}
-.err-line{display:flex;align-items:center;gap:8px;color:#B42318;font-weight:500;font-size:15px}
-.err-line svg{width:20px;height:20px;flex:none}
-.chip{font-size:15px}
-.chip[aria-checked=true]{background:var(--tint);border:2px solid var(--accent);padding:0 14px}
-/* record */
-.pos{font-size:15px;color:var(--text2);margin-bottom:-6px}
-.netchip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:999px;background:#FCEFD9;color:#6B4300;font-size:15px;font-weight:600}
-.netchip svg{width:16px;height:16px}
-#s-record .sc .th{display:grid;place-items:center}
-#s-record .sc .th .thi{width:44px;height:44px;color:var(--accent)}
-.chipst{font-size:15px;white-space:normal;text-align:center;width:max-content}
-.waitpic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:2px;color:#fff;opacity:.6;pointer-events:none;animation:wp 1.2s ease-in-out 1}
-.waitpic svg{width:36px;height:72px;stroke-width:1.6}
-@keyframes wp{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.15)}}
-.fb{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:grid;place-items:center;color:#fff;pointer-events:none;box-shadow:0 4px 24px rgba(0,0,0,.35)}
-.fb.ok{background:#1F7A3A}.fb.bad{background:#B54708}
-.fb svg{width:52px;height:52px;stroke-width:2.5}
-.takecap{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:15px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
-.dots{bottom:14px}
-.dots span{width:12px;height:12px;border:2px solid rgba(255,255,255,.6);background:transparent}
-.dots span.on{background:#fff;border-color:#fff}
-.camerr{color:#B42318;font-size:15px;margin:0}
-.camhelp{display:flex;align-items:center;justify-content:center;gap:8px}
-.camhelp .arw svg{width:16px;height:16px}
-.hint{font-size:15px;color:var(--text2);margin:0}
-.btn.q.inl{width:auto;min-height:44px;padding:0 8px}
-@media (prefers-reduced-motion:reduce){.waitpic{animation:none}.bar i{transition:none}.spin{animation:none}}
-/* thanks + sessions */
-.sum{font-size:15px;color:var(--text2);margin:-12px 0 0}
-.sending{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text2)}
-.spin{width:18px;height:18px;border:2px solid #E5E5E5;border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;flex:none}
+.sgv .btn{max-width:430px}
+
+/* 1.01 welcome */
+.lang{position:absolute;top:8px;inset-inline-end:8px;height:40px;min-width:40px;padding:0 14px;border-radius:999px;background:var(--bg);color:var(--primary);font-weight:500;font-size:15px}
+.lang.ar{font-family:"IBM Plex Sans Arabic",sans-serif}.lang.en{font-family:Inter,sans-serif}
+.wtitle{display:flex;align-items:center;gap:8px}
+.wtitle img{width:24px;height:22px;flex:none}
+.facts{background:var(--surface);border-radius:var(--r-btn);padding:16px;display:flex;flex-direction:column;gap:16px}
+.facts .ln{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:500;font-size:15px;line-height:20px;letter-spacing:-.01em}
+.facts .ln .tl{width:32px;height:32px;display:grid;place-items:center;color:var(--primary);flex:none}
+.facts hr{border:0;border-top:1px solid var(--surface2);margin:0}
+
+/* 1.02–1.04 consent */
+.hdr{display:flex;align-items:center;gap:12px;min-height:40px}
+.hdr .ht{flex:1;min-width:0}
+.box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);background:var(--bg);flex:none;display:grid;place-items:center}
+.box svg.i{width:16px;height:16px;color:#fff;stroke-width:3;opacity:0}
+.row[aria-checked=true] .box{background:var(--primary);border-color:var(--primary)}
+.row[aria-checked=true] .box svg.i{opacity:1}
+.row.err{border-color:var(--error)}
+.row.err .box{border:2px solid var(--error)}
+.row.shake{animation:shake .2s ease-in-out 1}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.errl{display:flex;align-items:center;gap:6px;color:var(--error);font-weight:500;font-size:15px;line-height:18px}
+.errl svg.i{width:18px;height:18px;flex:none}
+.detail{padding:4px 8px 0;color:var(--muted);font-size:15px;line-height:20px}
+.lbl{color:var(--muted);font-weight:500;font-size:15px;line-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 14px;border-radius:999px;background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;border:1.5px solid transparent;position:relative}
+.chip::after{content:"";position:absolute;inset:-4px 0}
+.chip svg.i{width:18px;height:18px;color:var(--primary)}
+.chip[aria-checked=true]{background:var(--asoft);border-color:var(--primary)}
+
+/* 1.05–1.07 record */
+.topbar{display:flex;flex-direction:column;gap:10px;min-height:60px}
+.topbar .r{display:flex;align-items:center;justify-content:space-between}
+.topbar .bal{width:40px;height:40px}
+.topbar .cnt{font-weight:500;font-size:15px;line-height:18px}
+.prog{height:4px;border-radius:999px;background:var(--surface);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:999px;background:var(--primary);transition:width .3s}
+.sent{margin-top:20px;border-radius:var(--r-btn);background:var(--asoft);padding:28px 16px;min-height:98px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+.sent .tx{font-weight:700;font-size:20px;line-height:26px;letter-spacing:-.02em}
+.sent .pic{width:42px;height:42px;flex:none;display:grid;place-items:center;color:var(--primary)}
+.sent .pic img{width:42px;height:42px}
+.sent .pic svg.i{width:30px;height:30px}
+.stage{position:relative;margin-top:20px;flex:1 1 auto;min-height:300px;border-radius:var(--r-card);background:var(--cam);overflow:hidden;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.pillw{position:relative;z-index:1;background:var(--bg);color:var(--text);border-radius:999px;padding:8px 12px;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;line-height:18px;max-width:100%;text-align:center}
+.pillw svg.i{width:16px;height:16px;color:var(--primary)}
+.pillw svg.i.okc{color:var(--ok)}
+.pillw .dot{width:8px;height:8px;border-radius:50%;background:var(--error);flex:none}
+.pillw.net{background:var(--warn-bg);color:var(--warn)}.pillw.net svg.i{color:var(--warn)}
+.stage .sp{flex:1 1 auto}
+#recGrow{flex:0 0 34px;min-height:0}
+#s-record[data-err] #recGrow{flex:1 1 auto}
+.tips{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;gap:8px;transition:opacity .3s}
+.tips.out{opacity:0;pointer-events:none}
+.tips .row{background:rgba(255,255,255,.5);border-radius:999px;border:0}
+.tips .row .tl{color:var(--primary)}
+.takes .td{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--primary);flex:none}
+.takes .td.on{background:var(--primary)}
+.takes{gap:8px}
+.errpic{margin-top:20px;height:220px;border-radius:var(--r-card);background:var(--surface);display:grid;place-items:center;flex:none;color:var(--primary)}
+.errpic img{width:200px;height:200px}
+.errpic svg.i{width:96px;height:96px;stroke-width:1.5}
+.errtx{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.still{color:var(--muted);font-size:15px;line-height:20px;text-align:center}
+@media (prefers-reduced-motion:reduce){.row.shake{animation:none}.prog i{transition:none}.tips{transition:none}.spin{animation:none}}
+
+/* 1.08–1.09 thanks + finished */
+.endc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;flex:1 1 auto;padding:16px 0}
+.endc .heart{width:136px;height:136px}
+.endc .tt{display:flex;flex-direction:column;gap:8px}
+.codec{display:inline-flex;align-items:center;gap:12px;background:var(--surface);border-radius:var(--r-btn);padding:8px 12px;color:var(--primary)}
+.codec .cv{color:var(--text);font-weight:500;font-size:16px;line-height:20px;letter-spacing:-.02em}
+.codec svg.i{width:24px;height:24px}
+.copyb{position:relative;height:30px;padding:0 10px;border-radius:999px;background:var(--bg);color:var(--primary);display:inline-flex;align-items:center;gap:4px;font-weight:500;font-size:15px}
+.copyb::after{content:"";position:absolute;inset:-6px -4px}
+.copyb svg.i{width:18px;height:18px}
+.wa{width:100%;max-width:370px;display:flex;flex-direction:column;gap:8px;text-align:start}
+.wa .row{padding:4px 4px 4px 8px;gap:8px}
+[dir=rtl] .wa .row{padding:4px 8px 4px 4px}
+.wa input{flex:1 1 auto;min-width:0;height:40px;border:0;background:transparent;font-size:16px;outline:none;direction:ltr;text-align:start}
+[dir=rtl] .wa input{text-align:right}
+.wa .btn{width:auto;flex:none;padding:0 16px}
+.wa .row:focus-within{border-color:var(--primary)}
+.wa .row.err{border-color:var(--error)}
+.wa .note{color:var(--muted);font-size:15px;line-height:20px;text-align:center}
+.wa .okl{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ok);font-weight:500;text-align:center}
+.wa .okl svg.i{width:20px;height:20px}
+.sending,.pending{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.sending{color:var(--muted)}.pending{color:var(--error)}
+.pending svg.i{width:20px;height:20px}
+.spin{width:18px;height:18px;border:2px solid var(--surface2);border-top-color:var(--primary);border-radius:50%;animation:sp 1s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-.pending{color:#B42318;font-size:15px}
-.cap{font-size:15px;font-weight:500;color:var(--text2);letter-spacing:0}
-.copy{font-size:15px}
-.del{color:#B42318;font-size:15px}
-.tagrow .btn.q{width:auto;min-height:44px;padding:0 8px}
-.lbl20{font-weight:600;font-size:20px}
-.oldh{font-weight:600;font-size:15px;color:var(--text2)}
-.warn{font-size:15px;text-align:center}
-.toast{font-size:15px;white-space:normal;max-width:calc(100% - 32px);text-align:center}
-.empty{font-size:15px}
+
+/* 1.10 my recordings */
+.secT{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row .tl.wait{color:var(--warn)}.row .tl.bad{color:var(--error)}
+.row .cpy{width:20px;height:20px;color:var(--primary)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:40px;color:var(--muted);font-weight:500}
+.empty img{width:160px;height:160px}
+
+/* delete sheet + toast */
+.dim{position:fixed;inset:0;background:rgba(14,17,22,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;z-index:21}
+.sheet .handle{align-self:center;width:40px;height:4px;border-radius:2px;background:var(--surface2)}
+.sheet .warn{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.sheet .warn svg.i{width:20px;height:20px;color:var(--error)}
+.toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:#fff;border-radius:999px;padding:10px 16px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast svg.i{width:20px;height:20px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-hand-dots" viewBox="0 0 24 24"><path stroke-width="1" d="M12 21.5 9.2 19.5 7.2 17.2 5.8 15 4.8 13M12 21.5 9.6 13.6 9.2 10 9 7.4 8.8 5M9.6 13.6 12 13.2 14.4 13.6 16.6 14.6 12 21.5M12 13.2V9.2 6.2 3.4M14.4 13.6 14.8 10.2 15 7.6 15.2 5.6M16.6 14.6 17.4 12 17.8 10.2 18.1 8.6"/><g fill="currentColor" stroke="none"><circle cx="12" cy="21.5" r="1.3"/><circle cx="9.2" cy="19.5" r="1.1"/><circle cx="7.2" cy="17.2" r="1.1"/><circle cx="5.8" cy="15" r="1.1"/><circle cx="4.8" cy="13" r="1.1"/><circle cx="9.6" cy="13.6" r="1.1"/><circle cx="9.2" cy="10" r="1.1"/><circle cx="9" cy="7.4" r="1.1"/><circle cx="8.8" cy="5" r="1.1"/><circle cx="12" cy="13.2" r="1.1"/><circle cx="12" cy="9.2" r="1.1"/><circle cx="12" cy="6.2" r="1.1"/><circle cx="12" cy="3.4" r="1.1"/><circle cx="14.4" cy="13.6" r="1.1"/><circle cx="14.8" cy="10.2" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/><circle cx="15.2" cy="5.6" r="1.1"/><circle cx="16.6" cy="14.6" r="1.1"/><circle cx="17.4" cy="12" r="1.1"/><circle cx="17.8" cy="10.2" r="1.1"/><circle cx="18.1" cy="8.6" r="1.1"/></g></symbol><symbol id="i-18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-width="1.8" d="M6.3 9.6 8 8.4v7.2"/><circle stroke-width="1.6" cx="11.6" cy="10.1" r="1.7"/><circle stroke-width="1.6" cx="11.6" cy="13.8" r="2"/><path stroke-width="1.8" d="M15.4 12h3.6M17.2 10.2v3.6"/></symbol><symbol id="i-scan-eye" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol><symbol id="i-video-off" viewBox="0 0 24 24"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></symbol><symbol id="i-ear-off" viewBox="0 0 24 24"><path d="M6 18.5a3.5 3.5 0 1 0 7 0c0-1.57.92-2.52 2.04-3.46"/><path d="M6 8.5c0-.75.13-1.47.36-2.14"/><path d="M8.8 3.15A6.5 6.5 0 0 1 19 8.5c0 1.63-.44 2.81-1.09 3.76"/><path d="M12.5 6A2.5 2.5 0 0 1 15 8.5M10 13a2 2 0 0 0 1.82-1.18"/><line x1="2" x2="22" y1="2" y2="22"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-person-standing" viewBox="0 0 24 24"><path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/></symbol><symbol id="i-move-vertical" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+<symbol id="i-video-off" viewBox="0 0 24 24"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-18" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.629 8.5v8H3.938v-6.395h-.047l-1.832 1.149v-1.5L4.039 8.5h1.59Zm4.886 8.109c-.602 0-1.137-.097-1.606-.293-.466-.198-.832-.467-1.097-.808a1.857 1.857 0 0 1-.399-1.16c0-.334.076-.64.227-.918.153-.281.362-.514.625-.7.263-.187.557-.307.883-.359v-.055a1.693 1.693 0 0 1-1.04-.62 1.794 1.794 0 0 1-.398-1.153c0-.414.121-.782.363-1.105.243-.326.575-.581.997-.766.424-.187.906-.281 1.445-.281.539 0 1.02.094 1.441.281.425.188.758.444 1 .77.243.323.365.69.368 1.101a1.79 1.79 0 0 1-.406 1.152 1.698 1.698 0 0 1-1.032.621v.055c.32.052.611.172.871.36.263.184.472.417.625.699.157.278.236.584.239.918a1.87 1.87 0 0 1-.402 1.16c-.266.341-.633.61-1.102.808-.466.196-1 .293-1.602.293Zm0-1.242c.268 0 .503-.048.703-.144a1.13 1.13 0 0 0 .469-.406c.114-.175.172-.375.172-.602 0-.232-.059-.436-.176-.613a1.181 1.181 0 0 0-.477-.422 1.507 1.507 0 0 0-.69-.156c-.259 0-.489.052-.692.156a1.18 1.18 0 0 0-.48.422 1.106 1.106 0 0 0-.172.613c0 .227.056.427.168.602.112.172.27.307.473.406.203.096.437.144.703.144Zm0-3.574c.224 0 .423-.046.598-.137.174-.091.311-.217.41-.379.099-.161.148-.347.148-.558a.993.993 0 0 0-.148-.547 1.002 1.002 0 0 0-.407-.371 1.264 1.264 0 0 0-.601-.137c-.227 0-.427.046-.602.137a1.022 1.022 0 0 0-.41.37.993.993 0 0 0-.145.548c0 .21.05.397.149.558.099.162.235.288.41.38.174.09.373.136.597.136Zm6.678 3.488V9.75h1.399v5.531h-1.399Zm-2.066-2.066v-1.399h5.531v1.399h-5.531Z"/></symbol>
+<symbol id="i-hand-dots" viewBox="0 0 32 32"><path stroke-width="1.5" d="M22.1 12.6 21.8 14.2 21.4 16 20.6 18.6 16 25.5 13.2 23.5 11.2 21.2 9.8 19 8.8 17M12.8 9 13 11.4 13.2 14 13.6 17.6 16 25.5M13.6 17.6 16 17.2M16 17.2 18.4 17.6M16 17.2V13.2 10.2 7.4M18.4 17.6 20.6 18.6M18.4 17.6 18.8 14.2 19 11.6 19.2 9.6"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+<symbol id="i-ear-off" viewBox="0 0 24 24"><path d="M6 18.5a3.5 3.5 0 1 0 7 0c0-1.57.92-2.52 2.04-3.46"/><path d="M6 8.5c0-.75.13-1.47.36-2.14"/><path d="M8.8 3.15A6.5 6.5 0 0 1 19 8.5c0 1.63-.44 2.81-1.09 3.76"/><path d="M12.5 6A2.5 2.5 0 0 1 15 8.5M10 13a2 2 0 0 0 1.82-1.18"/><line x1="2" x2="22" y1="2" y2="22"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-person-standing" viewBox="0 0 24 24"><path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+</svg>
 
-<!-- 1 Welcome -->
+<!-- 1.01 Welcome -->
 <section class="screen" id="s-welcome">
-  <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
-    <button class="hbtn" data-go="sessions" hidden><svg class="i"><use href="#i-history"/></svg><span data-t="mySessions"></span></button>
-    <button class="lang" data-lang></button></div>
-  <div class="pic-c"><img src="../app/art/book.svg" alt=""></div>
-  <h1 class="sc" data-sign="intro"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx"><span id="wTitle"></span><span class="l2" id="wSub"></span></span></h1>
-  <div class="how">
-    <div class="st"><span class="tile"><svg class="i"><use href="#i-hand"/></svg></span><span data-t="youSign"></span></div>
-    <span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span>
-    <div class="st"><span class="tile"><svg class="i hd"><use href="#i-hand-dots"/></svg></span><span data-t="keepsDots"></span></div>
-    <span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span>
-    <div class="st"><span class="tile"><img src="../app/art/still/book.svg" alt=""></span><span data-t="maakLearns"></span></div>
+  <div class="spot" data-spot="intro"><img src="img/phone-signing.svg" width="200" height="200" alt=""><button class="pl" data-play="intro" hidden data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button><button class="lang" data-lang></button></div>
+  <div class="wtitle" style="margin-top:24px"><h1 class="t24" id="wTitle"></h1><img src="img/heart-small.svg" width="24" height="22" alt=""></div>
+  <p class="b16" id="wSub" style="margin-top:8px;padding-inline-end:16px"></p>
+  <div class="facts" style="margin-top:36px">
+    <div class="ln"><span class="tl"><svg class="i"><use href="#i-video-off"/></svg></span><span data-t="dotsOnly"></span></div>
+    <hr>
+    <div class="ln"><span class="tl"><svg class="i"><use href="#i-clock"/></svg></span><span data-t="min15"></span></div>
+    <div class="ln" id="wCode" hidden><span class="tl"><svg class="i"><use href="#i-key"/></svg></span><span><span data-t="codeIs"></span> <span class="code-i" id="wCodeV"></span></span></div>
   </div>
-  <div class="info"><span class="ln"><svg class="i"><use href="#i-clock"/></svg><span data-t="min15"></span></span><span class="ln"><svg class="i"><use href="#i-video-off"/></svg><span data-t="stays"></span></span><span class="ln"><svg class="i"><use href="#i-download"/></svg><span data-t="dataUse"></span></span><span class="ln" id="wCode" hidden><svg class="i"><use href="#i-key"/></svg><span><span data-t="code"></span>: <span class="code-i" id="wCodeV"></span></span></span></div>
-  <div class="push"></div>
-  <button class="btn p stick" id="start"><svg class="i flip" id="startI"><use href="#i-arrow-right"/></svg><span id="startT"></span></button>
-  <button class="btn q" id="newPerson" hidden><svg class="i"><use href="#i-user-plus"/></svg><span data-t="newPerson"></span></button>
+  <div class="grow"></div>
+  <div class="foot">
+    <button class="tbtn" id="newPerson" hidden><svg class="i"><use href="#i-user-plus"/></svg><span data-t="newPerson"></span></button>
+    <button class="btn s" id="wSess" hidden><svg class="i"><use href="#i-hand"/></svg><span data-t="mySessions"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+    <button class="btn p" id="start"><span id="startT"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+  </div>
 </section>
 
-<!-- 2 Consent (bottom sheet) -->
-<div class="dim" id="cdim" hidden></div>
-<section class="screen csheet" id="s-consent" hidden role="dialog" aria-modal="true" aria-labelledby="consentT">
-  <div class="ctop"><button class="lang" data-lang></button><button class="cclose" id="cclose" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="closeSheet"></span></button></div>
-  <h1 class="sc" id="consentT" tabindex="-1" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></h1>
-  <p class="runby" data-t="runBy"></p>
-  <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic" aria-hidden="true"><svg class="i"><use href="#i-18"/></svg></span><span class="t" data-t="adult"></span></div>
-  <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic" aria-hidden="true"><svg class="i hd"><use href="#i-hand-dots"/></svg></span><span class="t" data-t="points"></span></div>
-  <p class="sentinfo" data-t="whatSent"></p>
-  <p class="err-line" id="ckErr" hidden><svg class="i"><use href="#i-triangle-alert"/></svg><span data-t="tickBoth"></span></p>
-  <div class="line"><span class="tile sm"><svg class="i"><use href="#i-trash-2"/></svg></span><span data-t="deleteRight"></span></div>
-  <div class="lbl" id="whoL" data-t="aboutYou"></div>
-  <div class="chips" id="who" role="radiogroup" aria-labelledby="whoL">
-    <button class="chip" role="radio" aria-checked="false" tabindex="0" data-v="deaf"><svg class="i"><use href="#i-ear-off"/></svg><span data-t="deaf"></span></button>
-    <button class="chip" role="radio" aria-checked="false" tabindex="-1" data-v="hoh"><svg class="i"><use href="#i-ear"/></svg><span data-t="hoh"></span></button>
-    <button class="chip" role="radio" aria-checked="false" tabindex="-1" data-v="hearing"><svg class="i"><use href="#i-hand"/></svg><span data-t="hearingSign"></span></button>
+<!-- 1.02–1.04 Consent -->
+<section class="screen" id="s-consent" hidden>
+  <div class="hdr"><button class="circ" id="cclose" data-a="close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div style="margin-top:24px;display:flex;flex-direction:column;gap:8px">
+    <h1 class="t20" id="consentT" tabindex="-1" data-t="beforeStart"></h1>
+    <p class="b16 muted" data-t="runBy"></p>
+    <button class="wsign" data-play="consent" hidden><span class="pc"><svg class="i"><use href="#i-play"/></svg></span><span data-t="watchSign"></span></button>
   </div>
-  <div class="push"></div>
-  <button class="btn p stick" id="next"><svg class="i"><use href="#i-camera"/></svg><span data-t="next"></span></button>
+  <div class="stack" style="margin-top:24px">
+    <button class="row" id="whatBtn" aria-expanded="false" aria-controls="whatTx"><span class="tl"><svg class="i"><use href="#i-eye"/></svg></span><span class="tx" data-t="whatSentT"></span><svg class="i chev flip"><use href="#i-chevron-right"/></svg></button>
+    <p class="detail" id="whatTx" hidden data-t="whatSent"></p>
+    <div class="row"><span class="tl"><svg class="i"><use href="#i-key"/></svg></span><span class="tx" data-t="deleteAny"></span></div>
+  </div>
+  <div class="stack" style="margin-top:48px">
+    <div class="row" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="tl" aria-hidden="true"><svg class="i"><use href="#i-18"/></svg></span><span class="tx" data-t="adult"></span><span class="box"><svg class="i"><use href="#i-check"/></svg></span></div>
+    <div class="row" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="tl" aria-hidden="true"><svg class="i i32"><use href="#i-hand-dots"/></svg></span><span class="tx" data-t="points"></span><span class="box"><svg class="i"><use href="#i-check"/></svg></span></div>
+    <p class="errl" id="ckErr" hidden role="alert"><svg class="i"><use href="#i-alert"/></svg><span data-t="tickBoth"></span></p>
+  </div>
+  <div style="margin-top:48px;display:flex;flex-direction:column;gap:10px">
+    <div class="lbl" id="whoL" data-t="aboutYou"></div>
+    <div class="chips" id="who" role="radiogroup" aria-labelledby="whoL">
+      <button class="chip" role="radio" aria-checked="false" tabindex="0" data-v="deaf"><svg class="i"><use href="#i-ear-off"/></svg><span data-t="deaf"></span></button>
+      <button class="chip" role="radio" aria-checked="false" tabindex="-1" data-v="hoh"><svg class="i"><use href="#i-ear"/></svg><span data-t="hoh"></span></button>
+      <button class="chip" role="radio" aria-checked="false" tabindex="-1" data-v="hearing"><svg class="i"><use href="#i-hand"/></svg><span data-t="hearingSign"></span></button>
+    </div>
+  </div>
+  <div class="grow"></div>
+  <div class="foot"><button class="btn p" id="next" aria-disabled="true"><svg class="i"><use href="#i-camera"/></svg><span data-t="turnOnCamera"></span></button></div>
 </section>
 
-<!-- 3 Camera setup -->
-<section class="screen" id="s-camera" hidden>
-  <div class="hdr"><button class="circle" data-go="consent" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" data-t="maak"></span><span class="sp"></span><button class="lang" data-lang></button></div>
-  <h1 class="sc" data-sign="camera"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="setupCamera"></span></h1>
-  <div class="guide"><img src="../app/art/video.svg" alt=""></div>
-  <div class="tips">
-    <div class="st"><span class="tile md"><svg class="i"><use href="#i-smartphone"/></svg></span><span data-t="tipUpright"></span></div>
-    <div class="st"><span class="tile md"><svg class="i"><use href="#i-person-standing"/></svg></span><span data-t="tipWaist"></span></div>
-    <div class="st"><span class="tile md"><svg class="i"><use href="#i-move-vertical"/></svg></span><span data-t="tipHands"></span></div>
+<!-- 1.05–1.07 Record: getting ready / waiting / recording / saved / too short / camera blocked -->
+<section class="screen" id="s-record" hidden data-st="boot">
+  <div class="topbar"><div class="r"><span class="bal"></span><span class="cnt" id="count"></span><button class="circ" id="finishBtn" data-a="finish"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="prog" aria-hidden="true"><i id="barFill"></i></div></div>
+  <div id="recMain" style="display:contents">
+    <h1 class="sent" data-sign="sentence"><span class="pic" id="sentPic" hidden></span><span class="tx" id="sentence"></span></h1>
+    <div class="stage" id="stage">
+      <video id="v" playsinline muted autoplay></video>
+      <div class="pillw" id="chip" aria-hidden="true"></div>
+      <div class="pillw net" id="netChip" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span data-t="offlineSaved"></span></div>
+      <div class="sp"></div>
+      <div class="tips" id="tips">
+        <div class="row"><span class="tl"><svg class="i"><use href="#i-smartphone"/></svg></span><span class="tx" data-t="tipUpright"></span></div>
+        <div class="row"><span class="tl"><svg class="i"><use href="#i-person-standing"/></svg></span><span class="tx" data-t="tipWaist"></span></div>
+        <div class="row"><span class="tl"><svg class="i"><use href="#i-hand"/></svg></span><span class="tx" data-t="tipHands"></span></div>
+      </div>
+      <div class="pillw takes" id="takes" hidden aria-hidden="true"><span class="td"></span><span class="td"></span><span class="td"></span><span id="takeCap"></span></div>
+    </div>
   </div>
-  <button class="btn p stick" id="camOn"><svg class="i"><use href="#i-camera"/></svg><span data-t="turnOnCamera"></span></button>
-</section>
-
-<!-- 4 Record (waiting / recording; takes save themselves, "Redo" voids the last one) -->
-<section class="screen tight" id="s-record" hidden>
-  <div class="hdr"><button class="circle" id="recBack" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" id="count"></span><span class="sp"></span><button class="lang" data-lang></button><button class="finish" id="finishBtn"><svg class="i"><use href="#i-flag"/></svg><span data-t="finish"></span></button></div>
-  <div class="bar"><i id="barFill"></i></div>
-  <span class="netchip" id="netChip" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span data-t="offlineSaved"></span></span>
-  <div class="pos" id="pos"></div>
-  <h1 class="sc" data-sign="sentence"><span class="th"><img src="img/mascot-watching.webp" alt=""><svg class="i thi" hidden><use href="#i-check"/></svg></span><span class="tx" id="sentence"></span></h1>
-  <div class="stage" id="stage">
-    <video id="v" class="live" playsinline muted autoplay></video>
-    <div class="corners"><i></i><i></i><i></i><i></i></div>
-    <div class="waitpic" id="waitPic" hidden aria-hidden="true"><svg class="i flip-h" style="transform:scaleX(-1)"><use href="#i-hand"/></svg><svg class="i"><use href="#i-hand"/></svg></div>
-    <div class="fb" id="fb" hidden aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></div>
-    <div class="chipst" id="chip" aria-hidden="true"></div>
-    <div class="takecap" id="takeCap"></div>
-    <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="recErr" hidden style="display:contents">
+    <div class="errpic" id="errPic"></div>
+    <div class="errtx"><h1 class="t20" id="errT" tabindex="-1"></h1><p class="b16 muted" id="errS"></p>
+      <button class="wsign" data-play="camera" hidden><span class="pc"><svg class="i"><use href="#i-play"/></svg></span><span data-t="watchSign"></span></button></div>
   </div>
   <div class="vis" id="chipSr" role="status" aria-live="polite"></div>
-  <p class="camerr" id="camErr" hidden><svg class="i"><use href="#i-triangle-alert"/></svg><span id="camErrT"></span></p>
-  <div class="camhelp" id="camHelp" hidden aria-hidden="true"><span class="tile md"><svg class="i"><use href="#i-lock"/></svg></span><span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span><span class="tile md"><svg class="i"><use href="#i-camera"/></svg></span><span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span><span class="tile md"><svg class="i"><use href="#i-check"/></svg></span></div>
-  <p class="hint" id="stillBlocked" hidden data-t="stillBlocked"></p>
-  <button class="btn p" id="camRetry" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span data-t="tryAgain"></span></button>
-  <button class="btn p" id="copyLink" hidden><svg class="i"><use href="#i-link"/></svg><span data-t="copyLink"></span></button>
-  <a class="btn s contact" id="camContact" hidden><svg class="i"><use href="#i-message"/></svg><span data-t="contactTeam"></span></a>
-  <div id="actReady" style="display:flex;flex-direction:column;gap:8px"><button class="btn q" id="redo" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span id="redoT"></span></button><div class="row2"><button class="btn s" id="prev"><svg class="i flip"><use href="#i-chevron-left"/></svg><span data-t="previous"></span></button><button class="btn q" id="skip"><span data-t="dontKnow"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button></div></div>
-  <div id="actRec" hidden><button class="btn s" id="stop"><svg class="i"><use href="#i-square"/></svg><span data-t="stop"></span></button></div>
-</section>
-
-<!-- 5 Thank you -->
-<section class="screen" id="s-thanks" hidden>
-  <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
-    <button class="hbtn" data-go="sessions" hidden><svg class="i"><use href="#i-history"/></svg><span data-t="mySessions"></span></button>
-    <button class="lang" data-lang></button></div>
-  <div class="hero"><img src="img/heart.svg" alt=""></div>
-  <h1 class="sc" data-sign="thanks"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" id="thxTitle"></span></h1>
-  <p class="sum" id="thxSum"></p>
-  <div class="card" id="thxCard"><div class="cap" data-t="code"></div><div class="top"><div class="code" style="flex:1" id="thxCode"></div><button class="copy" id="thxCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div><div class="small" data-t="keepCode"></div></div>
-  <div class="sending" id="sending" hidden><span class="spin" aria-hidden="true"></span><span data-t="sending"></span></div>
-  <div class="pending" id="pending" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span id="pendingT"></span></div>
-  <button class="btn s" id="retry" hidden><svg class="i"><use href="#i-refresh-cw"/></svg><span data-t="sendAgain"></span></button>
-  <a class="btn s contact" hidden><svg class="i"><use href="#i-message"/></svg><span data-t="contactTeam"></span></a>
-  <div class="push"></div>
-  <button class="btn p stick" id="thxBackCam" hidden><svg class="i"><use href="#i-camera"/></svg><span data-t="backToCamera"></span></button>
-  <button class="btn p stick" id="done"><svg class="i"><use href="#i-check"/></svg><span data-t="done"></span></button>
-</section>
-
-<!-- 6 My recordings -->
-<section class="screen" id="s-sessions" hidden>
-  <div class="hdr"><button class="circle" id="sessBack" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><span class="name" data-t="maak"></span><span class="sp"></span><button class="lang" data-lang></button></div>
-  <h1 class="h1" data-t="mySessions"></h1>
-  <div class="card" id="sessCard">
-    <div class="top"><span class="tile md"><svg class="i"><use href="#i-hand"/></svg></span><div><div class="small" id="sessDate"></div><div class="lbl20" id="sessCount"></div></div></div>
-    <div class="top"><div style="flex:1"><div class="cap" data-t="code"></div><div class="code" id="sessCode"></div></div><button class="copy" id="copy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div>
-    <div class="tagrow"><span class="tag" id="sessTag"></span><button class="btn q" id="sessRetry" hidden><svg class="i"><use href="#i-refresh-cw"/></svg><span data-t="tryAgain"></span></button></div>
-    <div class="rows" id="sessRows"></div>
-    <div class="hr"></div>
-    <button class="del" id="askDelete"><svg class="i"><use href="#i-trash-2"/></svg><span data-t="deleteSession"></span></button>
+  <div class="grow" id="recGrow"></div>
+  <div class="foot">
+    <p class="still" id="stillBlocked" hidden data-t="stillBlocked"></p>
+    <button class="btn p" id="camRetry" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span data-t="tryAgain"></span></button>
+    <button class="btn p" id="copyLink" hidden><svg class="i"><use href="#i-link"/></svg><span data-t="copyLink"></span></button>
+    <button class="btn s" id="skip"><svg class="i"><use href="#i-hand"/></svg><span data-t="skip"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+    <button class="btn s" id="stop" hidden><svg class="i"><use href="#i-hand"/></svg><span data-t="stop"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
   </div>
-  <div id="oldWrap" hidden style="display:flex;flex-direction:column;gap:12px"><div class="oldh" data-t="earlier"></div><div id="oldList" style="display:flex;flex-direction:column;gap:12px"></div></div>
-  <div class="empty" id="sessEmpty" hidden><img src="../app/art/still/phone.svg" alt=""><span data-t="noSessions"></span></div>
-  <a class="btn s contact" hidden><svg class="i"><use href="#i-message"/></svg><span data-t="contactTeam"></span></a>
-  <div class="push"></div>
-  <button class="btn p stick" id="more"><svg class="i"><use href="#i-camera"/></svg><span data-t="recordMore"></span></button>
+</section>
+
+<!-- 1.08 Thanks -->
+<section class="screen" id="s-thanks" hidden>
+  <div class="spot vid" data-spot="thanks" hidden><div class="in"></div><button class="pl" data-play="thanks" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
+  <div class="endc">
+    <img class="heart" src="img/heart-flat.svg" width="136" height="136" alt="">
+    <div class="tt"><h1 class="t24" id="thxTitle" tabindex="-1"></h1><p class="b15 muted" id="thxSum"></p></div>
+    <div class="codec" id="thxCard"><svg class="i"><use href="#i-key"/></svg><span class="cv"><span data-t="codeIs"></span> <span class="code-i" id="thxCode"></span></span><button class="copyb" id="thxCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div>
+    <div class="sending" id="sending" hidden><span class="spin" aria-hidden="true"></span><span data-t="sending"></span></div>
+    <div class="pending" id="pending" hidden><svg class="i"><use href="#i-cloud-off"/></svg><span id="pendingT"></span></div>
+    <button class="tbtn" id="retry" hidden><svg class="i"><use href="#i-refresh-cw"/></svg><span data-t="sendAgain"></span></button>
+    <div class="wa" id="wa" hidden>
+      <p class="note" id="waL" data-t="waLabel"></p>
+      <div class="row" id="waRow"><span class="tl"><svg class="i"><use href="#i-message"/></svg></span><input id="waIn" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-labelledby="waL" data-ph="waPh"><button class="btn p" id="waSend"><span data-t="waSend"></span></button></div>
+      <p class="errl" id="waErr" hidden role="alert"><svg class="i"><use href="#i-alert"/></svg><span data-t="waBad"></span></p>
+      <p class="okl" id="waOk" hidden><svg class="i"><use href="#i-circle-check"/></svg><span data-t="waDone"></span></p>
+    </div>
+  </div>
+  <div class="foot foot2" id="thxFoot">
+    <button class="btn s" id="done"><svg class="i"><use href="#i-hand"/></svg><span data-t="done"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+    <button class="btn p" id="thxMore"><svg class="i"><use href="#i-hand"/></svg><span data-t="recordMore"></span></button>
+  </div>
+  <div class="foot" id="thxFootNone" hidden><button class="btn p" id="thxBackCam"><svg class="i"><use href="#i-camera"/></svg><span data-t="backToCamera"></span></button></div>
+</section>
+
+<!-- 1.09 Finished -->
+<section class="screen" id="s-finished" hidden>
+  <div class="spot vid" data-spot="finished" hidden><div class="in"></div><button class="pl" data-play="finished" data-a="watchSign"><svg class="i"><use href="#i-play"/></svg></button></div>
+  <div class="endc">
+    <img class="heart" src="img/heart-flat.svg" width="136" height="136" alt="">
+    <div class="tt"><h1 class="t24" id="finT" tabindex="-1" data-t="allSet"></h1><p class="b15 muted" id="finS"></p></div>
+  </div>
+  <div class="foot"><button class="btn s" id="finSess"><svg class="i"><use href="#i-hand"/></svg><span data-t="mySessions"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button></div>
+</section>
+
+<!-- 1.10 My recordings -->
+<section class="screen" id="s-sessions" hidden>
+  <div class="hdr"><button class="circ" id="sessBack" data-a="back"><svg class="i flip"><use href="#i-chevron-left"/></svg></button><h1 class="t16b ht" data-t="mySessions" tabindex="-1" id="sessH"></h1></div>
+  <div id="sessCur" style="margin-top:32px;display:flex;flex-direction:column;gap:20px">
+    <div class="secT"><h2 class="t20" id="sessDate"></h2><p class="b16 muted" id="sessSum"></p></div>
+    <div class="list" id="sessRows"></div>
+    <button class="row" id="sessCodeRow"><span class="tl"><svg class="i"><use href="#i-key"/></svg></span><span class="tx"><span data-t="codeWord"></span> <span class="code-i" id="sessCode"></span></span><svg class="i cpy"><use href="#i-copy"/></svg></button>
+    <button class="tbtn" id="sessRetry" hidden><svg class="i"><use href="#i-refresh-cw"/></svg><span data-t="sendAgain"></span></button>
+  </div>
+  <div id="oldWrap" hidden style="margin-top:32px;display:flex;flex-direction:column;gap:10px"><h2 class="t20" data-t="earlier"></h2><div class="list" id="oldList"></div></div>
+  <div class="empty" id="sessEmpty" hidden><img src="img/phone-signing.svg" width="160" height="160" alt=""><span data-t="noSessions"></span></div>
+  <div class="grow"></div>
+  <div class="foot">
+    <button class="btn p" id="more"><svg class="i"><use href="#i-hand"/></svg><span data-t="recordMore"></span></button>
+    <button class="btn s d" id="askDelete"><svg class="i"><use href="#i-trash"/></svg><span data-t="deleteSession"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+  </div>
 </section>
 
 <!-- delete sheet -->
 <div class="dim" id="dim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
-  <h2 class="sc" id="sheetT" tabindex="-1" data-sign="delete"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" id="sheetQ"></span></h2>
-  <div class="warn"><svg class="i"><use href="#i-triangle-alert"/></svg><span data-t="cantUndo"></span></div>
-  <p class="err-line" id="delErr" hidden><svg class="i"><use href="#i-triangle-alert"/></svg><span id="delErrT"></span></p>
+  <span class="handle"></span>
+  <h2 class="t20" id="sheetT" tabindex="-1"></h2>
+  <div class="warn"><svg class="i"><use href="#i-alert"/></svg><span data-t="cantUndo"></span></div>
+  <p class="errl" id="delErr" hidden><svg class="i"><use href="#i-alert"/></svg><span id="delErrT"></span></p>
   <a class="btn s contact" id="delContact" hidden><svg class="i"><use href="#i-message"/></svg><span data-t="contactTeam"></span></a>
-  <button class="btn d" id="doDelete"><svg class="i"><use href="#i-trash-2"/></svg><span data-t="delete"></span></button>
-  <button class="btn q" id="keep" data-t="keep"></button>
+  <button class="btn red" id="doDelete"><svg class="i"><use href="#i-trash"/></svg><span data-t="delete"></span></button>
+  <button class="btn s" id="keep"><span data-t="keep"></span></button>
 </div>
 <div class="toast" id="toast" hidden role="status"><svg class="i"><use href="#i-circle-check"/></svg><span id="toastT"></span></div>
 
 <script src="../deep/deep.js"></script>
 <script>
 const SB='https://lkvdivexgzhavuijydsb.supabase.co',KEY='sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0';
-/* Public contact for questions and deletion requests (a wa.me or mailto link). There is none yet, so it stays empty:
-   every "Message the Maak team" button stays hidden and the copy points people to the helper or organiser. */
+/* Public contact for questions and deletion requests (a wa.me or mailto link). There is none yet, so it stays empty. */
 const CONTACT='';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 
-/* ---------- words (English default until the competition ends; Arabic one tap away) ---------- */
+/* ---------- words (English default; Arabic one tap away on the welcome picture) ---------- */
 const arN=n=>+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const arSent=n=>{const k=arN(n);return k===1?'جملة واحدة':k===2?'جملتين':k>=3&&k<=10?`${n} جمل`:`${n} جملة`};
 const W={
-en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short sentences.',allDoneTitle:'All 35 done.',allDoneSub:'Thank you!',min15:'About 15 min',stays:'No video is saved or sent',dataUse:'Uses about 14 MB of internet',
- tagSent:'Sent',tagWait:'Waiting to send',tagFail:'Not sent',tagSending:'Sending…',takesN:n=>`${n} of 3 takes`,takeOf:n=>`Take ${n} of 3`,youSign:'You sign',keepsDots:'Phone keeps dots',maakLearns:'Maak learns',
- redoLast:'Redo last take',redoPrev:'Redo previous sentence',start:'Start',continue:'Continue',newPerson:'New person',
- beforeStart:'Before you start',runBy:'Collected by the Maak team in Egypt.',adult:"I'm 18 or older",points:'I agree to send dots of my hands, face and body, and my answer below. No video.',
- whatSent:'Sent with each sign: the dots, which sentence and try, your answer below (if you pick one), the page language, when you agreed, and your code. No video, no name, no phone details.',
- aboutYou:'About you (optional)',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Set up camera',tickBoth:'Tick both boxes to go on.',closeSheet:'Close',
- setupCamera:'Set up your camera',tipUpright:'Phone upright',tipWaist:'Head to waist',tipHands:'Hands up, then down',turnOnCamera:'Turn on camera',
- finish:'Stop here',previous:'Previous',dontKnow:'Skip',stop:'Done signing',sentenceN:n=>`Sentence ${n}`,
- gettingReady:'Getting ready…',camOffChip:'Camera is off',noTrackChip:'This phone can’t read signs',noNetChip:'No internet',storageChip:'Phone storage is full',tryAgain:'Try again',raiseHands:'Raise your hands',lowerToStop:'Lower to stop',stepBack:'Step back so I can see you',tooShort:'Too short. Sign slower.',saved:'Saved',
- camBlocked:'Tap the lock next to the web address, then Camera, then Allow.',stillBlocked:'Still off? Ask the helper or organiser who gave you this link.',
- camUnsupported:"This phone can't read movement. Open this link in Chrome or on another phone.",noNet:'No internet. Connect and try again.',copyLink:'Copy link for Chrome',linkCopied:'Link copied. Paste it in Chrome.',linkCopyFail:"Couldn't copy. Open this page in Chrome.",
- storageFull:'Phone storage is full. Connect to the internet to send your signs.',offlineSaved:'Offline · saved on phone',
- thankYou:'Thank you!',nothingYet:'Nothing recorded yet',backToCamera:'Back to camera',signedN:n=>`You signed ${n} sentence${n==='1'?'':'s'}`,doneOf:(a,b)=>`${a} of ${b} sentences done`,done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,sending:'Sending…',
- mySessions:'My recordings',code:'Your code',keepCode:'Keep this code. To delete your recordings, give it to the helper or organiser who gave you this link.',deleteRight:'To delete your recordings later, give your code to the helper or organiser who gave you this link.',
- copy:'Copy',copied:'Copied',copyFail:"Couldn't copy. Write the code down.",deleteSession:'Delete these recordings',noSessions:'No recordings yet',earlier:'Earlier on this phone',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
+en:{welcomeTitle:'Help Maak learn',welcomeSub:"Your signs help deaf people at banks, hospitals and offices. You'll be one of the first to use Maak.",
+ dotsOnly:'Your phone turns your signs into dots. Only the dots are sent, never the video.',min15:'35 short sentences • about 15 minutes',
+ allDoneTitle:'All 35 done',allDoneSub:'Thank you! Maak learns from every one.',start:'Start',continue:'Continue',newPerson:'New person',mySessions:'My recordings',codeIs:'Code:',codeWord:'Code',
+ beforeStart:'Before you start',runBy:'Collected by the Maak team in Egypt.',whatSentT:'What is sent',
+ whatSent:'With each sign: the dots of your hands and face, which sentence and try, your answer under "About you" (if you pick one), the page language, when you agreed, and your code. If you add a WhatsApp number at the end, it is kept only to tell you when Maak is ready and is deleted with your recordings. No video, no name, no phone details.',
+ deleteAny:'Delete anytime with your code',adult:"I'm 18 or older",points:'Send the dots of my hands and face. No video.',tickBoth:'Tick both boxes to go on.',
+ aboutYou:'About you (optional)',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',turnOnCamera:'Turn on camera',close:'Close',
+ sentenceOf:(a,b)=>`Sentence ${a} of ${b}`,finish:'Finish',gettingReady:'Getting ready',raiseHand:'Raise your hand to start',lowerToStop:'Lower your hand to stop',stepBack:'Step back so I can see you',
+ tooShort:'Too short. Sign it a little slower.',saved:'Saved',takeOf:n=>`Take ${n} of 3`,tipUpright:'Phone upright, in front of you',tipWaist:'Head to waist in the picture',tipHands:'Raise your hand to start, lower it to stop',
+ skip:'Skip this sentence',stop:'Stop',offlineSaved:'Offline · saved on phone',
+ camTitle:'Allow the camera',camSub:'Your phone asks first. Tap Allow, then Try again.',stillBlocked:'Still not working? Your helper can open it with you.',tryAgain:'Try again',
+ netTitle:'No internet',netSub:'Connect to the internet, then Try again.',unsupTitle:"This phone can't read signs",unsupSub:'Open this link in Chrome or on another phone.',
+ storageTitle:'Phone storage is full',storageSub:'Connect to the internet so your signs can be sent, then Try again.',
+ copyLink:'Copy link for Chrome',linkCopied:'Link copied. Paste it in Chrome.',linkCopyFail:"Couldn't copy. Open this page in Chrome.",
+ thankYou:'Thank you!',signedN:n=>`You signed ${n} sentence${n==='1'?'':'s'}.`,learnsEvery:'Maak learns from every one.',nothingYet:'Nothing recorded yet',backToCamera:'Back to camera',
+ copy:'Copy',copied:'Copied',copyFail:"Couldn't copy. Write the code down.",done:'Done',recordMore:'Record more',sending:'Sending…',notSent:n=>`${n} not sent yet. Check the internet.`,sendAgain:'Send again',
+ waLabel:'Get Maak first: add your WhatsApp (optional).',waPh:'WhatsApp number',waSend:'Send',waBad:'Check the number.',waDone:"Thanks. We'll message you when Maak is ready.",
+ allSet:"You're all set",allSetSub:'Your signs are saved.\nYou can close this page.',pendingSub:'Some signs are still on this phone.\nKeep the internet on to send them.',
+ today:'Today',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,allSent:'all sent',nWaiting:n=>`${n} waiting`,takesTag:(n,tag)=>`${n} of 3 · ${tag}`,
+ tagSent:'Sent',tagWait:'Waiting',tagFail:'Not sent',tagSending:'Sending…',deleteSession:'Delete these recordings',noSessions:'No recordings yet',earlier:'Earlier on this phone',
  deleteQ:n=>n==='0'?'Delete these recordings?':`Delete your ${n} sentence${n==='1'?'':'s'}?`,cantUndo:"They'll be removed from this phone and from Maak. Can't be undone.",delete:'Delete',keep:'Keep it',
  delOffline:'No internet. Nothing was deleted. Connect and try again.',delNotReady:"This phone can't delete these recordings. Nothing was deleted. Give your code to the helper or organiser who gave you this link, and they will delete it.",delFailed:"Couldn't delete right now. Nothing was deleted. Try again later.",sessionDeleted:'Recordings deleted',
  contactTeam:'Message the Maak team',back:'Back',watchSign:'Watch in sign',langBtn:'عربي'},
-ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم.',welcomeSub:'سجّل ٣٥ جملة قصيرة بالإشارة.',allDoneTitle:'خلّصت الـ٣٥ جملة.',allDoneSub:'شكراً!',min15:'حوالي ربع ساعة',stays:'الفيديو مش بيتسجّل ولا بيتبعت',dataUse:'بياخد حوالي ١٤ ميجا نت',
- tagSent:'اتبعت',tagWait:'مستني يتبعت',tagFail:'ماتبعتش',tagSending:'بنبعت…',takesN:n=>`${n} من ٣ مرات`,takeOf:n=>`مرة ${n} من ٣`,youSign:'انت بتشاور',keepsDots:'الموبايل بياخد النقط',maakLearns:'«معاك» بيتعلم',
- redoLast:'سجّل آخر مرة تاني',redoPrev:'سجّل الجملة اللي فاتت تاني',start:'ابدأ',continue:'كمّل',newPerson:'شخص جديد',
- beforeStart:'قبل ما تبدأ',runBy:'فريق «معاك» في مصر هو اللي بيجمعها.',adult:'عندي ١٨ سنة أو أكتر',points:'موافق أبعت نقط إيدي ووشي وجسمي، وإجابتي تحت. من غير فيديو.',
- whatSent:'اللي بيتبعت مع كل إشارة: النقط، ورقم الجملة والمحاولة، وإجابتك تحت (لو اخترت)، ولغة الصفحة، ووقت موافقتك، والكود بتاعك. مفيش فيديو ولا اسم ولا بيانات موبايل.',
- aboutYou:'عنك (اختياري)',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'جهّز الكاميرا',tickBoth:'علّم على المربعين عشان تكمّل.',closeSheet:'اقفل',
- setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
- finish:'كفاية كده',previous:'اللي قبلها',dontKnow:'عدّيها',stop:'خلصت',sentenceN:n=>`جملة ${n}`,
- gettingReady:'بنجهّز…',camOffChip:'الكاميرا مقفولة',noTrackChip:'الموبايل ده مش بيقرا الإشارة',noNetChip:'مفيش نت',storageChip:'مساحة الموبايل خلصت',tryAgain:'جرّب تاني',raiseHands:'ارفع إيدك',lowerToStop:'نزّل إيدك عشان توقف',stepBack:'ارجع لورا شوية عشان أشوفك',tooShort:'قصيرة. شاور أبطأ شوية.',saved:'اتحفظت',
- camBlocked:'دوس على القفل جنب العنوان، بعدين الكاميرا، بعدين اسمح.',stillBlocked:'لسه مقفولة؟ اطلب مساعدة من اللي ساعدك أو من المنظّم اللي إدّاك اللينك.',
- camUnsupported:'الموبايل ده مش قادر يقرا الحركة. افتح اللينك في Chrome أو على موبايل تاني.',noNet:'مفيش نت. اتوصل بالنت وجرّب تاني.',copyLink:'انسخ اللينك وافتحه في Chrome',linkCopied:'اتنسخ اللينك. الصقه في Chrome.',linkCopyFail:'معرفناش ننسخ. افتح الصفحة دي في Chrome.',
- storageFull:'مساحة الموبايل خلصت. اتوصل بالنت عشان نبعت الإشارات.',offlineSaved:'مفيش نت · محفوظ على الموبايل',
- thankYou:'شكراً!',nothingYet:'لسه ما سجّلتش حاجة',backToCamera:'ارجع للكاميرا',signedN:n=>`شاورت ${arSent(n)}`,doneOf:(a,b)=>`${a} من ${b} جملة خلصوا`,done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,sending:'بنبعت…',
- mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك، إدّيه للي ساعدك أو للمنظّم اللي إدّاك اللينك.',deleteRight:'لو حبيت تمسح تسجيلاتك بعدين، إدّي الكود بتاعك للي ساعدك أو للمنظّم اللي إدّاك اللينك.',
- copy:'انسخ',copied:'اتنسخ',copyFail:'معرفناش ننسخ. اكتب الكود عندك.',deleteSession:'امسح التسجيلات دي',noSessions:'لسه مفيش تسجيلات',earlier:'قبل كده على الموبايل ده',recordMore:'سجّل جمل تانية',sentences:n=>arSent(n),today:'النهارده',
+ar:{welcomeTitle:'ساعد «معاك» يتعلم',welcomeSub:'إشاراتك بتساعد الصم في البنوك والمستشفيات والمصالح. وهتكون من أول الناس اللي تستخدم «معاك».',
+ dotsOnly:'الموبايل بيحوّل إشاراتك لنقط. النقط بس هي اللي بتتبعت، الفيديو لأ.',min15:'٣٥ جملة قصيرة • حوالي ربع ساعة',
+ allDoneTitle:'خلّصت الـ٣٥ جملة',allDoneSub:'شكراً! «معاك» بيتعلم من كل جملة.',start:'ابدأ',continue:'كمّل',newPerson:'شخص جديد',mySessions:'تسجيلاتي',codeIs:'الكود:',codeWord:'الكود',
+ beforeStart:'قبل ما تبدأ',runBy:'فريق «معاك» في مصر هو اللي بيجمعها.',whatSentT:'إيه اللي بيتبعت',
+ whatSent:'مع كل إشارة: نقط إيدك ووشك، ورقم الجملة والمحاولة، وإجابتك في «عنك» (لو اخترت)، ولغة الصفحة، ووقت موافقتك، والكود بتاعك. لو كتبت رقم واتساب في الآخر، بنحتفظ بيه بس عشان نقولك لما «معاك» يجهز، وبيتمسح مع تسجيلاتك. مفيش فيديو ولا اسم ولا بيانات موبايل.',
+ deleteAny:'تقدر تمسح في أي وقت بالكود بتاعك',adult:'عندي ١٨ سنة أو أكتر',points:'ابعت نقط إيدي ووشي. من غير فيديو.',tickBoth:'علّم على المربعين عشان تكمّل.',
+ aboutYou:'عنك (اختياري)',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',turnOnCamera:'شغّل الكاميرا',close:'اقفل',
+ sentenceOf:(a,b)=>`جملة ${a} من ${b}`,finish:'خلّص',gettingReady:'بنجهّز',raiseHand:'ارفع إيدك عشان تبدأ',lowerToStop:'نزّل إيدك عشان توقف',stepBack:'ارجع لورا شوية عشان أشوفك',
+ tooShort:'قصيرة. شاورها أبطأ شوية.',saved:'اتحفظت',takeOf:n=>`مرة ${n} من ٣`,tipUpright:'الموبايل واقف قدامك',tipWaist:'من راسك لوسطك في الصورة',tipHands:'ارفع إيدك عشان تبدأ، ونزّلها عشان توقف',
+ skip:'عدّي الجملة دي',stop:'وقّف',offlineSaved:'مفيش نت · محفوظ على الموبايل',
+ camTitle:'اسمح بالكاميرا',camSub:'الموبايل هيسألك الأول. دوس «اسمح»، وبعدين «جرّب تاني».',stillBlocked:'لسه مش شغالة؟ اللي ساعدك يقدر يفتحها معاك.',tryAgain:'جرّب تاني',
+ netTitle:'مفيش نت',netSub:'اتوصل بالنت، وبعدين «جرّب تاني».',unsupTitle:'الموبايل ده مش بيقرا الإشارة',unsupSub:'افتح اللينك في Chrome أو على موبايل تاني.',
+ storageTitle:'مساحة الموبايل خلصت',storageSub:'اتوصل بالنت عشان نبعت إشاراتك، وبعدين «جرّب تاني».',
+ copyLink:'انسخ اللينك وافتحه في Chrome',linkCopied:'اتنسخ اللينك. الصقه في Chrome.',linkCopyFail:'معرفناش ننسخ. افتح الصفحة دي في Chrome.',
+ thankYou:'شكراً!',signedN:n=>`شاورت ${arSent(n)}.`,learnsEvery:'«معاك» بيتعلم من كل جملة.',nothingYet:'لسه ما سجّلتش حاجة',backToCamera:'ارجع للكاميرا',
+ copy:'انسخ',copied:'اتنسخ',copyFail:'معرفناش ننسخ. اكتب الكود عندك.',done:'تمام',recordMore:'سجّل تاني',sending:'بنبعت…',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,sendAgain:'ابعت تاني',
+ waLabel:'خد «معاك» الأول: اكتب رقم الواتساب (اختياري).',waPh:'رقم الواتساب',waSend:'ابعت',waBad:'اتأكد من الرقم.',waDone:'شكراً. هنبعتلك لما «معاك» يجهز.',
+ allSet:'كده تمام',allSetSub:'إشاراتك اتحفظت.\nتقدر تقفل الصفحة.',pendingSub:'فيه إشارات لسه على الموبايل.\nخلّي النت شغال عشان تتبعت.',
+ today:'النهارده',sentences:n=>arSent(n),allSent:'كلها اتبعتت',nWaiting:n=>`${n} مستنية`,takesTag:(n,tag)=>`${n} من ٣ · ${tag}`,
+ tagSent:'اتبعت',tagWait:'مستني',tagFail:'ماتبعتش',tagSending:'بنبعت…',deleteSession:'امسح التسجيلات دي',noSessions:'لسه مفيش تسجيلات',earlier:'قبل كده على الموبايل ده',
  deleteQ:n=>{const k=arN(n);return k===0?'تمسح التسجيلات دي؟':k===1?'تمسح الجملة بتاعتك؟':k===2?'تمسح الجملتين بتوعك؟':k<=10?`تمسح الـ${n} جمل بتوعك؟`:`تمسح الـ${n} جملة بتوعك؟`},cantUndo:'هتتمسح من الموبايل ومن «معاك». مش هترجع تاني.',delete:'امسح',keep:'سيبه',
  delOffline:'مفيش نت. ولا حاجة اتمسحت. اتوصل بالنت وجرّب تاني.',delNotReady:'الموبايل ده مايقدرش يمسح التسجيلات دي. ولا حاجة اتمسحت. إدّي الكود بتاعك للي ساعدك أو للمنظّم اللي إدّاك اللينك، وهو هيمسحها.',delFailed:'معرفناش نمسح دلوقتي. ولا حاجة اتمسحت. جرّب تاني بعدين.',sessionDeleted:'التسجيلات اتمسحت',
  contactTeam:'كلّم فريق «معاك»',back:'رجوع',watchSign:'اتفرج بالإشارة',langBtn:'English'}};
-/* 7 Dec: list 'id-v2' for the ID card errand (was the bank list 'v1'). Keys stay s01..s35; each take also stores
-   the list name and the Arabic sentence in meta, so old and new takes never get mixed up. s35 'استنى' is the same in both. */
+/* 7 Dec: list 'id-v2' for the ID card errand. Keys stay s01..s35; each take also stores the list name and the Arabic sentence. */
 const SENT_LIST='id-v2';
 const SENT_AR=['لو سمحت','حاضر','مش فاهم، اكتبلي','أنا أصم','أنا هنا عشان البطاقة','البطاقة باظت','البطاقة ضاعت','بدل تالف','بدل فاقد','عايز أطلّع بطاقة جديدة','معايا البطاقة','صورة البطاقة','معايا صورة شخصية','محتاج صورة؟','أملا الاستمارة فين؟','فين الشباك؟','دوري إمتى؟','عندي ميعاد','بكام؟','أدفع فين؟','هتجهز إمتى؟','هتوصل البيت؟','محتاج محضر؟','استلام','توقيع','ممكن تعيد تاني؟','دقيقة واحدة','أيوه','لأ','تمام','شكرا','أنا محتاج مساعدة','وعليكم السلام','مع السلامة','استنى'];
-const SENT_EN=['Excuse me','OK, will do',"I don't understand, write it for me","I'm deaf","I'm here for my ID card",'My ID card is damaged','I lost my ID card','Damaged card replacement','Lost card replacement','I want a new ID card','I have my ID','Copy of my ID','I have a personal photo','Do you need a photo?','Where do I fill in the form?','Where is the counter?','When is my turn?','I have an appointment','How much?','Where do I pay?','When will it be ready?','Will it be delivered home?','Do I need a police report?','Pickup','Signature','Can you repeat that?','One minute','Yes','No','OK','Thank you','I need help','Hello to you too','Goodbye','Wait'];
-/* App pictures per sentence (7 Dec): the same illustrations as maaksign.com/app; a hint only.
-   8 Dec: 'i:<icon>' = interim sprite pictogram, 'img:<path>' = an existing picture, until stills are drawn.
-   Still without a picture (new art needed): Excuse me, OK will do, I don't understand, No, I need help, Hello to you too, Goodbye. */
-const SENT_PIC=['','','','i:ear-off','id','damaged','roomsign','damaged','roomsign','id','id','idzoom','idzoom','idzoom','form','registry','chair','calendar','pay','pay','calendar','house','roomsign','box','form','i:rotate-ccw','i:clock','i:check','','i:check','img:img/heart.svg','','','','chair'];
+const SENT_EN=['Excuse me','OK, I will',"I don't understand, write it for me","I'm deaf","I'm here for my ID card",'My ID card is damaged','I lost my ID card','Damaged card replacement','Lost card replacement','I want a new ID card','I have my ID','Copy of my ID','I have a personal photo','Do you need a photo?','Where do I fill in the form?','Where is the counter?','When is my turn?','I have an appointment','How much?','Where do I pay?','When will it be ready?','Will it be delivered home?','Do I need a police report?','Pickup','Signature','Can you repeat that?','One minute','Yes','No','OK','Thank you','I need help','Hello to you too','Goodbye','Wait'];
+/* A small picture next to each sentence (same stills as maaksign.com/app) so the sentence card still says something with
+   the text hidden; it is replaced by the sentence's sign video once that exists. 'i:<icon>' = sprite pictogram. */
+const SENT_PIC=['','','','i:ear-off','id','damaged','roomsign','damaged','roomsign','id','id','idzoom','idzoom','idzoom','form','registry','chair','calendar','pay','pay','calendar','house','roomsign','box','form','i:rotate-ccw','i:clock','i:check','','i:check','img:img/heart-flat.svg','','','','chair'];
 const picSrc=p=>p.startsWith('img:')?p.slice(4):'../app/art/still/'+p+'.svg';
-/* 8 Dec: "Watch in sign" chip under every headline, like the app. Plays try/signs/<key>.mp4 when that clip exists. */
-/* Clips that really exist in try/signs/ (key -> file key.mp4). Empty until signers record them with consent;
-   a chip shows only when its clip is listed here, so no button ever promises a video we don't have. */
+/* Sign clips that really exist in try/signs/ (key -> key.mp4). Empty until signers record them with consent; a play
+   button or "Watch in sign" pill shows only when its clip is listed here, so nothing promises a video we don't have. */
 const SIGN_CLIPS=[];
-function signKey(el){const k=el.dataset.sign;return k==='sentence'?KEYS[S.i]:k}
-function playSign(key){if(!SIGN_CLIPS.includes(key))return;const url='signs/'+key+'.mp4';
-  const d=document.createElement('div');d.className='sgv';d.innerHTML='<video src="'+url+'" autoplay muted loop playsinline controls></video><button class="btn s" style="max-width:430px">'+t('back')+'</button>';
-  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function addSignChips(){document.querySelectorAll('h1.sc[data-sign],h2.sc[data-sign]').forEach(h=>{if(h.nextElementSibling&&h.nextElementSibling.classList.contains('wsign'))return;
-  const b=document.createElement('button');b.className='wsign';b.dataset.sign=h.dataset.sign;b.innerHTML='<span class="pc"><svg class="i"><use href="#i-play"/></svg></span><span data-t="watchSign"></span>';
-  b.onclick=()=>playSign(signKey(b));h.after(b)});syncSignChips()}
-function syncSignChips(){document.querySelectorAll('.wsign').forEach(b=>{b.hidden=!SIGN_CLIPS.includes(signKey(b))})}
 const KEYS=SENT_AR.map((_,i)=>'s'+String(i+1).padStart(2,'0'));
 const TAKES=3,N=SENT_AR.length;
 
 let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){try{localStorage.setItem('maakLang',q)}catch(e){}return q}try{return localStorage.getItem('maakLang')||'en'}catch(e){return 'en'}})();
 const t=(k,...a)=>{const v=W[LANG][k];return typeof v==='function'?v(...a):v};
 const num=n=>LANG==='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
+const setLines=(el,s)=>{el.textContent='';s.split('\n').forEach((x,i)=>{if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(x))})};
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==='ar'?'rtl':'ltr';document.title=t('welcomeTitle');
   $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $$('[data-a]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.a)));
+  $$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
   $$('[data-lang]').forEach(b=>{b.textContent=t('langBtn');b.lang=LANG==='ar'?'en':'ar';b.className='lang '+(LANG==='ar'?'en':'ar')});
-  $$('.contact').forEach(a=>{a.hidden=!CONTACT||a.id==='camContact'||a.id==='delContact';if(CONTACT){a.href=CONTACT;a.target='_blank';a.rel='noopener'}});
-  renderWelcome();renderSentence();renderSessions();renderThanks();if(chipState)setChip(...chipState);
+  $$('.contact').forEach(a=>{a.hidden=!CONTACT||a.id==='delContact';if(CONTACT){a.href=CONTACT;a.target='_blank';a.rel='noopener'}});
+  renderWelcome();renderSentence();renderSessions();renderThanks();renderFinished();if(chipState)setChip(...chipState);if(errKey)showErr(errKey,true);
   if(!$('#sheet').hidden)renderDelSheet();
 }
-$$('[data-lang]').forEach(b=>b.onclick=()=>{LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('maakLang',LANG)}catch(e){}applyLang()});
+$$('[data-lang]').forEach(b=>b.onclick=e=>{e.stopPropagation();LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('maakLang',LANG)}catch(e){}applyLang()});
+
+/* sign video: play buttons and pills appear only for clips that exist */
+function signKey(el){const k=el.dataset.play;return k==='sentence'?KEYS[S.i]:k}
+function playSign(key){if(!SIGN_CLIPS.includes(key))return;const url='signs/'+key+'.mp4';
+  const d=document.createElement('div');d.className='sgv';d.innerHTML='<video src="'+url+'" autoplay muted loop playsinline controls></video><button class="btn s">'+t('back')+'</button>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+function syncSigns(){$$('[data-play]').forEach(b=>{b.hidden=!SIGN_CLIPS.includes(signKey(b))});
+  $$('.spot.vid').forEach(s=>{s.hidden=!SIGN_CLIPS.includes(s.dataset.spot)})}
+$$('[data-play]').forEach(b=>b.onclick=e=>{e.stopPropagation();playSign(signKey(b))});
 
 /* ---------- local state (this phone only) ---------- */
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -505,85 +496,82 @@ const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const
 const fresh=()=>({session:newCode(),consent:null,meta:{},i:0,takes:{},sent:0,started:null});
 let S=store.get('maak_try',null)||fresh();
 const save=()=>store.set('maak_try',S);
-addSignChips(); /* after KEYS and S exist */
 const queue=()=>store.get('maak_try_q',[]);
 const mineQ=()=>queue().filter(x=>!x.session||x.session===S.session);
-/* earlier people on this phone ("New person"): their codes stay listed in My recordings */
 const oldList=()=>store.get('maak_try_old',[]);
 const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
 const recorded=()=>Object.values(S.takes).filter(x=>x>0).length;
 const doneN=()=>KEYS.filter(k=>(S.takes[k]||0)>=TAKES).length;
 const allDone=()=>doneN()===N;
 const hasAny=()=>recorded()>0||queue().length>0||oldList().length>0;
-/* resume on the first sentence not done yet */
 const firstOpen=()=>{const i=KEYS.findIndex(k=>(S.takes[k]||0)<TAKES);return i<0?0:i};
 
-/* ---------- screens, system Back, sheets ---------- */
+/* ---------- screens, system Back, sheet ---------- */
 let current='welcome',sessFrom='welcome',modalEl=null,modalOpener=null;
 function modalOpen(el,focusEl){if(modalEl!==el)modalOpener=document.activeElement;modalEl=el;$$('.screen,#sheet').forEach(x=>{x.inert=x!==el});setTimeout(()=>{if(modalEl===el)focusEl.focus()},0)}
 function modalClose(){if(!modalEl)return;$$('.screen,#sheet').forEach(x=>x.inert=false);const o=modalOpener;modalEl=null;modalOpener=null;if(o&&o.isConnected&&o.offsetParent)o.focus()}
 function show(id,nav){
   const from=current;
   if(from==='record'&&id!=='record'){stopCamera();st='idle'}
-  $$('.screen').forEach(s=>s.hidden=s.id!=='s-'+id&&!(id==='consent'&&s.id==='s-welcome'));
-  $('#cdim').hidden=id!=='consent';
-  if(from==='consent'&&id!=='consent')modalClose();
+  $$('.screen').forEach(s=>s.hidden=s.id!=='s-'+id);
   current=id;
-  if(id==='consent'){restoreConsent();modalOpen($('#s-consent'),$('#consentT'))}
+  if(id==='consent')restoreConsent();
   if(nav!=='none'&&from!==id)history.pushState({s:id,prev:from},'');
-  if(id!=='consent')window.scrollTo(0,0);
-  renderNet();renderHdrBtns();
+  window.scrollTo(0,0);renderNet();syncSigns();
+  const h=$('#s-'+id+' h1[tabindex="-1"]');if(h&&from!==id&&id!=='welcome')setTimeout(()=>{if(!h.closest('[hidden]'))h.focus({preventScroll:true})},0);
 }
-/* in-page Back walks the same history as the phone's Back, so the two never disagree */
 function goBack(to){if(history.state&&history.state.prev===to&&!history.state.sheet)history.back();else show(to)}
 history.replaceState({s:'welcome'},'');
 addEventListener('popstate',e=>{
   if(!$('#sheet').hidden){setDelSheet(false,true);return}
   const s=e.state||{s:'welcome'};if(s.sheet)return;
-  let to=s.s||'welcome';if(to==='record')to='camera';
+  let to=s.s||'welcome';if(to==='record')to=S.consent?'welcome':'consent';
   if(to!==current){show(to,'none');if(to==='sessions')renderSessions();if(to==='welcome')renderWelcome()}
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('#sheet').hidden){e.preventDefault();setDelSheet(false)}else if(current==='consent'){e.preventDefault();goBack('welcome')}return}
+  if(e.key==='Escape'){if(!$('#sheet').hidden){e.preventDefault();setDelSheet(false)}return}
   if(e.key==='Tab'&&modalEl){const f=[...modalEl.querySelectorAll('button,[tabindex="0"],a[href]')].filter(x=>!x.disabled&&x.offsetParent&&x.tabIndex>=0);if(!f.length)return;
     const a=document.activeElement,i=f.indexOf(a);
     if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===f.length-1||i<0)){e.preventDefault();f[0].focus()}}
 });
-$$('[data-go]').forEach(b=>b.onclick=()=>{const to=b.dataset.go;if(to==='sessions'){openSessions();return}if(b.dataset.a==='back')goBack(to);else show(to)});
 function openSessions(){sessFrom=current==='sessions'?'welcome':current;show('sessions');renderSessions()}
 let toastT=0;function toast(msg,ok){$('#toastT').textContent=msg;$('#toast').querySelector('svg').style.display=ok?'':'none';$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,ok?2200:4000)}
-function renderHdrBtns(){const h=!hasAny();$$('.hbtn').forEach(b=>b.hidden=h)}
 
-/* ---------- welcome ---------- */
+/* ---------- 1.01 welcome ---------- */
 function renderWelcome(){
   if(!$('#wTitle'))return;const all=allDone(),has=recorded()>0;
   $('#wTitle').textContent=t(all?'allDoneTitle':'welcomeTitle');$('#wSub').textContent=t(all?'allDoneSub':'welcomeSub');
-  $('#startT').textContent=all?t('mySessions'):S.consent?t('continue'):t('start');
-  $('#startI').innerHTML=`<use href="#i-${all?'history':'arrow-right'}"/>`;$('#startI').classList.toggle('flip',!all);
+  $('#startT').textContent=S.consent?t('continue'):t('start');$('#start').hidden=all;
   $('#wCode').hidden=!has;$('#wCodeV').textContent=fmtCode(S.session);
-  $('#newPerson').hidden=!(has||S.consent);renderHdrBtns();
+  $('#wSess').hidden=!hasAny();$('#wSess').className='btn '+(all?'p':'s');
+  $('#newPerson').hidden=!(has||S.consent);
 }
-$('#start').onclick=()=>{if(allDone()){openSessions();return}preload().catch(()=>{});if((S.takes[KEYS[S.i]]||0)>=TAKES){S.i=firstOpen();save()}show(S.consent?'camera':'consent')};
-function resetConsentUI(){$$('[data-c]').forEach(b=>{b.setAttribute('aria-checked','false');b.classList.remove('err')});$('#ckErr').hidden=true;setWho(null,true)}
+$('#start').onclick=()=>{preload().catch(()=>{});if((S.takes[KEYS[S.i]]||0)>=TAKES){S.i=firstOpen();save()}if(S.consent)startRecording();else show('consent')};
+$('#wSess').onclick=openSessions;
+function resetConsentUI(){$$('[data-c]').forEach(b=>{b.setAttribute('aria-checked','false');b.classList.remove('err')});$('#ckErr').hidden=true;setWho(null,true);syncNext()}
 $('#newPerson').onclick=()=>{
   if(recorded()>0||mineQ().length){const o=oldList();o.unshift({session:S.session,started:S.started,n:recorded(),key:S.key||null,sent:S.sent||0});store.set('maak_try_old',o.slice(0,20))}
   flush();S=fresh();save();resetConsentUI();applyLang();show('consent')};
 
-/* ---------- consent ---------- */
-$('#cdim').onclick=()=>goBack('welcome');$('#cclose').onclick=()=>goBack('welcome');
+/* ---------- 1.02–1.04 consent ---------- */
+$('#cclose').onclick=()=>goBack('welcome');
+$('#whatBtn').onclick=()=>{const o=$('#whatBtn').getAttribute('aria-expanded')!=='true';$('#whatBtn').setAttribute('aria-expanded',String(o));$('#whatTx').hidden=!o};
 const consentOk=()=>[...$$('[data-c]')].every(b=>b.getAttribute('aria-checked')==='true');
-$$('[data-c]').forEach(b=>{const tog=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);if(on)b.classList.remove('err');if(consentOk())$('#ckErr').hidden=true};b.onclick=tog;b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}}});
+function syncNext(){$('#next').setAttribute('aria-disabled',String(!consentOk()))}
+$$('[data-c]').forEach(b=>{const tog=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);if(on)b.classList.remove('err');if(consentOk())$('#ckErr').hidden=true;syncNext()};
+  b.onclick=tog;b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}}});
 const radios=[...$$('#who [data-v]')];
 function setWho(v,noSave){radios.forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-checked',String(on));x.tabIndex=(on||(!v&&x===radios[0]))?0:-1});if(!noSave){S.meta.who=v||undefined;save()}}
 radios.forEach((b,i)=>{b.onclick=()=>setWho(b.getAttribute('aria-checked')==='true'?null:b.dataset.v);
   b.onkeydown=e=>{let d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;if(LANG==='ar'&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))d=-d;
     e.preventDefault();const n=radios[(i+d+radios.length)%radios.length];n.focus();setWho(n.dataset.v)}});
-function restoreConsent(){if(S.consent)$$('[data-c]').forEach(b=>{b.setAttribute('aria-checked','true');b.classList.remove('err')});setWho(S.meta.who||null,true)}
+function restoreConsent(){if(S.consent)$$('[data-c]').forEach(b=>{b.setAttribute('aria-checked','true');b.classList.remove('err')});setWho(S.meta.who||null,true);syncNext()}
+/* tapped while off: the empty boxes turn red and shake once (200 ms); the line under them is the backup */
 $('#next').onclick=()=>{const bad=[...$$('[data-c]')].filter(b=>b.getAttribute('aria-checked')!=='true');
-  $$('[data-c]').forEach(b=>b.classList.toggle('err',bad.includes(b)));$('#ckErr').hidden=!bad.length;
+  $$('[data-c]').forEach(b=>{const e=bad.includes(b);b.classList.toggle('err',e);b.classList.remove('shake');if(e){void b.offsetWidth;b.classList.add('shake')}});
+  $('#ckErr').hidden=!bad.length;
   if(bad.length){bad[0].focus();return}
-  S.consent={adult:true,train:true,at:new Date().toISOString(),v:3};save();show('camera')};
-$('#camOn').onclick=()=>startRecording();
+  S.consent={adult:true,train:true,at:new Date().toISOString(),v:4};save();startRecording()};
 
 /* ---------- upload (dots only, never video) ----------
    The queue lives in localStorage. A run sends what is queued and then removes only what was sent, so takes added
@@ -593,32 +581,41 @@ async function flushOnce(){
   const q=queue(),sent=new Set();let fail=0;
   for(const it of q){if(deleting.has(it.session))continue;let ok=false;
     try{const r=await fetch(SB+'/rest/v1/sentence_takes',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(it)});ok=r.ok}catch(e){}
-    if(ok){sent.add(it.client_id);if(it.session===S.session){S.sent=(S.sent||0)+1;if(!S.key)S.key=it.client_id}
-      else{const o=oldList(),e=o.find(x=>x.session===it.session);if(e&&!e.key){e.key=it.client_id;store.set('maak_try_old',o)}}}else fail++}
+    if(ok){sent.add(it.client_id);const real=it.sentence!=='s00';
+      if(it.session===S.session){if(real)S.sent=(S.sent||0)+1;if(!S.key&&real)S.key=it.client_id}
+      else if(real){const o=oldList(),e=o.find(x=>x.session===it.session);if(e&&!e.key){e.key=it.client_id;store.set('maak_try_old',o)}}}else fail++}
   const left=queue().filter(i=>!sent.has(i.client_id));store.set('maak_try_q',left);S.lastFail=fail>0;save();
   return left.filter(i=>!deleting.has(i.session)).length}
 function flush(){
   if(flushP){again=true;return flushP}
-  flushP=(async()=>{let left=0;try{do{again=false;left=await flushOnce()}while(again)}finally{flushP=null}renderSessions();renderNet();renderHdrBtns();if(current==='thanks')renderPending(left);return left})();
+  flushP=(async()=>{let left=0;try{do{again=false;left=await flushOnce()}while(again)}finally{flushP=null}renderSessions();renderNet();renderWelcome();renderFinished();if(current==='thanks')renderPending(left);return left})();
   renderSessions();return flushP}
 function enqueue(it){const q=queue();q.push(it);if(!store.set('maak_try_q',q))return false;flush();return true}
 const cid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
-function renderNet(){const c=$('#netChip');if(c)c.hidden=!(mineQ().length>0&&(!navigator.onLine||S.lastFail))}
+function renderNet(){const c=$('#netChip');if(c)c.hidden=!(mineQ().length>0&&(!navigator.onLine||S.lastFail))||errKey!==null}
 addEventListener('online',()=>{flush();renderNet()});addEventListener('offline',renderNet);
 
 /* ---------- camera + tracker ---------- */
-let holistic=null,stream=null,streams=[],camGen=0,starting=false,running=false,lastTs=0,TS=0,errOn=false,camFails=0,retryAction=null,heldTake=null;
+let holistic=null,stream=null,streams=[],camGen=0,starting=false,running=false,lastTs=0,TS=0,errKey=null,camFails=0,retryAction=null,heldTake=null,bootT=0;
 const nextTs=x=>(TS=Math.max(TS+1,Math.floor(x)));
 let chipState=null;
+/* status pill in the camera: 'ready' (Getting ready · N%), 'wait', 'rec' (dot + time), 'ok' (Saved), 'bad' (Too short), 'step' */
 function setChip(kind,key,extra){const same=chipState&&chipState[1]===key;chipState=[kind,key,extra];const c=$('#chip');const txt=t(key);
-  c.innerHTML=(key==='gettingReady'&&extra!=null)?`<svg class="i"><use href="#i-${kind}"/></svg><span>${txt} ${num(extra)}%</span>`:kind==='rec'?`<span class="dot"></span><span>${extra||''} · ${txt}</span>`:`<svg class="i"><use href="#i-${kind}"/></svg><span>${txt}</span>`;
+  if(kind==='rec')c.innerHTML=`<span class="dot"></span><span>${extra||''} · ${txt}</span>`;
+  else if(kind==='ready')c.innerHTML=`<span>${txt}${extra!=null?' · '+num(extra)+'%':'…'}</span>`;
+  else{const ic={ok:'check',bad:'rotate-ccw',wait:'hand',step:'person-standing'}[kind]||'hand';c.innerHTML=`<svg class="i${kind==='ok'?' okc':''}"><use href="#i-${ic}"/></svg><span>${txt}</span>`}
   if(!same||!$('#chipSr').textContent)$('#chipSr').textContent=txt}
 const chipKey=()=>chipState&&chipState[1];
-/* The movement reader (~14 MB) starts loading when the person taps Start (never on page open),
-   so it is ready while they read the consent and camera screens. */
-const SIZES={model:13683609};let got={model:0},trackerP=null,stage=0,bootErr='';
-const pct=()=>stage?95:Math.min(90,Math.round(90*got.model/SIZES.model));
-async function pull(url,key){const r=await fetch(url);if(!r.ok||!r.body)throw new Error('load');const rd=r.body.getReader(),parts=[];let n=0;
+/* The movement reader (~14 MB) starts loading when the person taps Start (never on page open).
+   Progress counts the model bytes (0–85 %) and then the set-up of the reader (85–99 %). 9 Dec iPhone fix: the % now
+   shows from the first moment (it used to wait for the camera prompt and the video to start playing, which on iPhone
+   could leave "Getting ready…" with no number), and it still moves when the phone's browser gives no download stream. */
+const SIZES={model:13683609};let got={model:0},trackerP=null,stage=0,bootErr='',creep=0;
+const pct=()=>holistic?100:stage?Math.min(99,85+Math.floor(creep)):Math.min(85,Math.round(85*got.model/SIZES.model));
+async function pull(url,key){const r=await fetch(url);if(!r.ok)throw new Error('load');
+  if(!r.body||!r.body.getReader){const fake=setInterval(()=>{got[key]=Math.min(SIZES[key]*.95,got[key]+SIZES[key]*.02)},250);
+    try{const b=new Uint8Array(await r.arrayBuffer());got[key]=SIZES[key];return b}finally{clearInterval(fake)}}
+  const rd=r.body.getReader(),parts=[];let n=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;got[key]=Math.min(n,SIZES[key])}
   got[key]=SIZES[key];const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
 async function bootTracker(){
@@ -626,53 +623,60 @@ async function bootTracker(){
   let V;try{V=await import('../vendor/vision_bundle.mjs')}catch(e){bootErr='net';throw e}
   const fs=await V.FilesetResolver.forVisionTasks(new URL('../vendor/wasm',location.href).href);
   const buf=await modelP;if(!buf){bootErr='net';throw new Error('model')}stage=1;
+  const cr=setInterval(()=>{creep=Math.min(14,creep+(14-creep)*.08)},250);
   const base={modelAssetBuffer:buf};
   try{holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'GPU'},runningMode:'VIDEO'})}
   catch(e){try{holistic=await V.HolisticLandmarker.createFromOptions(fs,{baseOptions:{...base,delegate:'CPU'},runningMode:'VIDEO'})}catch(e2){bootErr=navigator.onLine?'unsup':'net';throw e2}}
+  finally{clearInterval(cr)}
 }
 function preload(){if(!trackerP&&!holistic)trackerP=bootTracker().catch(e=>{trackerP=null;throw e});return trackerP||Promise.resolve()}
 async function startRecording(){
-  if(starting)return;starting=true;$('#camOn').disabled=true;
-  try{await openCamera()}finally{starting=false;$('#camOn').disabled=false}
+  if(starting)return;starting=true;
+  try{await openCamera()}finally{starting=false}
 }
+function setRec(state){$('#s-record').dataset.st=state;const rec=state==='rec'||state==='saved'||state==='short';
+  $('#stop').hidden=!rec||!!errKey;$('#skip').hidden=rec||!!errKey;
+  $('#tips').classList.toggle('out',state!=='boot');$('#takes').hidden=state==='boot'}
 async function openCamera(){
-  show('record');renderSentence();hideErr();mode('ready');setChip('hand','gettingReady');
+  show('record');renderSentence();hideErr();setRec('boot');
   if(!S.started){S.started=new Date().toISOString();save()}
   const gen=camGen;
+  /* progress first, before the camera prompt */
+  clearInterval(bootT);setChip('ready','gettingReady',holistic?null:pct());
+  if(!holistic){preload().catch(()=>{});bootT=setInterval(()=>{if(gen!==camGen||holistic||errKey){clearInterval(bootT);return}setChip('ready','gettingReady',pct())},250)}
   try{if(!stream){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});streams.push(s);
       if(gen!==camGen||current!=='record'){s.getTracks().forEach(x=>x.stop());return}stream=s;$('#v').srcObject=s}
-    await $('#v').play().catch(()=>{})}
-  catch(e){if(gen===camGen)camError('camBlocked');return}
+    /* iPhone: play() can stay pending; never let it hold up the rest */
+    await Promise.race([$('#v').play().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])}
+  catch(e){if(gen===camGen){clearInterval(bootT);camError('camBlocked')}return}
   camFails=0;
-  if(!holistic){const pt=setInterval(()=>{if(!holistic)setChip('hand','gettingReady',pct())},300);
-    try{await preload()}catch(e){clearInterval(pt);if(gen===camGen)camError(bootErr==='net'||!navigator.onLine?'noNet':'camUnsupported');return}clearInterval(pt)}
+  if(!holistic){try{await preload()}catch(e){clearInterval(bootT);if(gen===camGen)camError(bootErr==='net'||!navigator.onLine?'noNet':'camUnsupported');return}}
+  clearInterval(bootT);
   if(gen!==camGen||current!=='record')return;
   running=true;arm();requestAnimationFrame(loop);
 }
+/* 1.07: errors replace the sentence and camera with a picture, a title, one line and one button */
+const ERR={camBlocked:['camTitle','camSub','pic'],noNet:['netTitle','netSub','cloud-off'],camUnsupported:['unsupTitle','unsupSub','smartphone'],storageFull:['storageTitle','storageSub','alert']};
+function showErr(k,refresh){const e=ERR[k];$('#errT').textContent=t(e[0]);$('#errS').textContent=t(e[1]);
+  if(!refresh)$('#errPic').innerHTML=e[2]==='pic'?'<img src="img/phone-allow.svg" width="200" height="200" alt="">':`<svg class="i"><use href="#i-${e[2]}"/></svg>`;
+  $('#chipSr').textContent=t(e[0])}
 function camError(k){
-  errOn=true;$('#camErr').hidden=false;$('#camErrT').textContent=t(k);$('#waitPic').hidden=true;$('#fb').hidden=true;
+  errKey=k;$('#s-record').dataset.err='1';$('#recMain').hidden=true;$('#recErr').hidden=false;showErr(k);
   if(k==='camBlocked')camFails++;
-  const unsup=k==='camUnsupported',late=k==='camBlocked'&&camFails>=2;
-  $('#camHelp').hidden=k!=='camBlocked';$('#stillBlocked').hidden=!late;$('#camContact').hidden=!(CONTACT&&late);
-  $('#camRetry').hidden=unsup;$('#copyLink').hidden=!unsup;
-  $('#actReady').hidden=true;$('#actRec').hidden=true;
-  setChip('triangle-alert',{camBlocked:'camOffChip',camUnsupported:'noTrackChip',noNet:'noNetChip',storageFull:'storageChip'}[k]);
+  const unsup=k==='camUnsupported';
+  $('#stillBlocked').hidden=!(k==='camBlocked'&&camFails>=2);
+  $('#camRetry').hidden=unsup;$('#copyLink').hidden=!unsup;$('#skip').hidden=true;$('#stop').hidden=true;
+  renderNet();setTimeout(()=>$('#errT').focus({preventScroll:true}),0);
 }
-function hideErr(){errOn=false;['#camErr','#camHelp','#stillBlocked','#camContact','#camRetry','#copyLink'].forEach(s=>$(s).hidden=true)}
-$('#camRetry').onclick=()=>{const a=retryAction;retryAction=null;$('#camRetry').hidden=true;if(a)a();else startRecording()};
+function hideErr(){errKey=null;delete $('#s-record').dataset.err;$('#recMain').hidden=false;$('#recErr').hidden=true;['#stillBlocked','#camRetry','#copyLink'].forEach(s=>$(s).hidden=true);$('#skip').hidden=false;renderNet()}
+$('#camRetry').onclick=()=>{const a=retryAction;retryAction=null;if(a){hideErr();a()}else{hideErr();startRecording()}};
 $('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast(t('linkCopied'),true)}catch(e){toast(t('linkCopyFail'),false)}};
-function stopCamera(){camGen++;running=false;clearInterval(tick);streams.forEach(s=>s.getTracks().forEach(x=>x.stop()));streams=[];stream=null;const v=$('#v');if(v)v.srcObject=null;$('#waitPic').hidden=true;$('#fb').hidden=true}
+function stopCamera(){camGen++;running=false;clearInterval(tick);clearInterval(bootT);streams.forEach(s=>s.getTracks().forEach(x=>x.stop()));streams=[];stream=null;const v=$('#v');if(v)v.srcObject=null}
 
-/* one take = hands up ... hands down (same rule as training: build_pairs crop) */
+/* one take = hand up ... hand down (same rule as training: build_pairs crop) */
 const FPS=12,STEP=1000/FPS,PRE=3,POST_MS=330,MAXMS=12000,DOWN_MS=600,UP_MS=150,MIN_UP=5,NOPOSE_MS=1500;
-let st='idle',pre=[],take=null,upSince=0,downSince=0,cool=0,tick=0,noPoseSince=0,lastSaved=null,fbT=0;
-function mode(m){const rec=m==='rec',L=lastSaved;
-  $('#redo').hidden=!(m==='ready'&&L);if(L)$('#redoT').textContent=t(L.i!==S.i?'redoPrev':'redoLast');
-  $('#actReady').hidden=m!=='ready'||errOn;$('#actRec').hidden=!rec||errOn;
-  $('#recBack').style.visibility=$('#finishBtn').style.visibility=rec?'hidden':''}
-function feedback(kind){const f=$('#fb');clearTimeout(fbT);f.className='fb '+kind;f.firstElementChild.innerHTML=`<use href="#i-${kind==='ok'?'check':'rotate-ccw'}"/>`;f.hidden=false;fbT=setTimeout(()=>f.hidden=true,kind==='ok'?1200:2500)}
-function arm(){st='wait';pre=[];take=null;upSince=0;downSince=0;noPoseSince=0;cool=performance.now()+400;mode('ready');setChip('hand','raiseHands');renderDots();
-  const w=$('#waitPic');w.hidden=true;void w.offsetWidth;w.hidden=errOn}
+let st='idle',pre=[],take=null,upSince=0,downSince=0,cool=0,tick=0,noPoseSince=0;
+function arm(){st='wait';pre=[];take=null;upSince=0;downSince=0;noPoseSince=0;cool=performance.now()+400;setRec('wait');setChip('wait','raiseHand');renderDots()}
 function loop(ts){
   if(!running)return;requestAnimationFrame(loop);
   const v=$('#v');if(!holistic||v.readyState<2||ts-lastTs<STEP-4)return;lastTs=ts;
@@ -681,10 +685,10 @@ function loop(ts){
   const up=MaakDeep.handUp(f);
   if(st==='wait'){
     /* nobody in view for 1.5 s: say so, instead of asking for hands forever */
-    if(raw){noPoseSince=0;if(chipKey()==='stepBack')setChip('hand','raiseHands')}
-    else{if(!noPoseSince)noPoseSince=ts;else if(ts-noPoseSince>=NOPOSE_MS&&chipKey()!=='stepBack')setChip('person-standing','stepBack')}
+    if(raw){noPoseSince=0;if(chipKey()==='stepBack')setChip('wait','raiseHand')}
+    else{if(!noPoseSince)noPoseSince=ts;else if(ts-noPoseSince>=NOPOSE_MS&&chipKey()!=='stepBack')setChip('step','stepBack')}
     pre.push(f);if(pre.length>PRE)pre.shift();
-    if(up&&ts>cool){if(!upSince)upSince=ts;if(ts-upSince>=UP_MS){st='rec';take={frames:pre.slice(),t0:upSince,ups:0};$('#waitPic').hidden=true;$('#fb').hidden=true;mode('rec');recTimer()}}
+    if(up&&ts>cool){if(!upSince)upSince=ts;if(ts-upSince>=UP_MS){st='rec';take={frames:pre.slice(),t0:upSince,ups:0};setRec('rec');recTimer()}}
     else upSince=0;return}
   if(st==='rec'){
     take.frames.push(f);if(up){take.ups++;downSince=0}else if(!downSince)downSince=ts;
@@ -693,126 +697,126 @@ function loop(ts){
     return}
   if(st==='post'){take.frames.push(f);if(ts>=take.postEnd)endTake()}
 }
-const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return num('00:'+String(s).padStart(2,'0'))};
-function recTimer(){clearInterval(tick);const t0=performance.now();setChip('rec','lowerToStop',mmss(0));tick=setInterval(()=>{if(st!=='rec'&&st!=='post'){clearInterval(tick);return}setChip('rec','lowerToStop',mmss(performance.now()-t0))},250)}
-$('#stop').onclick=()=>{if(take)take.stop=true};
+const mss=ms=>{const s=Math.max(0,Math.round(ms/1000));return num(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))};
+function recTimer(){clearInterval(tick);const t0=performance.now();setChip('rec','lowerToStop',mss(0));tick=setInterval(()=>{if(st!=='rec'&&st!=='post'){clearInterval(tick);return}setChip('rec','lowerToStop',mss(performance.now()-t0))},250)}
+$('#stop').onclick=()=>{if(take&&(st==='rec'||st==='post'))take.stop=true};
 
 function endTake(){
-  st='saving';clearInterval(tick);const tk=take;mode('ready');
-  if(tk.ups<MIN_UP){setChip('rotate-ccw','tooShort');feedback('bad');setTimeout(()=>{if(st==='saving')arm()},1200);return}
+  st='saving';clearInterval(tick);const tk=take;
+  if(tk.ups<MIN_UP){setRec('short');setChip('bad','tooShort');setTimeout(()=>{if(st==='saving')arm()},1500);return}
   const t0=tk.frames[0].t;
   const frames=tk.frames.map(f=>{const o={t:+((f.t-t0)/1000).toFixed(2)};for(const k of ['L','R','F'])if(f[k])o[k]=f[k];if(f.hipY!==undefined)o.hipY=f.hipY;return o});
   saveTake({frames,tooLong:tk.tooLong});
 }
-/* Sent with each take = exactly what the consent sheet lists: dots, sentence + try, the optional answer, page language,
-   consent record, code. No browser, phone or camera details (8 Dec: ua, w, h removed). */
+/* Sent with each take = exactly what "What is sent" lists: dots, sentence + try, the optional answer, page language,
+   consent record, code. No browser, phone or camera details. */
 function saveTake(p){
   const i=S.i,key=KEYS[i];const n=(S.takes[key]||0)+1;const id=cid();
   const meta={consent:S.consent,cap:p.tooLong?'max':'down',lang:LANG,list:SENT_LIST,ar:SENT_AR[i]};if(S.meta.who)meta.who=S.meta.who;
   if(!enqueue({session:S.session,sentence:key,take:n,client_id:id,frames:p.frames,meta})){storageFull(p);return}
-  S.takes[key]=n;save();lastSaved={i,key,id};renderSentence();renderHdrBtns();renderNet();setChip('check','saved');feedback('ok');
-  setTimeout(()=>{if(st!=='saving')return;if(n>=TAKES)go(1,true);else arm()},1200);
+  S.takes[key]=n;save();renderDots();renderNet();setRec('saved');setChip('ok','saved');
+  setTimeout(()=>{if(st!=='saving')return;if(n>=TAKES)go(1);else arm()},1200);
 }
 /* phone storage full while offline: pause, keep the take in memory, send what is queued, then save it */
 function storageFull(p){st='full';heldTake=p;camError('storageFull');
-  retryAction=async()=>{await flush();hideErr();const h=heldTake;heldTake=null;if(h){st='saving';mode('ready');saveTake(h)}else arm()}}
-/* Redo last take: marks the last saved take as void and records that sentence again */
-$('#redo').onclick=()=>{if(!lastSaved||st==='rec'||st==='post')return;const L=lastSaved;
-  if(!enqueue({session:S.session,sentence:L.key,take:20,client_id:cid(),frames:[],meta:{void:L.id}})){storageFull(null);return}
-  lastSaved=null;S.takes[L.key]=Math.max(0,(S.takes[L.key]||0)-1);S.i=L.i;save();renderSentence();arm()};
+  retryAction=async()=>{await flush();const h=heldTake;heldTake=null;if(h){st='saving';saveTake(h)}else arm()}}
 
 /* ---------- sentences ---------- */
-function renderDots(){const n=S.takes[KEYS[S.i]]||0;$$('.dots span').forEach((d,i)=>d.classList.toggle('on',i<n));
-  const c=$('#takeCap');if(c){c.textContent=t('takeOf',num(Math.min(n+1,TAKES)));c.hidden=n>=TAKES}}
-function picHtml(i,cls){const p=SENT_PIC[i];if(!p)return '';if(p.startsWith('i:'))return `<span class="${cls}"><svg class="i"><use href="#i-${p.slice(2)}"/></svg></span>`;return `<img src="${picSrc(p)}" alt="">`}
+function renderDots(){const n=S.takes[KEYS[S.i]]||0;$$('#takes .td').forEach((d,i)=>d.classList.toggle('on',i<n));
+  $('#takeCap').textContent=t('takeOf',num(Math.min(n+1,TAKES)))}
 function renderSentence(){
   if(!$('#sentence'))return;
   $('#sentence').textContent=(LANG==='ar'?SENT_AR:SENT_EN)[S.i];
-  $('#pos').textContent=t('sentenceN',num(S.i+1));
-  if(typeof syncSignChips==='function')syncSignChips();
-  {const th=$('#sentence').parentElement.querySelector('.th'),pic=SENT_PIC[S.i];if(th){th.hidden=!pic;const im=th.querySelector('img'),ic=th.querySelector('.thi');
-    const isI=!!pic&&pic.startsWith('i:');im.hidden=!pic||isI;ic.toggleAttribute('hidden',!isI);if(isI)ic.innerHTML=`<use href="#i-${pic.slice(2)}"/>`;else if(pic)im.src=picSrc(pic)}}
-  const dn=doneN();$('#count').textContent=num(dn)+' / '+num(N);$('#count').setAttribute('aria-label',t('doneOf',num(dn),num(N)));
-  $('#barFill').style.width=(100*dn/N)+'%';
-  $('#prev').hidden=S.i===0;renderDots();
-  if(lastSaved&&!$('#redo').hidden)$('#redoT').textContent=t(lastSaved.i!==S.i?'redoPrev':'redoLast');
+  const p=SENT_PIC[S.i],pc=$('#sentPic');pc.hidden=!p;
+  pc.innerHTML=!p?'':p.startsWith('i:')?`<svg class="i"><use href="#i-${p.slice(2)}"/></svg>`:`<img src="${picSrc(p)}" alt="">`;
+  $('#count').textContent=t('sentenceOf',num(S.i+1),num(N));
+  $('#barFill').style.width=(100*(S.i+1)/N)+'%';
+  renderDots();syncSigns();
 }
-/* auto=true: moved on after the 3rd take (Redo then offers "Redo previous sentence"); Previous/Skip clear Redo */
-function go(step,auto){const j=S.i+step;if(j<0)return;if(!auto)lastSaved=null;if(j>=N){finish();return}S.i=j;save();renderSentence();if(running)arm();else mode('ready')}
-$('#prev').onclick=()=>go(-1);
+function go(step){const j=S.i+step;if(j<0)return;if(j>=N){finish();return}S.i=j;save();renderSentence();if(running)arm()}
 $('#skip').onclick=()=>go(1);
 $('#finishBtn').onclick=finish;
-$('#recBack').onclick=()=>goBack('camera');
 
-/* ---------- thank you ---------- */
+/* ---------- 1.08 thanks ---------- */
 async function finish(){
-  stopCamera();st='idle';lastSaved=null;show('thanks');renderThanks();
+  stopCamera();st='idle';show('thanks');renderThanks();
   $('#pending').hidden=true;$('#retry').hidden=true;$('#sending').hidden=!mineQ().length;
   const left=await flush();renderPending(left);
 }
-function renderThanks(){if(!$('#thxTitle'))return;renderHdrBtns();const n=recorded(),none=n===0&&!mineQ().length;
-  $('#thxTitle').textContent=t(none?'nothingYet':'thankYou');$('#thxSum').hidden=none;$('#thxSum').textContent=t('signedN',num(n));
-  $('#thxCard').hidden=none;$('#thxCode').textContent=fmtCode(S.session);$('#thxBackCam').hidden=!none;
-  $('#done').className='btn '+(none?'s':'p stick')}
+function renderThanks(){if(!$('#thxTitle'))return;const n=recorded(),none=n===0&&!mineQ().length;
+  $('#thxTitle').textContent=t(none?'nothingYet':'thankYou');$('#thxSum').hidden=none;setLines($('#thxSum'),t('signedN',num(n))+'\n'+t('learnsEvery'));
+  $('#thxCard').hidden=none;$('#thxCode').textContent=fmtCode(S.session);
+  $('#thxFoot').hidden=none;$('#thxFootNone').hidden=!none;$('#thxMore').hidden=allDone();
+  $('#wa').hidden=none;$('#waRow').hidden=!!S.wa;$('#waOk').hidden=!S.wa;$('#waL').hidden=!!S.wa}
 function renderPending(left){$('#sending').hidden=true;$('#pending').hidden=!left;$('#retry').hidden=!left;if(left)$('#pendingT').textContent=t('notSent',num(left))}
 $('#retry').onclick=async()=>{if(flushP)return;$('#sending').hidden=false;$('#pending').hidden=true;renderPending(await flush())};
 async function copyCode(code,el){try{await navigator.clipboard.writeText(fmtCode(code));toast(t('copied'),true)}
   catch(e){if(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}toast(t('copyFail'),false)}}
 $('#thxCopy').onclick=()=>copyCode(S.session,$('#thxCode'));
-$('#done').onclick=()=>{show('welcome');applyLang()};
-$('#thxBackCam').onclick=()=>show('camera');
+$('#done').onclick=()=>{show('finished');renderFinished()};
+$('#thxMore').onclick=()=>{S.i=firstOpen();save();startRecording()};
+$('#thxBackCam').onclick=()=>startRecording();
+/* Optional WhatsApp for early access: sent only when the person taps Send, as one extra row of this session
+   (sentence 's00', no dots), so deleting the recordings deletes the number too. */
+$('#waSend').onclick=()=>{const raw=$('#waIn').value.trim(),d=raw.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s\-().]/g,'');
+  const ok=/^\+?\d{8,15}$/.test(d);$('#waErr').hidden=ok;$('#waRow').classList.toggle('err',!ok);if(!ok){$('#waIn').focus();return}
+  if(!enqueue({session:S.session,sentence:'s00',take:1,client_id:cid(),frames:[],meta:{kind:'whatsapp',wa:d,lang:LANG}})){toast(t('storageTitle'),false);return}
+  S.wa=true;save();renderThanks()};
+$('#waIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#waSend').click()}};
+$('#waIn').oninput=()=>{$('#waErr').hidden=true;$('#waRow').classList.remove('err')};
 
-/* ---------- my recordings + delete (codes kept on this phone) ---------- */
+/* ---------- 1.09 finished ---------- */
+function renderFinished(){if(!$('#finS'))return;setLines($('#finS'),t(mineQ().length?'pendingSub':'allSetSub'))}
+$('#finSess').onclick=openSessions;
+
+/* ---------- 1.10 my recordings + delete (codes kept on this phone) ---------- */
 function renderSessions(){
-  if(!$('#sessCard'))return;renderHdrBtns();
-  const q=mineQ(),has=recorded()>0||q.length>0,old=oldList();
-  $('#sessCard').hidden=!has;$('#sessEmpty').hidden=has||old.length>0;$('#more').hidden=allDone();
+  if(!$('#sessCur'))return;
+  const q=mineQ().filter(x=>x.sentence!=='s00'),has=recorded()>0||q.length>0,old=oldList();
+  $('#sessCur').hidden=!has;$('#askDelete').hidden=!has;$('#sessEmpty').hidden=has||old.length>0;$('#more').hidden=allDone();
   if(has){
     const d=S.started?new Date(S.started):new Date();const today=new Date().toDateString()===d.toDateString();
-    $('#sessDate').textContent=(today?t('today')+' · ':'')+d.toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'});
-    $('#sessCount').textContent=t('sentences',num(recorded()));
+    $('#sessDate').textContent=today?t('today'):d.toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'});
     $('#sessCode').textContent=fmtCode(S.session);
-    /* status tags: Sent = on the server; Waiting / Sending = queued on this phone; Not sent = the last try failed */
+    /* Sent = on the server; Waiting / Sending = queued on this phone; Not sent = the last try failed */
     const qk=new Set(q.map(x=>x.sentence)),fail=!!S.lastFail&&q.length>0&&!flushP;
     const lab=k=>t(k==='ok'?'tagSent':k==='bad'?'tagFail':flushP?'tagSending':'tagWait');
-    const sk=q.length?(fail?'bad':'wait'):'ok';$('#sessTag').className='tag '+sk;$('#sessTag').textContent=lab(sk);$('#sessRetry').hidden=!q.length||!!flushP;
-    $('#sessRows').innerHTML=KEYS.map((k,i)=>[k,i]).filter(([k])=>(S.takes[k]||0)>0||qk.has(k)).map(([k,i])=>{const st=qk.has(k)?(fail?'bad':'wait'):'ok';
-      return `<div class="srow">${picHtml(i,'nopic')||'<span class="nopic"><svg class="i"><use href="#i-hand"/></svg></span>'}<div class="sx"><div class="st1">${(LANG==='ar'?SENT_AR:SENT_EN)[i]}</div><div class="small">${t('takesN',num(Math.min(S.takes[k]||0,3)))}</div></div><span class="tag ${st}">${lab(st)}</span></div>`}).join('');
+    $('#sessSum').textContent=t('sentences',num(recorded()))+' · '+(q.length?(fail?t('tagFail'):t('nWaiting',num(qk.size))):t('allSent'));
+    $('#sessRetry').hidden=!q.length||!!flushP;
+    $('#sessRows').innerHTML=KEYS.map((k,i)=>[k,i]).filter(([k])=>(S.takes[k]||0)>0||qk.has(k)).map(([k,i])=>{const s=qk.has(k)?(fail?'bad':'wait'):'ok';
+      const ic=s==='ok'?'check':s==='bad'?'cloud-off':'clock';
+      return `<div class="row"><span class="tl ${s}"><svg class="i"><use href="#i-${ic}"/></svg></span><span class="tx">${(LANG==='ar'?SENT_AR:SENT_EN)[i]}<span class="sub">${t('takesTag',num(Math.min(S.takes[k]||0,3)),lab(s))}</span></span></div>`}).join('');
   }
   $('#oldWrap').hidden=!old.length;
   $('#oldList').innerHTML=old.map((o,j)=>{const d=o.started?new Date(o.started):null;
-    return `<div class="card"><div class="small">${d?d.toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'})+' · ':''}${t('sentences',num(o.n||0))}</div>
-      <div class="top"><div style="flex:1"><div class="cap">${t('code')}</div><div class="code" id="oc${j}">${fmtCode(o.session)}</div></div><button class="copy" data-oc="${j}"><svg class="i"><use href="#i-copy"/></svg><span>${t('copy')}</span></button></div>
-      <button class="del" data-od="${j}"><svg class="i"><use href="#i-trash-2"/></svg><span>${t('deleteSession')}</span></button></div>`}).join('');
+    return `<div class="row"><span class="tl"><svg class="i"><use href="#i-key"/></svg></span><span class="tx"><span class="code-i" id="oc${j}">${fmtCode(o.session)}</span><span class="sub">${d?d.toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'})+' · ':''}${t('sentences',num(o.n||0))}</span></span>
+      <button class="circ" data-oc="${j}" aria-label="${t('copy')}"><svg class="i"><use href="#i-copy"/></svg></button><button class="circ" data-od="${j}" aria-label="${t('deleteSession')}" style="color:var(--error)"><svg class="i"><use href="#i-trash"/></svg></button></div>`}).join('');
   $$('[data-oc]').forEach(b=>b.onclick=()=>copyCode(old[+b.dataset.oc].session,$('#oc'+b.dataset.oc)));
   $$('[data-od]').forEach(b=>b.onclick=()=>{const o=old[+b.dataset.od];delTarget={session:o.session,n:o.n||0};setDelSheet(true)});
 }
 $('#sessBack').onclick=()=>goBack(sessFrom==='sessions'?'welcome':sessFrom);
 $('#sessRetry').onclick=()=>{if(!flushP)flush()};
-$('#copy').onclick=()=>copyCode(S.session,$('#sessCode'));
-$('#more').onclick=()=>{preload().catch(()=>{});S.i=firstOpen();save();show(S.consent?'camera':'consent')};
+$('#sessCodeRow').onclick=()=>copyCode(S.session,$('#sessCode'));
+$('#more').onclick=()=>{preload().catch(()=>{});S.i=firstOpen();save();if(S.consent)startRecording();else show('consent')};
 let delTarget=null;
-function renderDelSheet(){const tg=delTarget||{session:S.session,n:recorded()};$('#sheetQ').textContent=t('deleteQ',num(tg.n))}
+function renderDelSheet(){const tg=delTarget||{session:S.session,n:recorded()};$('#sheetT').textContent=t('deleteQ',num(tg.n))}
 function setDelSheet(open,fromPop){
   if(open&&!delTarget)delTarget={session:S.session,n:recorded()};
   $('#dim').hidden=!open;$('#sheet').hidden=!open;$('#delErr').hidden=true;$('#delContact').hidden=true;
   if(open){renderDelSheet();modalOpen($('#sheet'),$('#sheetT'));history.pushState({s:current,sheet:1,prev:current},'')}
   else{delTarget=null;modalClose();if(!fromPop&&history.state&&history.state.sheet)history.back()}
 }
-const openSheet=o=>setDelSheet(o);
 $('#askDelete').onclick=()=>{delTarget={session:S.session,n:recorded()};setDelSheet(true)};
 $('#keep').onclick=()=>setDelSheet(false);$('#dim').onclick=()=>setDelSheet(false);
-/* Delete. try_delete_own(p_session, p_key) is in supabase/migrations/20261209090000_try_delete_own.sql (not applied yet):
-   p_key is the client_id of one take of this session that reached the server, kept on this phone only. Until that file is
-   applied the server answers 404 and the page uses try_delete_session(p_session) from
-   20261208120000_maak_training_tables_guard.sql (applied). Both return the number of takes deleted; -1 or 404 = this phone
-   can't delete them, and the sheet says nothing was deleted and to give the code to the helper. A session that never sent
-   a take has nothing on the server, so it is deleted from this phone only. */
+/* Delete (unchanged from PR #36). try_delete_own(p_session, p_key): p_key is the client_id of one take of this session
+   that reached the server, kept on this phone only. If the server answers 404 the page uses try_delete_session(p_session).
+   Both return the number of rows deleted; -1 or 404 = this phone can't delete them, and the sheet says nothing was deleted.
+   A session that never sent a take has nothing on the server, so it is deleted from this phone only. */
 $('#doDelete').onclick=async()=>{
   const b=$('#doDelete'),tg=delTarget||{session:S.session,n:recorded()};if(b.dataset.busy)return;b.dataset.busy='1';b.setAttribute('aria-busy','true');$('#delErr').hidden=true;$('#delContact').hidden=true;
   deleting.add(tg.session);if(flushP)await flushP.catch(()=>{});
   const cur=tg.session===S.session,old=cur?null:oldList().find(o=>o.session===tg.session)||{};
-  const key=cur?S.key:old.key,local=!key&&(cur?!(S.sent>0):old.sent===0);
+  const key=cur?S.key:old.key,local=!key&&(cur?!(S.sent>0):old.sent===0)&&!(cur&&S.wa&&!queue().some(x=>x.session===tg.session&&x.sentence==='s00'));
   const rpc=(fn,body)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   let res='fail';
   if(local)res='ok';
@@ -822,7 +826,7 @@ $('#doDelete').onclick=async()=>{
     if(r.ok){const n=await r.json().catch(()=>null);res=n===-1?'notready':'ok'}else res=r.status===404?'notready':'fail'}catch(e){res='offline'}
   delete b.dataset.busy;b.removeAttribute('aria-busy');
   if(res!=='ok'){deleting.delete(tg.session);$('#delErrT').textContent=t(res==='offline'?'delOffline':res==='notready'?'delNotReady':'delFailed');
-    $('#delErr').firstElementChild.innerHTML=`<use href="#i-${res==='offline'?'cloud-off':'triangle-alert'}"/>`;$('#delErr').hidden=false;$('#delContact').hidden=!(CONTACT&&res==='notready');return}
+    $('#delErr').firstElementChild.innerHTML=`<use href="#i-${res==='offline'?'cloud-off':'alert'}"/>`;$('#delErr').hidden=false;$('#delContact').hidden=!(CONTACT&&res==='notready');return}
   store.set('maak_try_q',queue().filter(it=>it.session!==tg.session));deleting.delete(tg.session);
   if(tg.session===S.session){S=fresh();save();resetConsentUI()}else store.set('maak_try_old',oldList().filter(o=>o.session!==tg.session));
   setDelSheet(false);renderSessions();applyLang();toast(t('sessionDeleted'),true);
