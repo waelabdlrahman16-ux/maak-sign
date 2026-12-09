@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maak test results</title>
-<meta name="description" content="How Maak Sign performs, measured: sign reading on signers it never saw, agent time and cost, failures found and fixed, and what is not tested yet.">
+<meta name="description" content="How Maak performs, measured: single-word sign reading on signers it never saw, whole sentences, agent time and cost, failures found and fixed, and what is not tested yet.">
 <link rel="icon" href="../icons/maak-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,10 +19,12 @@ p{margin:0 0 12px;max-width:68ch}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .top{background:var(--band);color:#fff}.top p{color:#c9d3ee}
 .kicker{font-size:14px;color:#c9d3ee;margin-bottom:14px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:32px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:32px}
 .kpi{background:rgba(255,255,255,.07);border-radius:14px;padding:18px}
 .kpi b{display:block;font:700 clamp(30px,3.6vw,44px)/1 'Red Hat Display',sans-serif;color:#fff;white-space:nowrap}.kpi.bad b{color:#ff4d8d}
 .kpi span{display:block;margin-top:8px;font-size:14px;color:#dbe2f5}
+.scope{display:inline-block;margin-top:18px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600}
+footer.band{padding-block:24px}footer p{margin:0;font-size:14px;color:var(--soft)}footer a{display:inline-block;padding-block:6px}
 .bars{display:grid;gap:28px;margin-top:20px}
 .bar{display:flex;height:44px;border-radius:10px;overflow:hidden;background:var(--panel)}
 .bar i{display:block;height:100%}
@@ -42,7 +44,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 ul{margin:0;padding-left:20px}li{margin-bottom:6px}
 .note{font-size:14px;color:var(--soft)}
 a{color:inherit;text-underline-offset:3px}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar i{animation:grow .8s ease-out both}@keyframes grow{from{transform:scaleX(0);transform-origin:left}}}
@@ -51,29 +53,31 @@ a{color:inherit;text-underline-offset:3px}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-<p class="kicker">Maak Sign · test results · updated 4 Dec 2026</p>
-<h1>95% right on signers it never saw. About 1 in 100 wrong.</h1>
-<p style="margin-top:16px">Maak shows the right sign (said, or among 3 choices) for 95% of clips from 5 signers held out of training, and states a wrong one about 1 time in 100. Whole signed sentences from new signers still fail, and no deaf person has used Maak yet: both are listed at the end.</p>
+<p class="kicker">Maak · test results · updated 8 Dec 2026</p>
+<h1>Single signs: Maak named the right sign for 194 of 303 clips (64%) from 5 signers it never saw.</h1>
+<p style="margin-top:16px">With 3 choices shown, the right sign was on screen for 288 of 303 (95%). It stated a wrong sign for 4 of 303; the threshold for stating a sign was chosen on these same 5 signers, and when it is chosen fairly on the other signers, about 2 in 100 are stated wrong (7 of 303). The 303 clips cover 7 everyday signs, not all 108 counter phrases. These are isolated single words from the Kaggle "ArSL for Words" set, not sentences and not translation. Whole signed sentences from new signers still mostly fail, and no deaf person has used Maak yet: both are listed below.</p>
+<p class="scope">Tested: 7 everyday signs, isolated · Not claimed: sentences, translation · Not measured: low light, left-handed signers, slow phones</p>
 <div class="kpis">
-<div class="kpi"><b>95%</b><span>right sign on screen: 287 of 303 clips, 5 unseen signers</span></div>
-<div class="kpi bad"><b>1.3%</b><span>wrong sign stated: 4 of 303 clips</span></div>
-<div class="kpi"><b>1 in 3</b><span>signs need one tap from the customer (105 of 303 asked)</span></div>
-<div class="kpi"><b>4–8 s</b><span>to plan a visit (10 live runs, 4 Dec)</span></div>
-<div class="kpi"><b>$0.017</b><span>AI cost per visit; $0.033 with one paper photo</span></div>
+<div class="kpi"><b>64%</b><span>named the right sign: 194 of 303 single-word clips, 5 unseen signers</span></div>
+<div class="kpi"><b>95%</b><span>right sign on screen when 3 choices are shown: 288 of 303</span></div>
+<div class="kpi bad"><b>2.3%</b><span>stated a wrong sign with a fairly chosen threshold: 7 of 303 (4 of 303 with the threshold tuned on these signers)</span></div>
+<div class="kpi"><b>9 of 49</b><span>whole sentences from other signers: right one on screen</span></div>
 </div>
 </div></header>
 
 <section class="band"><div class="wrap">
 <h2>Single signs work on new people; whole sentences don't yet</h2>
 <p>Maak states a sign only when it is at least 95% sure and well ahead of the next choice. Otherwise it asks «Did you mean?» with 3 choices and "None of these". When only one hand is seen, it always asks.</p>
+<p>What the single-sign test covers: the 15 words of the Kaggle set (need, help, where, sorry, fine, how are you, what's your name, thanks, hospital, club, father, mother, learn, love, school). Maak's reader knows 108 phrases; the other 93 are not tested on new signers yet. Six of the tested words (father, mother, school, club, love, learn) are not counter words; they are still in the shipped reader.</p>
 <div class="bars" id="bars"></div>
 <p class="note" style="margin-top:14px">Ordinary signing with no counter phrase in it (216 clips of TV sign interpretation): <b>0</b> were turned into a phrase.</p>
-<p class="note" style="margin-top:14px">Model: Maak's own transformer, pretrained on 35 hours of Egyptian TV sign interpretation, then trained on about 100 counter words (108 phrases). It runs on the phone (3.7 MB); video never leaves it. Test clips: Kaggle "ArSL for Words" (CC0, Egyptian signers), 5 signers held out, duplicate phrases merged. Live on maaksign.com since 1 Dec 2026.</p>
+<p class="note" style="margin-top:14px">Model: Maak's own transformer, first pretrained on about 35 hours of Egyptian TV news with sign interpretation (taken from online video), then trained on about 100 counter words (108 phrases). It runs on the phone (3.7 MB); sign video never leaves it. Test clips: Kaggle "ArSL for Words" (CC0, Egyptian signers), 5 signers held out of training, duplicate phrases merged. Exported 1 Dec 2026.</p>
 </div></section>
 
 <section class="band" style="background:var(--panel)"><div class="wrap">
 <h2>The agent: time and cost, measured on the live site</h2>
 <p>Each number comes from the token counts the live server returns, at official Claude prices (Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50 per million tokens in / out).</p>
+<p class="note">These runs measured the earlier bank-visit flow (27 Nov to 4 Dec). They have not been re-measured on the current app (national ID errand), which makes more model calls per step, so its time and cost may be higher.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Test</th><th>Runs</th><th>Result</th><th>Date</th></tr></thead>
 <tbody id="agent"></tbody>
@@ -90,22 +94,26 @@ a{color:inherit;text-underline-offset:3px}
 <div class="card"><h3>Not tested yet</h3><ul style="margin-top:10px">
 <li><b>No deaf person has used Maak yet.</b> First sessions with a deaf-rights foundation in Egypt are planned for mid-December.</li>
 <li>Whole signed sentences from new signers: fix is recording each counter phrase from 10–15 Egyptian signers.</li>
-<li>Most bank phrases come from 1–2 signers, so they are not proven on new people.</li>
+<li>Most counter phrases come from 1–2 signers, so they are not proven on new people (93 of the 108 phrases are outside the single-word test).</li>
+<li>Translation (turning free signing into a full sentence) is not claimed.</li>
 <li>The sign reader and the staff's spoken replies on a real phone (checklist ready).</li>
 </ul></div>
 <div class="card"><h3>How to check this yourself</h3><ul style="margin-top:10px">
-<li>Try the agent: <a href="https://maaksign.com/agent/">maaksign.com/agent</a> (staff screen: <a href="https://maaksign.com/staff">maaksign.com/staff</a>).</li>
+<li>Try Maak: <a href="https://maaksign.com/">maaksign.com</a>.</li>
 <li>Code and credits: <a href="https://github.com/waelabdlrahman16-ux/maak-sign">github.com/waelabdlrahman16-ux/maak-sign</a>.</li>
 <li>The papers used for the photo tests were samples made for testing, not real documents.</li>
+<li>What Maak sends and keeps: <a href="../privacy.html">Privacy</a>.</li>
 </ul></div>
 </div>
 </div></section>
+
+<footer class="band"><div class="wrap"><p>Maak · <a href="https://maaksign.com/">maaksign.com</a> · <a href="../privacy.html">Privacy</a> · <a href="https://github.com/waelabdlrahman16-ux/maak-sign">Code</a></p></div></footer>
 
 <script>
 {
 const names=['stated, right','asked, right one in the 3 choices','asked, right one not among them','stated wrong'];
 const sets=[
- {t:'Single signs, 5 unseen signers',n:303,s:'287 of 303 on screen (95%)',p:[['s-ok',194],['s-ch',93],['s-miss',12],['s-bad',4]]},
+ {t:'Single words (isolated), 5 unseen signers',n:303,s:'194 named right (64%) · 288 on screen with 3 choices (95%)',p:[['s-ok',194],['s-ch',94],['s-miss',11],['s-bad',4]]},
  {t:'Whole counter sentences, other signers',n:49,s:'9 of 49 on screen',p:[['s-ok',1],['s-ch',8],['s-miss',38],['s-bad',2]]}
 ];
 document.getElementById('bars').innerHTML=sets.map(b=>`<div><div class="bar-h"><h3>${b.t}</h3><small>${b.s} · ${b.n} clips</small></div><div class="bar" role="img" aria-label="${b.t}: ${b.p.map(x=>x[1]).join(', ')}">${b.p.map(([c,v])=>`<i class="${c}" style="width:${(v/b.n*100).toFixed(2)}%;min-width:${v?8:0}px" title="${v}"></i>`).join('')}</div><p class="counts">${b.p.map(([c,v],k)=>`<span class="${c==='s-bad'?'wrong':''}"><em class="${c}"></em>${v} ${names[k]}</span>`).join('')}</p></div>`).join('');

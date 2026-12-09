@@ -1,13 +1,43 @@
 // Maak case copy. The phone encrypts the customer's open cases with a key made from a code only
 // the customer holds (AES-GCM, PBKDF2). This function only stores and returns the locked bytes:
-// it never sees the code, the key or anything readable. Copies older than 180 days are deleted.
+// it never sees the code, the key or anything readable. Copies older than 180 days are deleted (on each save, and
+// nightly by the maak-case-prune job in migration 20261208120000).
 // v2: only the Maak website may call (no Origin = refused); saves are capped per caller and in total per Cairo day.
+// v3 (8 Dec, not deployed): caller address and allowed origins use the same code as maak-agent/guard.ts.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const PUT_PER_CALLER = 30;
 const PUT_TOTAL = 300;
 
-const ALLOWED = ["https://maaksign.com", "https://www.maaksign.com", "https://waelabdlrahman16-ux.github.io", "http://localhost:8790"];
+// v34: same code as maak-agent/guard.ts (tests/guard_test.ts checks the copies match)
+// BEGIN callerAddress
+/**
+ * The caller's address for rate limits. Never the first X-Forwarded-For entry: a client can write it.
+ * Order: cf-connecting-ip (set by the platform's Cloudflare edge), then the LAST X-Forwarded-For entry
+ * (the one the platform's own proxy appends), else "unknown". IPv6 is cut to its /64 so one home network
+ * can't rotate addresses to get fresh buckets.
+ */
+function callerAddress(req: Request): string {
+  const cf = (req.headers.get("cf-connecting-ip") || "").trim();
+  const xff = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const ip = cf || xff[xff.length - 1] || "unknown";
+  if (ip.includes(":")) {
+    const parts = ip.split("%")[0].split(":");
+    const gap = parts.indexOf("");
+    const full = gap === -1 ? parts : [...parts.slice(0, gap), ...Array(8 - parts.filter(Boolean).length).fill("0"), ...parts.slice(gap).filter(Boolean)];
+    return full.slice(0, 4).map((h) => (h || "0").toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+  }
+  return ip;
+}
+// END callerAddress
+// BEGIN originAllowed
+/** Production origins only; localhost and the github.io preview are allowed only when MAAK_ALLOW_DEV_ORIGINS=1. */
+function allowedOrigins(env: (k: string) => string | undefined): string[] {
+  const prod = ["https://maaksign.com", "https://www.maaksign.com"];
+  return env("MAAK_ALLOW_DEV_ORIGINS") === "1" ? [...prod, "https://waelabdlrahman16-ux.github.io", "http://localhost:8790"] : prod;
+}
+// END originAllowed
+const ALLOWED = allowedOrigins((k) => Deno.env.get(k));
 const cors = (o: string | null) => ({
   "Access-Control-Allow-Origin": o && ALLOWED.includes(o) ? o : ALLOWED[0],
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -19,7 +49,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 
 // Daily limits. The caller's address is hashed with a server secret; the raw address is never stored.
 async function underLimit(req: Request, bucket: string, perCaller: number, total: number): Promise<boolean> {
-  const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown").trim();
+  const ip = callerAddress(req);
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!.slice(-24) + "|" + ip));
   const who = btoa(String.fromCharCode(...new Uint8Array(d))).replace(/[^A-Za-z0-9]/g, "").slice(0, 22);
   const hit = async (key: string, limit: number) => {
