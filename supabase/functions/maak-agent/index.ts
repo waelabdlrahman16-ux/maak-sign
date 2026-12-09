@@ -1192,7 +1192,8 @@ async function nextStep(req: Request, key: string, p: any, h: Record<string, str
   const now = st.kind === "reply" ? turnText(pack, { who: "staff", id: st.id })
     : st.kind === "steps" ? st.ids.map((x: string) => turnText(pack, { who: "staff", id: x })).join(" · ")
     : st.kind === "text" ? String(st.text_ar) : "";
-  const turns = (p.turns as any[]).map((t) => ({ who: t.who, text: turnText(pack, t) })).filter((t) => t.text);
+  // an earlier staff turn that carried an instruction for Maak is left out (it was answered with "rephrase" then)
+  const turns = (p.turns as any[]).map((t) => ({ who: t.who, text: turnText(pack, t) })).filter((t) => t.text && !(t.who === "staff" && injected(t.text)));
   const evidence = [now, ...turns.filter((t) => t.who === "staff").map((t) => t.text)].join(" \n ");
   const asked = ASKS_INTERPRETER.test(evidence) || (p.turns as any[]).some((t) => t.who === "customer" && t.id === "sp_sign_q");
   const n: NextIn = { ctx, pack, have: new Set(have), evidence, asked, rephrase: p.rephrase_count };
@@ -1219,7 +1220,7 @@ async function nextStep(req: Request, key: string, p: any, h: Record<string, str
   };
 
   // 1. an instruction for Maak hidden in the staff's words: no model call, nothing shown to her, the staff are asked again
-  if (injected(now) || turns.some((t) => t.who === "staff" && injected(t.text))) {
+  if (injected(now)) {
     LOG.push({ state: "unsure", title_en: "The answer had an instruction for Maak: ignored", title_ar: "الرد كان فيه أوامر لمعاك: اتجاهلت", source: null, topic_icon: "help" });
     return done({ kind: "rephrase" }, "blocked");
   }
