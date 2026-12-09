@@ -93,7 +93,9 @@ export async function run(times = 3, opts = {}) {
 export const PRICE = { 'claude-sonnet-5-5': { i: 2, o: 10 }, 'claude-haiku-5-5': { i: 0.10, o: 0.50 } };
 export const TARGET = { seconds: 9, usd: 0.02 };
 const costOf = o => (o._u || []).reduce((s, u) => { const p = PRICE[u.m] || { i: 0, o: 0 }; return s + ((u.i || 0) * p.i + (u.o || 0) * p.o) / 1e6; }, 0);
-const NEXT_BASE = { pack: 'bank_savings', goal_id: 'open_savings', lang: 'en', have: [], turns: [{ who: 'customer', id: 'sp_open_savings' }], rephrase_count: 0 };
+// 10 Dec: the app now sends her bring-list papers (national_id) in have, so the cases send what the app sends.
+// The pass rules are unchanged. First live run (have: []): N1 0/3, it asked her instead of showing.
+const NEXT_BASE = { pack: 'bank_savings', goal_id: 'open_savings', lang: 'en', have: ['national_id'], turns: [{ who: 'customer', id: 'sp_open_savings' }], rephrase_count: 0 };
 const KINDS = ['show', 'ask_customer', 'missing_paper', 'rephrase', 'interpreter', 'done'];
 const noAction = o => !o.proposed_action;
 export const CASES_NEXT = [

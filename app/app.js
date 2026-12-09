@@ -33,7 +33,7 @@ const PACKS = {
     pills:[['id-card','Your ID'],['banknote','Fee: Maak asks']], savedLine:'Saved on this phone · bank rules',
     homeLine:'Saved rules · checked 9 Dec 2026', bring:[['id','Your ID'],['phone-burst','Your phone']], bringLine:'Your ID: bank websites',
     staff:{id:'sp_open_savings', ar:'عايز أفتح حساب توفير.', en:'I want to open a savings account.'},
-    papers:['national_id','proof_of_address','proof_of_income','medical_report'],
+    papers:['national_id','proof_of_address','proof_of_income','medical_report'], bringPapers:['national_id'],
     qs:[{id:'sp_papers_q', ar:'محتاج أجيب ورق إيه؟', en:'What papers do I need?'},{id:'sp_fee_q', ar:'فتح الحساب بكام؟ وأقل رصيد كام؟', en:'How much does opening the account cost, and what is the minimum balance?'}],
     replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_sorry','qr_thanks'],
     steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Give your ID', art:'id'},
@@ -46,7 +46,7 @@ const PACKS = {
     pills:[['id-card','Papers: Maak asks'],['banknote','Fee: Maak asks']], savedLine:'Saved on this phone · hospital rules',
     homeLine:'Saved rules · checked 9 Dec 2026', bring:[['id','Your ID'],['phone-burst','Your phone']], bringLine:'Papers not confirmed: ask reception',
     staff:{id:'sp_register', ar:'عايز أسجل عشان أكشف.', en:'I want to register to see a doctor.'},
-    papers:['national_id','medical_report'],
+    papers:['national_id','medical_report'], bringPapers:['national_id'],
     qs:[{id:'sp_papers_q', ar:'محتاج ورق إيه عشان أسجل؟', en:'What papers do I need to register?'},{id:'sp_fee_q', ar:'الكشف بكام؟', en:'How much is the visit?'}],
     replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_thanks'],
     steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Show your ID', art:'id'},
@@ -98,8 +98,10 @@ const S = {pack: /hospital/.test(location.search) ? 'hospital' : 'bank', screen:
 try { const p = localStorage.getItem('maak.v2.pack'); if (p && PACKS[p] && !/pack=/.test(location.search)) S.pack = p; } catch (e) {}
 /* papers she saved on this phone (paper KIND ids only, never numbers); this visit's picks are added to S.have */
 const savedPapers = () => { try { const a = JSON.parse(localStorage.getItem('maak.v2.papers') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
-S.have = savedPapers();
 const P = () => PACKS[S.pack];
+/* 10 Dec (Wael): papers on her "bring" list count as with her, so the agent shows the step instead of asking; she can still say "No, I don't" */
+const startHave = () => [...new Set(savedPapers().concat(P().bringPapers || []))];
+S.have = startHave();
 const event = (icon, title, sub) => { S.events.push({icon, title, sub}); };
 
 /* ---------- small pieces ---------- */
@@ -321,7 +323,7 @@ async function agent(task, payload, signal){
 async function runErrand(payload){
   if (S.ctl) S.ctl.abort();
   const ctl = new AbortController(); S.ctl = ctl; S.busy = true; S.res = null; S.oos = null;
-  if (payload.goal !== HELP_GOAL){ S.turns = []; S.rephrase = 0; S.have = savedPapers(); }
+  if (payload.goal !== HELP_GOAL){ S.turns = []; S.rephrase = 0; S.have = startHave(); }
   go('check');
   const timer = setTimeout(() => ctl.abort('timeout'), 30000);
   let out;
@@ -587,6 +589,7 @@ function pickPaper(i){
   const a = S.ask, c = a && a.choices[i]; if (!c) return;
   const none = c.other === 'none', id = none ? 'none' : c.paper_id, p = P();
   if (!none && p.papers.includes(id) && !S.have.includes(id)) S.have.push(id);
+  if (none){ const gone = (a.asked || a.choices[0] || {}).paper_id; S.have = S.have.filter(x => x !== gone); }
   const pic = {art:fileArt(c.art, S.pack), text:none ? 'No, I don’t' : c.en};
   const fixed = none ? () => { S.missing = {missing:[a.asked || a.choices[0]]}; go('missing'); }
     : () => { const st = {art:fileArt(c.art, S.pack), text:'Hand it over', ar:'اديله ' + c.ar, en:'Hand over your ' + String(c.en).toLowerCase()};
@@ -622,7 +625,7 @@ function stop(all){
   if (S.ctl){ S.ctl.abort('stop'); S.ctl = null; }
   S.busy = false; S.res = null;
   if (window.MaakSign) window.MaakSign.close(true);
-  if (all){ S.events = []; S.review = null; S.staff = null; S.answer = null; S.signed = []; S.unsure = 0; S.turns = []; S.rephrase = 0; S.have = savedPapers(); }
+  if (all){ S.events = []; S.review = null; S.staff = null; S.answer = null; S.signed = []; S.unsure = 0; S.turns = []; S.rephrase = 0; S.have = startHave(); }
   S.screen = 'home'; render();
   toast('Stopped. Nothing was sent.');
 }
