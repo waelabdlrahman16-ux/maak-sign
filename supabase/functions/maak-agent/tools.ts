@@ -66,7 +66,8 @@ function ageDays(checked: string, today: string): number {
   return Number.isFinite(a) && Number.isFinite(b) ? Math.floor((b - a) / 86400000) : Infinity;
 }
 const phraseFor = (pack: Pack, topic: Topic) => pack.staff_phrases.find((s) => s.topic === topic)?.id ?? null;
-const factOut = (f: SourcedFact) => ({ id: f.id, topic: f.topic, text_en: f.text_en, text_ar: f.text_ar, level: f.source.level, publisher: f.source.publisher, checked_on: f.source.checked_on });
+const factOut = (f: SourcedFact) => ({ id: f.id, topic: f.topic, text_en: f.text_en, text_ar: f.text_ar, level: f.source.level, publisher: f.source.publisher, checked_on: f.source.checked_on,
+  ...(f.scope === "emergency" ? { scope: "emergency", use: "emergency care only, not this errand: never make it a tile" } : {}) });
 const failed = (name: string, ctx: Ctx, topic: Topic, en: string, ar: string): ToolOut =>
   ({ name, ok: false, content: JSON.stringify({ error: "unavailable" }), log: [{ state: "failed", title_en: en, title_ar: ar, source: null, topic_icon: topicIcon(topic, ctx.pack) }] });
 
@@ -87,15 +88,19 @@ function errandRules(ctx: Ctx): ToolOut {
   }
   // a bank pack without a bank: the bank's own fee is unknown
   const needBank = pack.place_kind === "bank" && !bank;
-  const feeUnsure = needBank || toSource.some((t) => t.topic === "fee") || !facts.some((f) => f.topic === "fee");
+  const errandFacts = facts.filter((f) => !f.scope);   // emergency-only facts never confirm this errand's fee or rules
+  const feeUnsure = needBank || toSource.some((t) => t.topic === "fee") || !errandFacts.some((f) => f.topic === "fee");
   if (feeUnsure) seen.unsure.add("fee");
   const log: LogLine[] = [];
   for (const topic of ["access", "rules", "fee"] as Topic[]) {
-    const fs = facts.filter((f) => f.topic === topic);
+    const fs = errandFacts.filter((f) => f.topic === topic);
     if (!fs.length) continue;
     const first = pack.facts.find((x) => x.id === fs[0].id) as SourcedFact;
     log.push({ state: "ok", title_en: `Checked: ${topicTitle(topic, pack)[0]}`, title_ar: `راجع: ${topicTitle(topic, pack)[1]}`, source: src(first), topic_icon: topicIcon(topic, pack) });
   }
+  // emergency-only facts stay visible in the log under their own name (never as "Visit fee" or a tile)
+  const em = facts.find((f) => f.scope);
+  if (em) log.push({ state: "ok", title_en: "Checked: emergency care (not this visit)", title_ar: "راجع: الطوارئ (مش للزيارة دي)", source: src(pack.facts.find((x) => x.id === em.id) as SourcedFact), topic_icon: "local_hospital" });
   if (feeUnsure) log.push({ state: "unsure", title_en: "Fee not confirmed: Maak will ask the staff", title_ar: "الرسوم مش مؤكدة: معاك هيسأل الموظف", source: null, topic_icon: "payments" });
   return {
     name: "errand_rules", ok: true, log,
