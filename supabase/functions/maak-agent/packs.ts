@@ -5,6 +5,9 @@
 // about it (present as "usually", ask the staff to confirm). Sources checked 9 Dec 2026 (WebFetch).
 // Change a fact here, bump the pack version: the version is part of the errand cache key.
 // .2 (9 Dec): goal sentences marked (goal: true); emergency-only hospital facts marked scope "emergency" (log only, never a tile).
+// v36 (10 Dec): paper_kinds (the kinds of paper a person may carry; NOT facts about what is required, so they need no
+// source) and staff_steps (the staff's one-tap step picks, same ids as app/app.js) for the next_step task. Kinds are ids
+// only: a paper's number never reaches the server. Not part of the errand cache key (errand never reads them).
 
 export type Level = "official" | "news";
 export type Source = { publisher: string; url: string; level: Level; checked_on: string };
@@ -20,8 +23,13 @@ export type Paper = Fact & { icon: string; art: string; required: boolean };
 export type Step = { id: string; topic: Topic | "goal" | "next"; icon: string; art: string; title_en: string; title_ar: string; ask_staff_ar: string };
 export type Phrase = { id: string; ar: string; en: string; clip_id?: string; bank?: BankId; topic?: Topic; goal?: true };
 // goal: the pack's goal sentence. With status ok it is always the first sentence the staff see (9 Dec, approved).
+/** A kind of paper the person may have with her (for "Do you have one of these?"). art = the app's art key. */
+export type PaperKind = { id: string; en: string; ar: string; art: string };
+/** A step the staff can pick on the staff screen. {n} = a number the staff tapped (window, floor). */
+export type StaffStep = { id: string; en: string; ar: string; art: string; num?: true };
 export type Pack = {
   id: string; version: string; place_kind: "bank" | "hospital"; banks?: BankId[];
+  paper_kinds: PaperKind[]; staff_steps: StaffStep[];
   goals: { id: string; en: string; ar: string }[];
   steps: Step[]; facts: Fact[]; papers: Paper[]; hours: Fact[];
   staff_phrases: Phrase[]; quick_replies: Phrase[];
@@ -48,6 +56,19 @@ const BANK_SAVINGS: Pack = {
   version: "2026-12-09.2",
   place_kind: "bank",
   banks: ["nbe", "bank_misr"],
+  paper_kinds: [
+    { id: "national_id", en: "National ID", ar: "البطاقة", art: "national_id" },
+    { id: "proof_of_address", en: "Proof of address", ar: "إثبات سكن", art: "proof_of_address" },
+    { id: "proof_of_income", en: "Proof of income", ar: "إثبات دخل", art: "proof_of_income" },
+    { id: "medical_report", en: "Medical or social card", ar: "تقرير طبي أو كارت التضامن", art: "medical_report" },
+  ],
+  staff_steps: [
+    { id: "st_id", ar: "اتفضل البطاقة", en: "Your ID, please", art: "id" },
+    { id: "st_form", ar: "املا الاستمارة دي", en: "Fill in this form", art: "form" },
+    { id: "st_window", ar: "روح شباك {n}", en: "Go to window {n}", art: "roomsign", num: true },
+    { id: "st_receipt", ar: "خلي الإيصال معاك", en: "Keep this receipt", art: "receipt" },
+    { id: "st_back", ar: "تعالى تاني بكرة", en: "Come back tomorrow", art: "calendar" },
+  ],
   goals: [{ id: "open_savings", en: "Open my first savings account", ar: "عايز أفتح أول حساب توفير" }],
   steps: [
     { id: "s1", topic: "access", icon: "support_agent", art: "counter_customer_service", title_en: "Ask for customer service", title_ar: "اطلب خدمة العملاء", ask_staff_ar: "لو سمحت، خدمة العملاء فين؟" },
@@ -131,6 +152,17 @@ const HOSPITAL_RECEPTION: Pack = {
   id: "hospital_reception",
   version: "2026-12-09.2",
   place_kind: "hospital",
+  paper_kinds: [
+    { id: "national_id", en: "National ID", ar: "البطاقة", art: "national_id" },
+    { id: "medical_report", en: "Medical or insurance card", ar: "كارت التأمين أو التقرير الطبي", art: "medical_report" },
+  ],
+  staff_steps: [
+    { id: "st_id", ar: "اتفضل البطاقة", en: "Your ID, please", art: "id" },
+    { id: "st_wait", ar: "استنى لما ننده رقمك", en: "Wait for your number", art: "chair" },
+    { id: "st_floor", ar: "العيادة في الدور {n}", en: "The clinic is on floor {n}", art: "stairs", num: true },
+    { id: "st_receipt", ar: "خلي الإيصال معاك", en: "Keep this receipt", art: "receipt" },
+    { id: "st_back", ar: "تعالى تاني بكرة", en: "Come back tomorrow", art: "calendar" },
+  ],
   goals: [{ id: "register_visit", en: "Register at hospital reception", ar: "عايز أسجل في استقبال المستشفى" }],
   steps: [
     { id: "s1", topic: "goal", icon: "person", art: "who_is_patient", title_en: "Say who the patient is", title_ar: "قول مين العيان", ask_staff_ar: "أنا العيان. أنا أصم، ممكن تكتب لي؟" },
