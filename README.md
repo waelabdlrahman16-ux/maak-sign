@@ -1,76 +1,90 @@
-# Maak Sign (معاك)
+# Maak (معاك)
 
-**Maak Sign lets deaf Egyptians talk to any bank teller in Egyptian Sign Language.**
-The customer signs to their phone; the agent turns the signs into a clear Arabic request the customer confirms; the teller answers from their own screen; the reply comes back as sign-language video.
+**Maak is an AI agent for deaf Egyptian adults.** It helps at a service counter: the person signs, Maak checks the rules with read-only tools, and after the person's OK it gives the counter staff a screen to read and answer. The current errand is opening a first savings account at a bank, with hospital reception as the second.
 
 Entry for the Dubai Create AI Agents Championship, category **Best Societal AI Agent**.
 
-**Live prototype:** https://maaksign.com/
-**Agent (new):** https://maaksign.com/agent/
+- **Live:** https://maaksign.com (opens the app at `/app/`)
+- **Test results:** https://maaksign.com/tests/
+- **Privacy:** https://maaksign.com/privacy.html (draft)
+- **Volunteer signers:** https://maaksign.com/try/ (records hand and face points, never video)
 
-## The agent
+## What the agent does (`/app`, app v2, 9 Dec 2026)
 
-Maak also gets a task done for a deaf person at any service counter: a bank, the civil registry, a Social Solidarity office or a hospital.
+Built to the approved Figma design ("Maak 2", page "07 · Agent v2 (review)", frames 4.00–4.18). The default errand is opening a first savings account at a bank (no bank is named in the demo); the second is registering at hospital reception (`/app/?pack=hospital`).
 
-1. **Goal.** The person taps a picture (lost bank card, lost national ID, Takaful and Karama, integrated services card, a doctor visit).
-2. **Plan.** Claude plans the visit from a small knowledge pack of facts with sources: steps, the question to ask the staff at each step, what to bring, and the fee. Facts from the provider's own website are marked ✓; anything else becomes a question for the staff. Phone-only services (for example a card stop through Banque Misr's 19888 line) become a request for the staff to do it.
-3. **At the counter.** The phone shows the staff Maak's question; the staff types or speaks the answer. Claude ticks off steps, records the facts the staff gave, marks what the customer still has to do, asks the next question, and tells the customer in short words with signs. The customer answers with a tap or by signing (the sign reader runs on the phone).
-4. **Papers.** The person photographs a receipt or form; Claude reads it and explains it in simple words. The photo is used once and not stored; long card, ID and account numbers show only their last 4 digits.
-5. **Summary.** What was done, the fee, the pickup date and a calendar reminder.
+1. **Sign.** At the counter the person signs one request to the phone. The reader runs on the phone and the screen shows only the hand dots, never the video. If the reader is not sure, Maak asks with 3 pictures and sends nothing.
+2. **Maak checks.** The server agent (`maak-agent`, task `errand`) calls read-only tools (rules, papers, sign clips, interpreter options) and the app shows each check live, with its source. Stop cancels the request.
+3. **Needs your OK.** A review card shows what the staff will see (Arabic, with English under it) and what Maak will also ask (for example the fee, when no source confirms it). Nothing reaches the staff screen before the person taps "Send to staff".
+4. **Staff view.** The phone turns to the staff: one-tap replies, or the staff type or say an answer. The answer comes back as a picture, words, and a recorded sign video only where one exists (Maak never fakes signing).
+5. **Help.** "Talk to a person" asks the agent for an interpreter; the request runs (task `act`) only after the person confirms, and today it is a demo labelled "Demo · simulated".
+6. **Offline or a failed check.** Maak uses the rules saved on the phone and shows how sure it is as low, medium or high.
 
-**Honesty rule, enforced in code:** every number the agent shows must appear in a cited official fact or in what the staff said; anything else is removed before it reaches the screen.
-**Agent page:** https://maaksign.com/agent/ · **Teller screen:** https://maaksign.com/staff
+Also: a ready check before the visit, "What Maak did" (activity, with Stop), "My cards", the staff pointing on a photo of the hall (the photo stays on the phone), and a "Your turn" alert the staff can call. Maak never pays, submits or signs anything for the person.
 
-### Agent actions
+### Checked in code, not only asked of the model
 
-| Action | What it does | Privacy |
-|---|---|---|
-| **Write the paper** | Drafts the paper the customer hands to the staff: a request to the branch or office, or (lost national ID) a statement for the police station. It says the customer is deaf and asks for written replies. Show on screen or print. | Only the goal, the staff's replies and the visit facts go to the agent. The customer's name is added on the phone and never sent. The national ID and card number lines stay blank to fill in by hand; long numbers are blocked by the server. The agent may not claim anything was paid or done unless the staff said so. |
-| **Find the place** | Opens Google Maps searching for the right kind of place (Banque Misr branch, civil registry, social unit, public hospital). | Nothing is sent by Maak; Maps uses the phone's own location. |
-| **Remember the case** | Unfinished visits and pending pickups show at the top of the agent page, with "got it" and "going to pick it up" (starts the next visit with the earlier facts). | Kept on the phone. "Save a copy" encrypts the cases on the phone (AES-GCM, key derived from a 10-character code with PBKDF2) and stores only the locked bytes; the server never sees the code or anything readable. Copies are deleted after 180 days. |
-| **Follow up by itself** | On the pickup date, a phone notification ("today is your date… did you get it?"); tapping it opens the case. | The server keeps only the browser's push address, the date, a random case id and a short generic text: no names, numbers or bank details. Sent jobs are deleted after 7 days. iPhone needs "Add to Home Screen". |
+In `supabase/functions/maak-agent` (v34):
 
-**Server pieces** (Supabase project "Maak Sign"): edge functions `maak-agent` (plan, next, read, letter, summary, compose, match, simplify), `maak-case` (stores and returns locked case copies) and `maak-push` (signing key, push jobs, daily send). Tables `case_backups`, `push_keys` and `push_jobs` have row-level security on and no public access; only the functions read them. A daily database job (`maak-push-daily`, 08:47 Cairo) sends the due notifications.
+- **Numbers:** every number the agent shows must appear in a cited fact or in the staff's words; otherwise the line is removed.
+- **Action claims:** any text saying Maak paid, sent, submitted or booked something (English or Arabic) is removed; "paid / sent / submitted / booked" by anyone is kept only when the staff's own words say so.
+- **Secrets:** PIN, OTP and CVV codes are masked; numbers of 10 or more digits (card, national ID, account, phone) show only their last 4 digits.
+- **Reminder dates:** kept only when the staff named that day (a date, or today, tomorrow, after N days, a weekday, worked out on the server).
+- **Text inside photos and staff replies** is treated as data: every prompt wraps it and says never to follow instructions in it, and the checks above run on every answer.
+- **Limits:** only the Maak website may call; per-caller limits per hour and per day, a daily cap on photo reads, a size cap on photos, and a total daily cap.
 
-## How it works
-
-1. **Sign recognition on the phone.** The camera feed is processed on the device. Hand, arm and body landmarks are extracted per frame, normalised for position, scale and handedness, and segmented into individual signs by timing (hand raised, held, lowered).
-2. **Matching.** Each sign is compared with known examples using dynamic time warping. The app ships with built-in examples for all 39 of its signs (380 examples: the 7 public-domain customer signs have 45 examples each, drawn from all 15 signers; the other 32 signs come from one signer each and are not yet tested on new signers), and each user can teach it their own way of signing, which then takes priority.
-3. **Sentence and confirmation.** Recognised signs become a short Arabic request (e.g. *I want to withdraw 2,000 EGP*). The customer confirms before anything is sent. If a sign is unclear, the customer picks the word from a picture list instead of the agent guessing.
-4. **Teller pairing.** The customer's phone shows a six-digit code; the teller types it (or opens a link) and both screens connect. No install and no account for the teller.
-5. **Reply in sign.** The teller taps a reply; the customer sees it as a sign-language video with the text underneath.
+The tests for these checks run offline with a fake model: `tests/run_agent_tests.sh`. They include a contract test that reads every pack, goal and free-text goal the app can send from `app/app.js` (and the sign reader's phrases) and runs them through the real server code (each goal is at most 120 characters).
 
 ## Privacy
 
-- Video never leaves the phone. Only the confirmed text request and the teller's reply travel between devices.
-- Taught signs are stored only in the user's own browser.
-- Designed for Egypt's Personal Data Protection Law (Law 151 of 2020).
+- **Sign video never leaves the phone.** The camera picture is turned into hand and body points on the phone, and the sign reader runs on the phone.
+- **Photos:** the v2 app sends no photos. A photo of the hall that the staff point on stays on the phone.
+- **What goes to Maak's server and to Anthropic** (the company that makes the Claude AI model): the request (a fixed errand id, or the phrase the sign reader read) and how sure the reader was (numbers). Nothing the staff types or taps leaves the phone. Maak does not store the request.
+- **On the phone:** the app keeps the chosen errand (bank or hospital), your name if you add it in My cards, and your "Did it work?" answer in the browser's storage.
+- **Volunteers on /try** send hand and face points (numbers, not video) to Maak's database, after agreeing, to train the sign reader.
 
-## Built for people who may not read
+Full details, how long things are kept and how to ask for deletion: [privacy page](privacy.html) (draft, under review).
 
-Right-to-left Arabic, icons and sign videos on every screen, a "explain this screen in sign" button everywhere, large touch targets and a picture-based word picker.
+## How the sign reader works
+
+- **On the phone:** Google MediaPipe Holistic finds hand, body and face points in each camera frame; Maak's own small transformer (`deep/model.onnx`, 3.7 MB, run by ONNX Runtime Web) reads one phrase per "hands up, sign, hands down".
+- **Sure or ask:** it states a phrase only when it is at least 95% sure and well ahead of the next; otherwise it asks «Did you mean?» with 3 choices. When only one hand is seen, it always asks.
+- **Backup:** the older matcher (`recog.js`, `sent.js`: dynamic time warping on stored examples) runs only if the new reader can't load.
+
+### Sign reading, measured (three separate claims)
+
+| Claim | Result | Test | Date |
+|---|---|---|---|
+| **Isolated single words** | Named the right sign for **194 of 303** clips (64%); right sign on screen with 3 choices for 288 of 303 (95%); stated a wrong sign for 4 of 303, or 7 of 303 (2.3%) when the threshold is chosen on other signers instead of these. The clips cover 7 everyday signs | Kaggle "ArSL for Words" clips, 15 words, 5 signers left out of training. 93 of Maak's 108 phrases are not in this test. | 1 Dec 2026 |
+| **Whole sentences** | Right sentence on screen for **9 of 49** clips | Other signers, counter sentences | 3 Dec 2026 |
+| **Translation** (free signing to a full sentence) | **Not claimed** | Not tested | |
+
+The earlier figures in this file (91%, 95%, 2%, "39 signs, 380 examples") measured the old matcher on 27 Nov, before duplicate clips were removed. They are retired; the old matcher is now only a backup.
 
 ## What is original and what is borrowed
 
-**Original to this project:** the product and interaction design, all screens and flows, the sign segmentation, feature normalisation and matching logic, the customer–teller protocol, and the banking sign vocabulary and phrases. Every sign video shown in the app is openly licensed (see below). Signs without an open-licence video yet show the word and an icon; recordings from deaf volunteer signers will fill those gaps.
+**Original to this project:** the product and interaction design, the screens and flows, the agent prompts, tools and checks, the sign reader's training and decision rules, the feature normalisation and matching logic, and the counter vocabulary.
 
-**Open data used:** sign examples and the `clips/kg_*.mp4` videos (need, help, where, sorry, fine, how are you, what is your name, thanks) come from the Kaggle dataset *Arabic Sign Language (ArSL) for Words* by Eslam Ezzat, released under CC0 (public domain), recorded by Egyptian signers. The customer side recognises 7 of these words ("what is your name" is only used as a teller reply video). Tested by leaving out one signer at a time (15 signers, 732 clips of these 7 signs; the left-out signer's clips never appear among the examples), the app picks the right sign 91% of the time while choosing among all 39 signs (95% range: 89–93%). About 1 time in 7 it is unsure and asks the customer to pick from its top 3; the right sign is in that top 3 97% of the time, so when the customer picks correctly the right word ends up in the sentence 95% of the time, and a wrong word slips through 2% of the time. Weakest sign: "how are you" (79%). The other 32 signs are not yet tested on new signers; on the one card sign we could test with a second signer (lost-card replacement), it was confused with damaged-card replacement every time. The matching settings and the number of examples were chosen on these same clips, so new signers may score a little lower.
-
-**Numbers 0–10 (added 27 Nov 2026):** hand-point examples come from the Kaggle dataset *Arabic Sign Language (ArSL) for numbers* by Eslam Ezzat's team (Faculty of Computers and Artificial Intelligence, Beni Suef University), released under CC0 (public domain) and described as Egyptian Sign Language. It has one signer, so the numbers are **not yet tested on new signers**. On later, unseen parts of the same signer's recording, the right number comes first 84.6% of the time (52 clips). With the 11 numbers added (50 signs in all), the 7-word test above still gives 90.8% (was 91.0%) with the same 2.3% wrong slips. No number images are shown in the app.
-
-**Update 27 Nov 2026: 15 words, copies removed, context from the agent.** The Kaggle words set contains 63 clips that are exact file copies of other clips; with them removed (669 clips), the 7-word result above is **89.7%** right first, 93.7% right after the ask step, 2.8% wrong slips (not 91% / 95% / 2.3%). Maak now uses all 15 words of the set (adds hospital, what's your name, club, father, mother, learn, love, school; 1,321 clips, 15 signers) and keeps every clip as an example (hand points only). The signers of the 8 added words were matched by clothing colour against the hand-labelled clips (this matching was right 96% of the time on the labelled words). Two changes keep wrong guesses low: (1) the agent's goal tells the reader where the customer is (bank, hospital, government office), and signs that don't fit that place are made slightly less likely (distance x1.1); (2) the app asks «did you mean?» more often (when the best distance is above 58 or the top two are within 18%). Leaving out one signer at a time, on signs that fit the place: bank 89.2% right first, 1.5% wrong slips, 94.5% end right; hospital 89.4%, 1.6%, 94.7%; government office 90.1%, 1.2%, 95.2%. The cost: the app asks the customer to pick from 3 about 30% of the time (was about 14%). With no place known: 86.5% right first, 1.7% wrong slips. These settings were chosen on the same clips, so new signers may score a little lower. **Tried and not used (27 Nov):** keeping face, eyebrow, mouth and elbow points from the same hand-tracking model (where the hand is relative to nose and chin, mouth opening, eyebrow raise, elbow position). On the 15 words (1,287 clips with face points, each signer left out in turn) it did not help: 86.9% without, 87.0% at best with them, worse at higher weights; a trained classifier gained about 1 point but stayed below the matcher. More signers, not more points per frame, is the next gain.
-
-**Open-source tools used:**
+**Open-source tools and services used:**
 
 | Tool | Use | Licence |
 |---|---|---|
-| [Google MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) (Holistic Landmarker) — `vendor/`, `models/` | Hand, pose and face landmark extraction on the device | Apache-2.0 |
-| [Supabase Realtime](https://supabase.com) via `@supabase/supabase-js` | Live relay that pairs the customer and teller screens | MIT |
-| [qrcodejs](https://github.com/davidshimjs/qrcodejs) | Pairing QR code | MIT |
-| Material Symbols, Noto Sans Arabic (Google Fonts) | Icons and type | Apache-2.0 / OFL |
+| [Google MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) (Holistic Landmarker): `vendor/`, `models/` | Hand, body and face points on the phone | Apache-2.0 |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime): `deep/ort/` | Runs the sign reader on the phone | MIT |
+| Inter, IBM Plex Sans Arabic (Google Fonts) | Type | OFL |
+| [Supabase](https://supabase.com) (hosted) | Server functions and database | Service |
+| Claude by [Anthropic](https://www.anthropic.com) (API) | The agent's model | Service |
+
+## Server pieces
+
+Supabase project "Maak Sign": edge functions `maak-agent` (plan, next, read, letter, summary, compose, match, simplify), `maak-case` and `maak-push` (used only by the retired bank-agent page). Row-level security is on for every table; the service tables have no public access. Migrations are in `supabase/migrations/`.
+
+## History
+
+Until 7 Dec 2026 the site was a bank-counter agent (`agent.html` at `/agent/`, a teller screen at `/staff`, teller pairing by a six-digit code, replies as sign video). Those pages are no longer linked from the site; `/staff` now opens the app.
 
 ## Status
 
-Working prototype with a live agent. Next: testing with deaf users, more official facts per place, and more signs from deaf signers.
+Working prototype. No deaf person has used Maak yet; first sessions with a deaf-rights foundation in Egypt are planned. Next: testing with deaf users, more signers per phrase, more official facts.
 
 Designed and built by Wael Abdlrahman.

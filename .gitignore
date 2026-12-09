@@ -1,2 +1,3 @@
 # Full third-party YouTube videos. Do not commit; GitHub Pages would publish them.
 _vid/
+__pycache__/
