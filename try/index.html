@@ -186,7 +186,7 @@ body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
 .bar i{background:var(--accent)}
 .sc{border:0;background:none;padding:0!important;border-radius:0}
 .sc .th{display:none}
-.sc .tx{font-size:32px;font-weight:700;line-height:1.2;color:var(--accent)}
+.sc .tx{font-size:20px;font-weight:700;line-height:1.3;color:var(--accent)}
 h2.sc .tx{font-size:22px}
 .btn{border-radius:12px;font-weight:600;font-size:15px;min-height:48px}
 .btn.p{background:var(--accent);color:#fff}
@@ -216,7 +216,8 @@ body{font-size:15px}
 .btn{font-size:15px}
 .btn svg.i{width:20px;height:20px}
 .stick{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 -20px 16px -4px #fff,0 12px 0 12px #fff}
-.sc .tx{font-size:32px}
+.sc .tx{font-size:20px}
+.sc .tx .l2{font-size:16px;font-weight:500;margin-top:4px}
 h2.sc .tx,.csheet h1.sc .tx{font-size:20px}
 #s-record .sc .tx{font-size:32px}
 .how .st,.tips .st{font-size:15px}
@@ -242,6 +243,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .hero{position:relative;overflow:hidden;flex:none}.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#F5F5F5}
 .pic-c.hero:has(video){height:240px}
 .hero.cs{height:200px;border-radius:16px;background:#F5F5F5}
+/* NN/g: an overlay that needs scrolling should be a full page. With the consent video the sheet becomes a full page. */
+.csheet:has(.hero video){top:0;max-height:none;border-radius:0}
 .err-line{display:flex;align-items:center;gap:8px;color:#B42318;font-weight:500;font-size:15px}
 .err-line svg{width:20px;height:20px;flex:none}
 .chip{font-size:15px}
