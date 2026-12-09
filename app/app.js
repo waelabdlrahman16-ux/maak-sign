@@ -28,14 +28,24 @@ const PACKS = {
     homeLine:'Saved rules · checked 9 Dec 2026', bring:[['id','Your ID'],['phone-burst','Your phone']], bringLine:'Your ID: bank websites',
     staff:{id:'sp_open_savings', ar:'عايز أفتح حساب توفير.', en:'I want to open a savings account.'},
     qs:[{id:'sp_papers_q', ar:'محتاج أجيب ورق إيه؟', en:'What papers do I need?'},{id:'sp_fee_q', ar:'فتح الحساب بكام؟ وأقل رصيد كام؟', en:'How much does opening the account cost, and what is the minimum balance?'}],
-    replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_sorry','qr_thanks']},
+    replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_sorry','qr_thanks'],
+    steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Give your ID', art:'id'},
+      {id:'st_form', ar:'املا الاستمارة دي', en:'Fill in this form', step:'Fill the form', art:'form'},
+      {id:'st_window', ar:'روح شباك {n}', en:'Go to window {n}', step:'Window {n}', art:'roomsign', num:'Which window?'},
+      {id:'st_receipt', ar:'خلي الإيصال معاك', en:'Keep this receipt', step:'Keep receipt', art:'receipt'},
+      {id:'st_back', ar:'تعالى تاني بكرة', en:'Come back tomorrow', step:'Come back', art:'calendar'}]},
   hospital: {id:'hospital_reception', goal:'register_visit', kind:'hospital', art:'hospital', title:'Clinic visit', place:'Hospital', visit:'Clinic visit',
     ready:'Ready for your clinic visit', checking:"Checking the hospital's rules", start:'Start at reception', who:'patient',
     pills:[['id-card','Papers: Maak asks'],['banknote','Fee: Maak asks']], savedLine:'Saved on this phone · hospital rules',
     homeLine:'Saved rules · checked 9 Dec 2026', bring:[['id','Your ID'],['phone-burst','Your phone']], bringLine:'Papers not confirmed: ask reception',
     staff:{id:'sp_register', ar:'عايز أسجل عشان أكشف.', en:'I want to register to see a doctor.'},
     qs:[{id:'sp_papers_q', ar:'محتاج ورق إيه عشان أسجل؟', en:'What papers do I need to register?'},{id:'sp_fee_q', ar:'الكشف بكام؟', en:'How much is the visit?'}],
-    replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_thanks']}
+    replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_thanks'],
+    steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Show your ID', art:'id'},
+      {id:'st_wait', ar:'استنى لما ننده رقمك', en:'Wait for your number', step:'Wait', art:'chair'},
+      {id:'st_floor', ar:'العيادة في الدور {n}', en:'The clinic is on floor {n}', step:'Floor {n}', art:'roomsign', num:'Which floor?'},
+      {id:'st_receipt', ar:'خلي الإيصال معاك', en:'Keep this receipt', step:'Keep receipt', art:'receipt'},
+      {id:'st_back', ar:'تعالى تاني بكرة', en:'Come back tomorrow', step:'Come back', art:'calendar'}]}
 };
 const QR = {
   qr_yes:{ar:'أيوه', en:'Yes', icon:'check'}, qr_no:{ar:'لأ', en:'No', icon:'x'}, qr_write:{ar:'اكتبها لي لو سمحت', en:'Please write it', icon:'message'},
@@ -60,7 +70,7 @@ const SHORT = {open_savings:'Open an account', register_visit:'Clinic visit'};
 
 /* ---------- state ---------- */
 const S = {pack: /hospital/.test(location.search) ? 'hospital' : 'bank', screen:'home', ctl:null, busy:false, res:null, signed:[], sure:'high', unsure:0,
-  mode:'goal', events:[], review:null, staff:null, answer:null, photo:null, markAt:null, ticket:null, prev:'home', choices:null, saved:null, action:null, act:null, feedback:null};
+  mode:'goal', events:[], review:null, staff:null, answer:null, photo:null, markAt:null, sel:[], lastSteps:null, ticket:null, prev:'home', choices:null, saved:null, action:null, act:null, feedback:null};
 try { const p = localStorage.getItem('maak.v2.pack'); if (p && PACKS[p] && !/pack=/.test(location.search)) S.pack = p; } catch (e) {}
 const P = () => PACKS[S.pack];
 const event = (icon, title, sub) => { S.events.push({icon, title, sub}); };
@@ -124,14 +134,17 @@ V.staff = () => { const s = S.staff, p = P();
   <div class="say"><div class="ar" lang="ar">${esc(s.ar)}</div>${(s.qs || []).map(q => `<div class="ar q" lang="ar">${esc(q.ar)}</div>`).join('')}
   <div class="en">${esc(s.en)}${(s.qs || []).map(q => ' ' + esc(q.en)).join('')}</div></div>
   <div class="rlabel"><span>Tap a reply or talk</span><span lang="ar" class="ar">رُد بلمسة أو اتكلم</span></div>
+  <div class="replies">${p.steps.map(t => { const i = S.sel.findIndex(x => x.id === t.id); return `<button class="reply${i >= 0 ? ' on' : ''}" data-a="pick" data-v="${t.id}" aria-pressed="${i >= 0}"><span class="en">${i >= 0 ? `<b class="ord">${i + 1}</b>` : ''}${esc(fill(t.en, i >= 0 ? S.sel[i].n : 'N'))}</span><span class="ar" lang="ar">${esc(fill(t.ar, i >= 0 ? arDigits(S.sel[i].n) : '…'))}</span></button>`; }).join('')}</div>
   <div class="replies">${s.replies.map(r => `<button class="reply" data-a="reply" data-v="${esc(r.id)}"><span class="en">${esc(r.en)}</span><span class="ar" lang="ar">${esc(r.ar)}</span></button>`).join('')}</div>
-  ${bar(`<div class="row">${btn('s', 'camera', 'Point on a photo', 'photo')}${btn('s', 'smartphone', 'Call a number', 'ticket')}</div>` + btn('p', 'ear', 'Talk · Maak listens', 'talk'))}`; };
+  ${bar(`<div class="row">${btn('s', 'camera', 'Point on a photo', 'photo')}${btn('s', 'smartphone', 'Call a number', 'ticket')}</div>` + (S.sel.length ? btn('p', 'check', `Show the ${p.who} · ${S.sel.length} step${S.sel.length > 1 ? 's' : ''}`, 'showsteps') : btn('p', 'ear', 'Talk · Maak listens', 'talk')))}`; };
+const fill = (t, n) => String(t).replace('{n}', n);
+const arDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 V.answer = () => { const a = S.answer, p = P();
   return `<div class="top">${mhead('showing', 'Maak', p.kind === 'hospital' ? 'Reception answered' : 'The staff answered')}<button class="iconbtn" data-a="after" aria-label="Finish the visit">${ico('check')}</button></div>
   <div class="card">${a.clip_id && CLIP_OK.includes(a.clip_id) ? videoBox(a.clip_id) : `<div class="nosign">${ico('video-off')}<span>${a.free ? 'No sign video for typed words' : 'No sign video for this answer yet'}</span></div>`}
-  <div class="label">${ico('list')}<span>${a.free ? 'The staff wrote' : 'The answer'}</span></div>
-  <div class="tiles">${tile(a.free ? {icon:'message', text:'Words'} : {icon:a.icon, text:a.en})}</div>
+  <div class="label">${ico('list')}<span>${a.steps ? 'What to do, in order' : a.free ? 'The staff wrote' : 'The answer'}</span></div>
+  <div class="tiles${a.steps ? ' fill' : ''}">${a.steps ? a.steps.map((t, i) => tile({art:t.art, text:`${i + 1} · ${t.text}`})).join('') : tile(a.free ? {icon:'message', text:'Words'} : {icon:a.icon, text:a.en})}</div>
   <div class="arline" lang="ar">${esc(a.ar)}</div>${a.free ? '' : `<div class="en" style="color:var(--muted);font-size:15px">${esc(a.en)}</div>`}</div>
   ${bar(`<div class="row">${btn('s', 'rotate', 'Ask again', 'askagain')}${btn('p', 'hand', 'Reply in sign', 'replysign')}</div>`)}`; };
 
@@ -166,7 +179,9 @@ V.interp = () => { const r = S.act || {};
   ${bar(btn('red', 'x', 'End call', 'endcall'))}`; };
 
 V.activity = () => { const p = P();
-  const evs = S.events.filter((e, i, a) => !i || e.title !== a[i - 1].title).slice(-6);
+  const evs = [];
+  for (const e of S.events){ const o = evs.find(x => x.title === e.title); if (o){ o.sub = e.sub; o.n++; } else evs.push(Object.assign({n:1}, e)); }
+  evs.forEach(e => { if (e.n > 1) e.sub += ` · ${e.n} times`; });
   const rows = evs.length ? evs.map(e => `<div class="step"><span class="st">${ico('check', 18)}</span><span class="tp">${ico(e.icon)}</span><div><b>${esc(e.title)}</b><span>${esc(e.sub)}</span></div></div>`).join('')
     : `<div class="step"><span class="st work">${ico('clock', 20)}</span><div><b>Nothing yet today</b><span>Maak has not read or checked anything</span></div></div>`;
   return `<div class="top"><button class="iconbtn" data-a="home" aria-label="Back">${ico('back')}</button><h1>What Maak did<span class="sub">${esc(p.visit)} · today</span></h1></div>
@@ -196,7 +211,7 @@ V.turn = () => { const t = S.ticket || {}; const vib = 'vibrate' in navigator;
   ${bar(btn('w', 'check', 'I’m going', 'going'))}</div>`; };
 
 V.after = () => { const a = S.answer;
-  const next = [a ? (a.free ? {icon:'message', text:'Staff words'} : {icon:a.icon, text:a.en}) : null, {art:'calendar', text:'Ask what is next'}].filter(Boolean);
+  const next = S.lastSteps ? S.lastSteps.slice(-3).map(t => ({art:t.art, text:t.text})) : [{art:'calendar', text:'Ask what is next'}];
   return `<div style="height:12px"></div>${presence('done', 'Done for today')}<div style="height:24px"></div>
   <div class="card"><div class="label">${ico('list')}<span>What is next</span></div><div class="tiles fill">${next.map(tile).join('')}</div></div>
   <div class="card" style="align-items:center"><b style="font-weight:500">Did it work?</b><div class="yn">
@@ -344,7 +359,7 @@ function setPack(k){ if (!PACKS[k] || S.pack === k) return; S.pack = k; S.lastCh
 /* ---------- staff side (only after the person's OK) ---------- */
 function sendToStaff(){
   const v = S.review; if (!v) return;
-  S.staff = {ar:v.ar, en:v.en, qs:v.qs || [], replies:v.replies};
+  S.staff = {ar:v.ar, en:v.en, qs:v.qs || [], replies:v.replies}; S.sel = [];
   event('phone-turn', 'Showed the staff your message', 'You said OK first');
   go('staff');
 }
@@ -353,6 +368,23 @@ function staffReply(id){
   const q = QR[id] || {};
   S.answer = {ar:r.ar, en:r.en, icon:q.icon || 'message', clip_id:r.clip_id && CLIP_OK.includes(r.clip_id) ? r.clip_id : null};
   event('eye', 'Showed you the staff answer', S.answer.clip_id ? 'In sign + pictures' : 'Pictures and words');
+  go('answer');
+}
+function pickStep(id){
+  const t = P().steps.find(x => x.id === id); if (!t) return;
+  const i = S.sel.findIndex(x => x.id === id);
+  if (i >= 0){ S.sel.splice(i, 1); return render(false); }
+  if (!t.num){ S.sel.push({id}); return render(false); }
+  const d = sheet(`<h2>${esc(t.num)}</h2><div class="nums">${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="btn s" data-n="${n}"><span>${n}</span></button>`).join('')}</div>
+    <button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button>`, () => false);
+  d.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; S.sel.push({id, n:+b.dataset.n}); d.remove(); render(false); });
+}
+function showSteps(){
+  const p = P(); if (!S.sel.length) return;
+  const steps = S.sel.map(x => { const t = p.steps.find(y => y.id === x.id); return {art:t.art, text:fill(t.step, x.n), ar:fill(t.ar, arDigits(x.n)), en:fill(t.en, x.n)}; });
+  S.answer = {steps, ar:steps.map(t => t.ar).join('، ') + '.', en:steps.map(t => t.en).join(', ') + '.'};
+  S.lastSteps = steps; S.sel = [];
+  event('eye', 'Showed you the staff answer', 'Pictures in order');
   go('answer');
 }
 function sheet(html, onSubmit){
@@ -445,8 +477,10 @@ document.addEventListener('click', e => {
     case 'change': return startSign(S.mode);
     case 'send': return sendToStaff();
     case 'reply': return staffReply(v);
+    case 'pick': return pickStep(v);
+    case 'showsteps': return showSteps();
     case 'talk': return talk();
-    case 'askagain': S.screen = 'staff'; return render();
+    case 'askagain': S.sel = []; S.screen = 'staff'; return render();
     case 'replysign': return startSign('reply');
     case 'after': return go('after');
     case 'fb': S.feedback = v; try { localStorage.setItem('maak.v2.worked', v); } catch (e) {} render(false); return toast('Thank you');

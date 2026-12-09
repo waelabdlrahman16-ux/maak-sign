@@ -36,9 +36,9 @@ footer a{display:inline-block;padding-block:6px}
 </head>
 <body>
 <main>
-<p class="draft">Draft · 8 Dec 2026 · under review</p>
+<p class="draft">Draft · 9 Dec 2026 · under review</p>
 <h1>Maak privacy</h1>
-<p class="lead">What Maak sends, to whom, why, how long it is kept, and how to ask for deletion. In short: sign video never leaves your phone; the photos and text you choose to share are sent once to be read and are not stored by Maak.</p>
+<p class="lead">What Maak sends, to whom, why, how long it is kept, and how to ask for deletion. In short: sign video never leaves your phone; only your request (which errand, or the phrase the reader read) goes to Maak's server, and Maak does not keep it. Nothing the staff type or tap leaves your phone.</p>
 
 <h2>Who runs Maak</h2>
 <p>Maak is a project by Wael Abdlrahman in Egypt. It is a working prototype, not a bank or a government service.</p>
@@ -47,29 +47,30 @@ footer a{display:inline-block;padding-block:6px}
 <h2>What leaves your phone</h2>
 
 <div class="item"><h3>Sign video and the camera</h3>
-<dl><dt>Sent to</dt><dd>Nobody. The camera picture is turned into hand and body points on your phone, and the sign reader runs on your phone.</dd>
+<dl><dt>Sent to</dt><dd>Nobody. The camera picture is turned into hand points on your phone, and the sign reader runs on your phone. The screen shows only those dots, not the video.</dd>
 <dt>Kept</dt><dd>Not kept.</dd></dl></div>
-
-<div class="item"><h3>Photos you choose to share</h3>
-<p>The back of your ID card (to read the issue and expiry dates) or a Digital Egypt screenshot (to read the request number or an error).</p>
-<dl><dt>Sent to</dt><dd>Maak's server (hosted by Supabase), then Anthropic, the company that makes the Claude AI model, which reads it.</dd>
-<dt>Why</dt><dd>To read the dates or the request number for you.</dd>
-<dt>Kept</dt><dd>Maak does not store the photo; it is used once. Anthropic handles it under its own commercial terms and privacy policy. Long numbers (card, ID, account, phone) come back showing only their last 4 digits.</dd>
-<dt>Tip</dt><dd>Take the photo of the back of the card only. If the front is sent by mistake, Maak asks for the back instead.</dd></dl></div>
-
-<div class="item"><h3>Text</h3>
-<p>The goal you tapped and what the staff types at the counter.</p>
-<dl><dt>Sent to</dt><dd>Maak's server, then Anthropic.</dd>
-<dt>Why</dt><dd>To plan your steps and turn the staff's reply into short words and pictures.</dd>
-<dt>Kept</dt><dd>Not stored by Maak. Plans for the fixed goals on the home screen (no personal details) are kept for 2 days so the next person gets them faster.</dd></dl></div>
-
+<div class="item"><h3>Your request</h3>
+<p>Which errand you chose (open a savings account, or register at hospital reception), or the phrase the sign reader read, and how sure the reader was (numbers only).</p>
+<dl><dt>Sent to</dt><dd>Maak's server (hosted by Supabase), then Anthropic, the company that makes the Claude AI model, which plans the visit. When the reader is not sure, Maak shows you pictures and sends nothing.</dd>
+<dt>Why</dt><dd>To check the rules, the papers and who can help, and to write what the staff will see.</dd>
+<dt>Kept</dt><dd>Not stored by Maak. Anthropic handles it under its own commercial terms and privacy policy. Answers for the fixed errands (no personal details) are kept for 2 days so the next person gets them faster.</dd></dl></div>
+<div class="item"><h3>What the staff see and answer</h3>
+<dl><dt>Sent to</dt><dd>Nobody. The staff read your phone's screen only after you tap "Send to staff". Their taps, typed words and a photo they point on stay on your phone.</dd>
+<dt>Kept</dt><dd>Not kept after you close the page.</dd></dl></div>
+<div class="item"><h3>Run log</h3>
+<p>One line for each time Maak checks an errand or asks for an interpreter.</p>
+<dl><dt>What</dt><dd>The kind of run, the errand (bank or hospital), how many steps and which checks it used and whether each worked, the result, why it fell back (if it did), the time taken and the size of the AI request. No request text, no staff words, no internet address.</dd>
+<dt>Why</dt><dd>To see whether Maak works and what it costs.</dd>
+<dt>Kept</dt><dd>Deleted after 30 days.</dd></dl></div>
+<div class="item"><h3>Sign interpreter (demo)</h3>
+<dl><dt>What</dt><dd>"Talk to a person" is a demo, labelled "Demo · simulated". There is no real interpreter yet. After you confirm, Maak only adds a line to the run log; nothing is sent to anyone.</dd></dl></div>
 <div class="item"><h3>Your internet address</h3>
 <dl><dt>Sent to</dt><dd>Maak's server, like any website you open.</dd>
-<dt>Why</dt><dd>To limit how many requests one caller can make per hour and per day.</dd>
+<dt>Why</dt><dd>To limit how many requests one caller can make per hour and per day, and how many AI calls Maak makes in a day in total.</dd>
 <dt>Kept</dt><dd>Only as a one-way code made from it (the address itself is not stored), deleted after 3 days. The site host (GitHub Pages) and Google Fonts also see your address when your browser loads the page.</dd></dl></div>
 
 <div class="item"><h3>On your phone</h3>
-<dl><dt>Kept</dt><dd>Your current visit and your language choice, in your browser's storage. Clear the site's data in your browser to remove them.</dd></dl></div>
+<dl><dt>Kept</dt><dd>The errand you chose (bank or hospital), your name if you add it in "My cards", and your "Did it work?" answer, in your browser's storage. Clear the site's data in your browser to remove them.</dd></dl></div>
 
 <div class="item"><h3>Volunteer signers (/try)</h3>
 <dl><dt>Sent to</dt><dd>Maak's database, only after you agree.</dd>
@@ -94,16 +95,17 @@ footer a{display:inline-block;padding-block:6px}
 <section class="ar" lang="ar" dir="rtl">
 <h2>الخصوصية باختصار</h2>
 <ul>
-<li>فيديو الإشارة مش بيخرج من موبايلك. الكاميرا بتتحول لنقط حركة على الموبايل نفسه.</li>
-<li>الصور اللي إنت بتختار تبعتها (ضهر البطاقة، أو صورة شاشة مصر الرقمية) بتروح لسيرفر معاك ولشركة Anthropic (اللي عاملة Claude) علشان تتقري مرة واحدة. معاك مش بيحفظها.</li>
-<li>الكلام اللي الموظف بيكتبه بيروح بنفس الطريقة، ومش بيتحفظ.</li>
+<li>فيديو الإشارة مش بيخرج من موبايلك. الكاميرا بتتحول لنقط حركة على الموبايل نفسه، والشاشة بتوري النقط بس.</li>
+<li>طلبك بس (أنهي مشوار، أو الجملة اللي اتقرت) بيروح لسيرفر معاك ولشركة Anthropic (اللي عاملة Claude). معاك مش بيحفظه. لو القارئ مش متأكد، بيوريك صور ومش بيبعت حاجة.</li>
+<li>الموظف بيشوف الشاشة بعد ما إنت توافق بس. اللي بيكتبه أو بيدوس عليه بيفضل على موبايلك.</li>
+<li>المترجم دلوقتي تجربة بس: مفيش مترجم حقيقي، ومفيش حاجة بتتبعت لحد.</li>
 <li>عنوان النت بتاعك بيتحوّل لكود مش بيرجع، علشان الحد اليومي، وبيتمسح بعد ٣ أيام.</li>
 <li>لو سجّلت إشارات في صفحة try: بنحفظ نقط حركة الإيد والوش بس، من غير فيديو. تقدر تمسحها بالكود بتاعك من نفس الصفحة.</li>
 </ul>
 <p data-contact hidden>للتواصل: <a data-contact-link href="#"></a></p>
 </section>
 
-<footer>Draft for review, 8 Dec 2026 · <a href="/">Maak</a> · <a href="/tests/">Test results</a></footer>
+<footer>Draft for review, 9 Dec 2026 · <a href="/">Maak</a> · <a href="/tests/">Test results</a></footer>
 </main>
 <script>
 // Contact address: left empty on purpose until one is chosen; while empty, every contact line stays hidden.
