@@ -234,7 +234,14 @@ h2.sc .tx,.csheet h1.sc .tx{font-size:20px}
 .ck .t{font-size:15px}
 .ck.err{box-shadow:inset 0 0 0 2px var(--danger)}
 h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
-.sentinfo{font-size:15px;color:var(--text2);line-height:1.45;margin-top:-8px}
+.sentinfo{font-size:15px;color:var(--text2);line-height:1.45;margin:8px 0 0}
+.more summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;font-weight:600;font-size:15px;color:var(--accent);cursor:pointer}
+.more summary::-webkit-details-marker{display:none}.more summary .i{width:18px;height:18px;transform:rotate(-90deg);transition:transform .2s}
+.more[open] summary .i{transform:rotate(90deg)}
+/* sign video spot: contain, never crop the hands */
+.hero{position:relative;overflow:hidden;flex:none}.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#F5F5F5}
+.pic-c.hero:has(video){height:240px}
+.hero.cs{height:200px;border-radius:16px;background:#F5F5F5}
 .err-line{display:flex;align-items:center;gap:8px;color:#B42318;font-weight:500;font-size:15px}
 .err-line svg{width:20px;height:20px;flex:none}
 .chip{font-size:15px}
@@ -287,16 +294,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   <div class="hdr"><span class="name" data-t="maak"></span><span class="sp"></span>
     <button class="hbtn" data-go="sessions" hidden><svg class="i"><use href="#i-history"/></svg><span data-t="mySessions"></span></button>
     <button class="lang" data-lang></button></div>
-  <div class="pic-c"><img src="../app/art/book.svg" alt=""></div>
-  <h1 class="sc" data-sign="intro"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx"><span id="wTitle"></span><span class="l2" id="wSub"></span></span></h1>
-  <div class="how">
-    <div class="st"><span class="tile"><svg class="i"><use href="#i-hand"/></svg></span><span data-t="youSign"></span></div>
-    <span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span>
-    <div class="st"><span class="tile"><svg class="i hd"><use href="#i-hand-dots"/></svg></span><span data-t="keepsDots"></span></div>
-    <span class="arw"><svg class="i flip"><use href="#i-arrow-right"/></svg></span>
-    <div class="st"><span class="tile"><img src="../app/art/still/book.svg" alt=""></span><span data-t="maakLearns"></span></div>
-  </div>
-  <div class="info"><span class="ln"><svg class="i"><use href="#i-clock"/></svg><span data-t="min15"></span></span><span class="ln"><svg class="i"><use href="#i-video-off"/></svg><span data-t="stays"></span></span><span class="ln"><svg class="i"><use href="#i-download"/></svg><span data-t="dataUse"></span></span><span class="ln" id="wCode" hidden><svg class="i"><use href="#i-key"/></svg><span><span data-t="code"></span>: <span class="code-i" id="wCodeV"></span></span></span></div>
+  <div class="pic-c hero" data-hero="intro"><img src="../app/art/book.svg" alt=""></div>
+  <h1 class="sc"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx"><span id="wTitle"></span><span class="l2" id="wSub"></span></span></h1>
+  <div class="info"><span class="ln"><svg class="i"><use href="#i-clock"/></svg><span data-t="min15"></span></span><span class="ln"><svg class="i"><use href="#i-video-off"/></svg><span data-t="stays"></span></span><span class="ln" id="wCode" hidden><svg class="i"><use href="#i-key"/></svg><span><span data-t="code"></span>: <span class="code-i" id="wCodeV"></span></span></span></div>
   <div class="push"></div>
   <button class="btn p stick" id="start"><svg class="i flip" id="startI"><use href="#i-arrow-right"/></svg><span id="startT"></span></button>
   <button class="btn q" id="newPerson" hidden><svg class="i"><use href="#i-user-plus"/></svg><span data-t="newPerson"></span></button>
@@ -306,11 +306,12 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 <div class="dim" id="cdim" hidden></div>
 <section class="screen csheet" id="s-consent" hidden role="dialog" aria-modal="true" aria-labelledby="consentT">
   <div class="ctop"><button class="lang" data-lang></button><button class="cclose" id="cclose" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="closeSheet"></span></button></div>
-  <h1 class="sc" id="consentT" tabindex="-1" data-sign="consent"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></h1>
+  <div class="hero cs" data-hero="consent" hidden></div>
+  <h1 class="sc" id="consentT" tabindex="-1"><span class="th"><img src="img/mascot-watching.webp" alt=""><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></span><span class="tx" data-t="beforeStart"></span></h1>
   <p class="runby" data-t="runBy"></p>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="adult"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic" aria-hidden="true"><svg class="i"><use href="#i-18"/></svg></span><span class="t" data-t="adult"></span></div>
   <div class="ck" role="checkbox" aria-checked="false" tabindex="0" data-c="train"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="ic" aria-hidden="true"><svg class="i hd"><use href="#i-hand-dots"/></svg></span><span class="t" data-t="points"></span></div>
-  <p class="sentinfo" data-t="whatSent"></p>
+  <details class="more"><summary><span data-t="whatSentQ"></span><svg class="i"><use href="#i-chevron-left"/></svg></summary><p class="sentinfo" data-t="whatSent"></p></details>
   <p class="err-line" id="ckErr" hidden><svg class="i"><use href="#i-triangle-alert"/></svg><span data-t="tickBoth"></span></p>
   <div class="line"><span class="tile sm"><svg class="i"><use href="#i-trash-2"/></svg></span><span data-t="deleteRight"></span></div>
   <div class="lbl" id="whoL" data-t="aboutYou"></div>
@@ -427,8 +428,8 @@ const W={
 en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short sentences.',allDoneTitle:'All 35 done.',allDoneSub:'Thank you!',min15:'About 15 min',stays:'No video is saved or sent',dataUse:'Uses about 14 MB of internet',
  tagSent:'Sent',tagWait:'Waiting to send',tagFail:'Not sent',tagSending:'Sending…',takesN:n=>`${n} of 3 takes`,takeOf:n=>`Take ${n} of 3`,youSign:'You sign',keepsDots:'Phone keeps dots',maakLearns:'Maak learns',
  redoLast:'Redo last take',redoPrev:'Redo previous sentence',start:'Start',continue:'Continue',newPerson:'New person',
- beforeStart:'Before you start',runBy:'Collected by the Maak team in Egypt.',adult:"I'm 18 or older",points:'I agree to send dots of my hands, face and body, and my answer below. No video.',
- whatSent:'Sent with each sign: the dots, which sentence and try, your answer below (if you pick one), the page language, when you agreed, and your code. No video, no name, no phone details.',
+ beforeStart:'Before you start',runBy:'Collected by the Maak team in Egypt.',adult:"I'm 18 or older",points:'Send dots of my hands, face and body. No video.',
+ whatSent:'With each sign: the dots, which sentence and try, your answer below (if you pick one), the page language, when you agreed, and your code. No video, no name, no phone details.',
  aboutYou:'About you (optional)',deaf:'Deaf',hoh:'Hard of hearing',hearingSign:'Hearing, I sign',next:'Set up camera',tickBoth:'Tick both boxes to go on.',closeSheet:'Close',
  setupCamera:'Set up your camera',tipUpright:'Phone upright',tipWaist:'Head to waist',tipHands:'Hands up, then down',turnOnCamera:'Turn on camera',
  finish:'Stop here',previous:'Previous',dontKnow:'Skip',stop:'Done signing',sentenceN:n=>`Sentence ${n}`,
@@ -437,7 +438,7 @@ en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short senten
  camUnsupported:"This phone can't read movement. Open this link in Chrome or on another phone.",noNet:'No internet. Connect and try again.',copyLink:'Copy link for Chrome',linkCopied:'Link copied. Paste it in Chrome.',linkCopyFail:"Couldn't copy. Open this page in Chrome.",
  storageFull:'Phone storage is full. Connect to the internet to send your signs.',offlineSaved:'Offline · saved on phone',
  thankYou:'Thank you!',nothingYet:'Nothing recorded yet',backToCamera:'Back to camera',signedN:n=>`You signed ${n} sentence${n==='1'?'':'s'}`,doneOf:(a,b)=>`${a} of ${b} sentences done`,done:'Done',sendAgain:'Send again',notSent:n=>`${n} not sent yet. Check the internet.`,sending:'Sending…',
- mySessions:'My recordings',code:'Your code',keepCode:'Keep this code. To delete your recordings, give it to the helper or organiser who gave you this link.',deleteRight:'To delete your recordings later, give your code to the helper or organiser who gave you this link.',
+ mySessions:'My recordings',code:'Your code',keepCode:'Keep this code. To delete your recordings, give it to the helper or organiser who gave you this link.',deleteRight:'Want them deleted later? Give your code to the organiser.',whatSentQ:'What is sent',
  copy:'Copy',copied:'Copied',copyFail:"Couldn't copy. Write the code down.",deleteSession:'Delete these recordings',noSessions:'No recordings yet',earlier:'Earlier on this phone',recordMore:'Record more sentences',sentences:n=>`${n} sentence${n==='1'?'':'s'}`,today:'Today',
  deleteQ:n=>n==='0'?'Delete these recordings?':`Delete your ${n} sentence${n==='1'?'':'s'}?`,cantUndo:"They'll be removed from this phone and from Maak. Can't be undone.",delete:'Delete',keep:'Keep it',
  delOffline:'No internet. Nothing was deleted. Connect and try again.',delNotReady:"This phone can't delete these recordings. Nothing was deleted. Give your code to the helper or organiser who gave you this link, and they will delete it.",delFailed:"Couldn't delete right now. Nothing was deleted. Try again later.",sessionDeleted:'Recordings deleted',
@@ -445,8 +446,8 @@ en:{maak:'Maak',welcomeTitle:'Help Maak learn.',welcomeSub:'Sign 35 short senten
 ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم.',welcomeSub:'سجّل ٣٥ جملة قصيرة بالإشارة.',allDoneTitle:'خلّصت الـ٣٥ جملة.',allDoneSub:'شكراً!',min15:'حوالي ربع ساعة',stays:'الفيديو مش بيتسجّل ولا بيتبعت',dataUse:'بياخد حوالي ١٤ ميجا نت',
  tagSent:'اتبعت',tagWait:'مستني يتبعت',tagFail:'ماتبعتش',tagSending:'بنبعت…',takesN:n=>`${n} من ٣ مرات`,takeOf:n=>`مرة ${n} من ٣`,youSign:'انت بتشاور',keepsDots:'الموبايل بياخد النقط',maakLearns:'«معاك» بيتعلم',
  redoLast:'سجّل آخر مرة تاني',redoPrev:'سجّل الجملة اللي فاتت تاني',start:'ابدأ',continue:'كمّل',newPerson:'شخص جديد',
- beforeStart:'قبل ما تبدأ',runBy:'فريق «معاك» في مصر هو اللي بيجمعها.',adult:'عندي ١٨ سنة أو أكتر',points:'موافق أبعت نقط إيدي ووشي وجسمي، وإجابتي تحت. من غير فيديو.',
- whatSent:'اللي بيتبعت مع كل إشارة: النقط، ورقم الجملة والمحاولة، وإجابتك تحت (لو اخترت)، ولغة الصفحة، ووقت موافقتك، والكود بتاعك. مفيش فيديو ولا اسم ولا بيانات موبايل.',
+ beforeStart:'قبل ما تبدأ',runBy:'فريق «معاك» في مصر هو اللي بيجمعها.',adult:'عندي ١٨ سنة أو أكتر',points:'موافق أبعت نقط إيدي ووشي وجسمي. من غير فيديو.',
+ whatSent:'مع كل إشارة: النقط، ورقم الجملة والمحاولة، وإجابتك تحت (لو اخترت)، ولغة الصفحة، ووقت موافقتك، والكود بتاعك. مفيش فيديو ولا اسم ولا بيانات موبايل.',
  aboutYou:'عنك (اختياري)',deaf:'أصم',hoh:'ضعيف السمع',hearingSign:'سامع وبعرف إشارة',next:'جهّز الكاميرا',tickBoth:'علّم على المربعين عشان تكمّل.',closeSheet:'اقفل',
  setupCamera:'جهّز الكاميرا',tipUpright:'الموبايل واقف',tipWaist:'من راسك لوسطك',tipHands:'ارفع إيدك ونزّلها',turnOnCamera:'شغّل الكاميرا',
  finish:'كفاية كده',previous:'اللي قبلها',dontKnow:'عدّيها',stop:'خلصت',sentenceN:n=>`جملة ${n}`,
@@ -455,7 +456,7 @@ ar:{maak:'معاك',welcomeTitle:'ساعد «معاك» يتعلم.',welcomeSub:
  camUnsupported:'الموبايل ده مش قادر يقرا الحركة. افتح اللينك في Chrome أو على موبايل تاني.',noNet:'مفيش نت. اتوصل بالنت وجرّب تاني.',copyLink:'انسخ اللينك وافتحه في Chrome',linkCopied:'اتنسخ اللينك. الصقه في Chrome.',linkCopyFail:'معرفناش ننسخ. افتح الصفحة دي في Chrome.',
  storageFull:'مساحة الموبايل خلصت. اتوصل بالنت عشان نبعت الإشارات.',offlineSaved:'مفيش نت · محفوظ على الموبايل',
  thankYou:'شكراً!',nothingYet:'لسه ما سجّلتش حاجة',backToCamera:'ارجع للكاميرا',signedN:n=>`شاورت ${arSent(n)}`,doneOf:(a,b)=>`${a} من ${b} جملة خلصوا`,done:'تمام',sendAgain:'ابعت تاني',notSent:n=>`${n} لسه ما اتبعتش. اتأكد من النت.`,sending:'بنبعت…',
- mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك، إدّيه للي ساعدك أو للمنظّم اللي إدّاك اللينك.',deleteRight:'لو حبيت تمسح تسجيلاتك بعدين، إدّي الكود بتاعك للي ساعدك أو للمنظّم اللي إدّاك اللينك.',
+ mySessions:'تسجيلاتي',code:'الكود بتاعك',keepCode:'احتفظ بالكود ده. لو حبيت تمسح تسجيلاتك، إدّيه للي ساعدك أو للمنظّم اللي إدّاك اللينك.',deleteRight:'عايز تمسحها بعدين؟ إدّي الكود بتاعك للمنظّم.',whatSentQ:'إيه اللي بيتبعت؟',
  copy:'انسخ',copied:'اتنسخ',copyFail:'معرفناش ننسخ. اكتب الكود عندك.',deleteSession:'امسح التسجيلات دي',noSessions:'لسه مفيش تسجيلات',earlier:'قبل كده على الموبايل ده',recordMore:'سجّل جمل تانية',sentences:n=>arSent(n),today:'النهارده',
  deleteQ:n=>{const k=arN(n);return k===0?'تمسح التسجيلات دي؟':k===1?'تمسح الجملة بتاعتك؟':k===2?'تمسح الجملتين بتوعك؟':k<=10?`تمسح الـ${n} جمل بتوعك؟`:`تمسح الـ${n} جملة بتوعك؟`},cantUndo:'هتتمسح من الموبايل ومن «معاك». مش هترجع تاني.',delete:'امسح',keep:'سيبه',
  delOffline:'مفيش نت. ولا حاجة اتمسحت. اتوصل بالنت وجرّب تاني.',delNotReady:'الموبايل ده مايقدرش يمسح التسجيلات دي. ولا حاجة اتمسحت. إدّي الكود بتاعك للي ساعدك أو للمنظّم اللي إدّاك اللينك، وهو هيمسحها.',delFailed:'معرفناش نمسح دلوقتي. ولا حاجة اتمسحت. جرّب تاني بعدين.',sessionDeleted:'التسجيلات اتمسحت',
@@ -481,6 +482,10 @@ function playSign(key){if(!SIGN_CLIPS.includes(key))return;const url='signs/'+ke
 function addSignChips(){document.querySelectorAll('h1.sc[data-sign],h2.sc[data-sign]').forEach(h=>{if(h.nextElementSibling&&h.nextElementSibling.classList.contains('wsign'))return;
   const b=document.createElement('button');b.className='wsign';b.dataset.sign=h.dataset.sign;b.innerHTML='<span class="pc"><svg class="i"><use href="#i-play"/></svg></span><span data-t="watchSign"></span>';
   b.onclick=()=>playSign(signKey(b));h.after(b)});syncSignChips()}
+/* 9 Dec (Wael #3): a sign video at the top of Welcome and Consent. Shows only when its clip is listed in SIGN_CLIPS;
+   until then Welcome keeps its picture and the Consent spot stays hidden, so nothing promises a video we don't have. */
+function setupHeroes(){document.querySelectorAll('[data-hero]').forEach(h=>{const k=h.dataset.hero;if(!SIGN_CLIPS.includes(k)||h.querySelector('video'))return;
+  const poster=h.querySelector('img');h.innerHTML='<video src="signs/'+k+'.mp4" autoplay muted loop playsinline controls'+(poster?' poster="'+poster.getAttribute('src')+'"':'')+'></video>';h.hidden=false})}
 function syncSignChips(){document.querySelectorAll('.wsign').forEach(b=>{b.hidden=!SIGN_CLIPS.includes(signKey(b))})}
 const KEYS=SENT_AR.map((_,i)=>'s'+String(i+1).padStart(2,'0'));
 const TAKES=3,N=SENT_AR.length;
@@ -505,7 +510,7 @@ const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const
 const fresh=()=>({session:newCode(),consent:null,meta:{},i:0,takes:{},sent:0,started:null});
 let S=store.get('maak_try',null)||fresh();
 const save=()=>store.set('maak_try',S);
-addSignChips(); /* after KEYS and S exist */
+addSignChips();setupHeroes(); /* after KEYS and S exist */
 const queue=()=>store.get('maak_try_q',[]);
 const mineQ=()=>queue().filter(x=>!x.session||x.session===S.session);
 /* earlier people on this phone ("New person"): their codes stay listed in My recordings */
