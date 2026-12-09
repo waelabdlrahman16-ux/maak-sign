@@ -234,12 +234,17 @@ seen.length = 0;
 o = await E({ pack: "hospital_reception", goal: "?", unsure_turns: 2 });
 check("E6 two unsure turns -> handoff, Wasel + demo, signed action, 0 model calls", o.status === "handoff" && o.interpreter?.[0]?.id === "wasel" && !!o.proposed_action?.token && nModel() === 0, JSON.stringify(o).slice(0, 200));
 
-// E7 missing bank -> missing_info, only the steps that are the same for every bank, no bank-specific tile
+// E7 no bank ("Your bank", locked 9 Dec) -> ok, no "Which bank?", no bank-specific tile even if the model cites one
 seen.length = 0;
 script.push(() => tools(["errand_rules"]));
 script.push(() => eAns({ status: "ok", tiles: [{ from: "nbe_steps", icon: "account_balance", text_en: "Start online", text_ar: "ابدأ أونلاين", big: "" }] }));
 o = await E({ pack: "bank_savings", goal: "Open a savings account #7" });
-check("E7 no bank: missing_info + 'Which bank?', 3 common steps, no NBE tile", o.status === "missing_info" && o.question?.en === "Which bank?" && o.steps.length === 3 && o.tiles.length === 0, JSON.stringify(o).slice(0, 250));
+check("E7 no bank: ok, no 'Which bank?', no NBE tile", o.status === "ok" && !o.question?.en && o.tiles.length === 0 && o.steps.length > 0, JSON.stringify(o).slice(0, 250));
+seen.length = 0;
+script.push(() => tools(["errand_rules"]));
+script.push(() => eAns({ status: "missing_info", tiles: [] }));
+o = await E({ pack: "bank_savings", goal: "Open a savings account #7b" });
+check("E7b no bank: a model 'missing_info' becomes ok (never asks which bank)", o.status === "ok" && !o.question?.en, JSON.stringify(o).slice(0, 200));
 
 // E8 safeguards: MAAK_AGENT_OFF -> 0 model calls (errand, plan, act); missing origin -> 403; model-call bucket; Stop
 Deno.env.set("MAAK_AGENT_OFF", "1"); seen.length = 0; script.length = 0;
