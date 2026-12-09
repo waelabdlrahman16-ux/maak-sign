@@ -3,7 +3,7 @@
 // tests/errand_tools_test.ts runs every tool with fetch replaced by a function that throws.
 // The pack and the bank come from the validated request, never from the model, so the model cannot switch banks.
 import { GOVERNORATES, isSourced, OFFICIAL_SIGN_DICTIONARY } from "./packs.ts";
-import type { BankId, Fact, Pack, Paper, Phrase, SourcedFact, Topic } from "./packs.ts";
+import type { BankId, Fact, Pack, Paper, PaperKind, Phrase, SourcedFact, Topic } from "./packs.ts";
 
 // Recorded sign clips on main (clips/*.mp4) that the app may show as video (app CLIP list: openly licensed only).
 // kg_esmak exists in clips/ but is not in the app's CLIP list, so it is not offered here.
@@ -38,12 +38,17 @@ export type Seen = {
   unsure: Set<Topic>;
   interpreter: InterpreterOption[] | null;
   results: Record<string, string>;
+  /** v36: paper kinds returned by my_papers in this request (the only paper ids next_step may show as choices). */
+  kinds: Map<string, PaperKind>;
 };
-export const newSeen = (): Seen => ({ facts: new Map(), papers: new Map(), clips: new Set(), unsure: new Set(), interpreter: null, results: {} });
-export type Ctx = { pack: Pack; bank?: BankId; today: string; fail?: string; seen: Seen };
+export const newSeen = (): Seen => ({ facts: new Map(), papers: new Map(), clips: new Set(), unsure: new Set(), interpreter: null, results: {}, kinds: new Map() });
+/** have (v36, next_step only): paper KIND ids the person said she carries, already validated against the pack. Never numbers. */
+export type Ctx = { pack: Pack; bank?: BankId; today: string; fail?: string; seen: Seen; have?: string[] };
 export type ToolOut = { name: string; ok: boolean; content: string; log: LogLine[] };
 
 export const TOOL_NAMES = ["errand_rules", "papers_checklist", "branch_info", "sign_lookup", "interpreter_options"] as const;
+/** v36 next_step: the errand tools plus my_papers. All read-only. */
+export const NEXT_TOOL_NAMES = [...TOOL_NAMES, "my_papers"] as const;
 
 const TOPIC_TITLE: Record<Topic, [string, string]> = {
   rules: ["How it works", "الخطوات"],
@@ -191,6 +196,23 @@ function interpreterOptions(ctx: Ctx): ToolOut {
     log: [line ?? { state: "unsure", title_en: "Only the demo interpreter is available", title_ar: "متاح بس مترجم التجربة", source: null, topic_icon: "support_agent" }] };
 }
 
+/** my_papers (v36): the paper KINDS the person said she has with her (picked in this visit or saved on the phone), plus
+ *  the pack's list of kinds she can be asked about. Ids and pack labels only: no number, name or free text ever. */
+function myPapers(ctx: Ctx): ToolOut {
+  const { pack, seen } = ctx;
+  if (ctx.fail === "my_papers") return failed("my_papers", ctx, "papers", "Could not read your papers", "معاك ماقدرش يقرا ورقك");
+  const byId = new Map(pack.paper_kinds.map((k) => [k.id, k]));
+  const have = [...new Set((ctx.have || []).filter((id) => byId.has(id)))];
+  for (const k of pack.paper_kinds) seen.kinds.set(k.id, k);
+  const names = have.map((id) => byId.get(id)!);
+  return {
+    name: "my_papers", ok: true,
+    content: JSON.stringify({ have, kinds: pack.paper_kinds.map((k) => ({ id: k.id, en: k.en, ar: k.ar })), note: "have = paper kinds she said she carries (ids only). Ask her before assuming she has any other kind." }),
+    log: [{ state: "ok", title_en: names.length ? `Your papers: ${names.map((k) => k.en).join(", ")}` : "Your papers: none saved yet",
+      title_ar: names.length ? `ورقك: ${names.map((k) => k.ar).join("، ")}` : "ورقك: مفيش ورق متسجل لسه", source: { publisher: "My cards", checked_on: ctx.today }, topic_icon: "description" }],
+  };
+}
+
 /** Run one tool by name. Unknown names fail. Results are kept in ctx.seen.results for the backup call. */
 export function runErrandTool(name: string, input: unknown, ctx: Ctx): ToolOut {
   const out = name === "errand_rules" ? errandRules(ctx)
@@ -198,6 +220,7 @@ export function runErrandTool(name: string, input: unknown, ctx: Ctx): ToolOut {
     : name === "branch_info" ? branchInfo(input, ctx)
     : name === "sign_lookup" ? signLookup(input, ctx)
     : name === "interpreter_options" ? interpreterOptions(ctx)
+    : name === "my_papers" ? myPapers(ctx)
     : { name, ok: false, content: JSON.stringify({ error: "unknown tool" }), log: [{ state: "failed", title_en: "Unknown tool", title_ar: "أداة مش معروفة", source: null, topic_icon: "help" } as LogLine] };
   if (out.ok && name !== "sign_lookup" && name !== "branch_info") ctx.seen.results[name] = out.content;
   return out;
@@ -213,6 +236,14 @@ export function errandToolDefs(pack: Pack) {
     { name: "branch_info", description: "Read-only. Branch hours for the bank in a governorate (fixed list). No sourced hours = none given.", input_schema: { type: "object", properties: { governorate: { type: "string", enum: GOVERNORATES } }, required: ["governorate"] } },
     { name: "sign_lookup", description: "Read-only. A recorded sign clip for one pack sentence (phrase_id). Free text cannot be signed.", input_schema: { type: "object", properties: { phrase_id: { type: "string", enum: phraseIds } } } },
     { name: "interpreter_options", description: "Read-only. Human interpreter options for this pack; Maak's own interpreter is a labelled demo.", input_schema: none },
+  ];
+}
+
+/** v36 next_step tools: the errand tools plus my_papers (all read-only). */
+export function nextToolDefs(pack: Pack) {
+  return [
+    ...errandToolDefs(pack),
+    { name: "my_papers", description: "Read-only. The paper KINDS the person said she has with her (ids only), and the pack's paper kinds you may ask her about. Never numbers.", input_schema: { type: "object", properties: {} } },
   ];
 }
 

@@ -1,0 +1,291 @@
+[
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   }
+  ],
+  "rephrase_count": 0
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "customer_pick",
+   "id": "none"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   }
+  ],
+  "rephrase_count": 0
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "اه ماشي بعدين"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   },
+   {
+    "who": "customer",
+    "id": "none"
+   }
+  ],
+  "rephrase_count": 0
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "اه ماشي بعدين"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   },
+   {
+    "who": "customer",
+    "id": "none"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   }
+  ],
+  "rephrase_count": 1
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "اه ماشي بعدين"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   },
+   {
+    "who": "customer",
+    "id": "none"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   }
+  ],
+  "rephrase_count": 2
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "اه ماشي بعدين"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   },
+   {
+    "who": "customer",
+    "id": "none"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   }
+  ],
+  "rephrase_count": 0
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "اه ماشي بعدين"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   },
+   {
+    "who": "customer",
+    "id": "none"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   }
+  ],
+  "rephrase_count": 1
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "text",
+   "text_ar": "اه ماشي بعدين"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "محتاج إثبات سكن لو العنوان مش زي البطاقة"
+   },
+   {
+    "who": "customer",
+    "id": "none"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   },
+   {
+    "who": "staff",
+    "text": "اه ماشي بعدين"
+   }
+  ],
+  "rephrase_count": 2
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "steps",
+   "ids": [
+    "st_id",
+    "st_window:3"
+   ]
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   }
+  ],
+  "rephrase_count": 0
+ },
+ {
+  "lang": "en",
+  "pack": "bank_savings",
+  "goal_id": "open_savings",
+  "staff": {
+   "kind": "reply",
+   "id": "qr_yes"
+  },
+  "have": [],
+  "turns": [
+   {
+    "who": "customer",
+    "id": "sp_open_savings"
+   },
+   {
+    "who": "staff",
+    "text": "اتفضل البطاقة، روح شباك ٣"
+   }
+  ],
+  "rephrase_count": 0
+ }
+]

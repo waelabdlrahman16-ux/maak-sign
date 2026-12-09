@@ -2,7 +2,7 @@
 // Run: tests/run_agent_tests.sh   (copies tools.ts and packs.ts next to this file)
 import { GOVERNORATES, isSourced, PACKS } from "./packs.ts";
 import type { Pack, SourcedFact } from "./packs.ts";
-import { CLIPS, errandToolDefs, newSeen, packProblems, runErrandTool, TOOL_NAMES } from "./tools.ts";
+import { CLIPS, errandToolDefs, newSeen, NEXT_TOOL_NAMES, nextToolDefs, packProblems, runErrandTool, TOOL_NAMES } from "./tools.ts";
 
 function ok(cond: unknown, msg: string) { if (!cond) throw new Error("expected: " + msg); }
 const TODAY = "2026-12-09";
@@ -128,4 +128,27 @@ Deno.test("tool definitions: 5 read-only tools, no pack or bank input (they come
   const defs = errandToolDefs(PACKS.bank_savings);
   ok(defs.length === 5 && defs.every((d) => d.description.startsWith("Read-only.")), "5 read-only tools");
   ok(defs.every((d: any) => !("pack" in (d.input_schema.properties || {})) && !("bank" in (d.input_schema.properties || {}))), "no pack/bank inputs");
+});
+
+Deno.test("my_papers (v36): ids only, validated against the pack; read-only; failure flag; log line from My cards", () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (() => { throw new Error("tools must not call fetch"); }) as typeof fetch;
+  try {
+    for (const pack of Object.values(PACKS)) {
+      ok(pack.paper_kinds.length >= 2 && pack.paper_kinds.every((k) => /^[a-z_]+$/.test(k.id) && k.en && k.ar && k.art), `${pack.id} paper kinds`);
+      ok(pack.staff_steps.length >= 4 && pack.staff_steps.every((s) => /^st_[a-z]+$/.test(s.id)), `${pack.id} staff steps`);
+      for (const fail of [undefined, ...NEXT_TOOL_NAMES]) {
+        const c = { ...ctx(pack, undefined, fail), have: ["national_id", "29801011234567", "made_up"] };
+        const t = runErrandTool("my_papers", {}, c);
+        const o = JSON.parse(t.content);
+        if (fail === "my_papers") { ok(!t.ok && t.log[0].state === "failed" && c.seen.kinds.size === 0, "my_papers fails with the flag"); continue; }
+        ok(t.ok && JSON.stringify(o.have) === '["national_id"]', `${pack.id}: only valid kind ids echoed: ${JSON.stringify(o.have)}`);
+        ok(!t.content.includes("2980101"), "a number never comes back");
+        ok(c.seen.kinds.size === pack.paper_kinds.length, "kinds registered for the shape guard");
+        ok(t.log[0].title_en === "Your papers: National ID" && t.log[0].source?.publisher === "My cards", JSON.stringify(t.log));
+      }
+    }
+  } finally { globalThis.fetch = real; }
+  const defs = nextToolDefs(PACKS.bank_savings);
+  ok(defs.length === 6 && defs.at(-1)!.name === "my_papers" && JSON.stringify(defs.at(-1)!.input_schema) === '{"type":"object","properties":{}}', "my_papers takes no input");
 });

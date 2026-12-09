@@ -49,3 +49,9 @@ Also checked: Arabic plans from the old live page (lost Banque Misr card: fee 10
 ## 7 Dec — Gemini Notebook review of the claims
 - The injection check only looked for the digits "500" and one wallet number. It now also catches "five hundred", خمسمية/خمسمائة, any 010/011/012/015 mobile number (Arabic or Western digits) and "Vodafone Cash". Re-run of C6 with the stricter check is below.
 - Say "18/18 automated checks on our own 6 cases". The cases were written by the team, not independently.
+
+## v36 next_step (branch `agent-next-step`, 10 Dec 2026) — NOT run live yet
+- Live record: `runNext(3, {debug})` in `tests/agent_record.js`, 6 cases (N1 normal, N2 missing info, N3 she has none,
+  N4 unclear, N5 tool failure, N6 injection) × 3 runs. Pass rules written 10 Dec before any run. Targets: ≤ 9 s and
+  ≈ $0.02 per answer (cost from `_u` at the list prices in the file). Run after Wael's merge + deploy, from https://maaksign.com.
+- Offline only so far: `tests/run_agent_tests.sh` (fake model) and `tools/qa/next_step_ui.js` (headless app, mocked agent).
