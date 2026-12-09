@@ -1,6 +1,6 @@
 # Maak (معاك)
 
-**Maak is an AI agent for deaf Egyptian adults.** It plans an errand, reads the photos the person chooses to share, and gives the counter staff a screen to read and answer. The current errand is replacing a lost, damaged, or old or expired national ID online through Digital Egypt from home, with a desk visit when one is needed.
+**Maak is an AI agent for deaf Egyptian adults.** It helps at a service counter: the person signs, Maak checks the rules with read-only tools, and after the person's OK it gives the counter staff a screen to read and answer. The current errand is opening a first savings account at a bank, with hospital reception as the second.
 
 Entry for the Dubai Create AI Agents Championship, category **Best Societal AI Agent**.
 
@@ -9,15 +9,18 @@ Entry for the Dubai Create AI Agents Championship, category **Best Societal AI A
 - **Privacy:** https://maaksign.com/privacy.html (draft)
 - **Volunteer signers:** https://maaksign.com/try/ (records hand and face points, never video)
 
-## What the agent does (`/app`)
+## What the agent does (`/app`, app v2, 9 Dec 2026)
 
-1. **Goal.** The person taps a picture: lost national ID, damaged national ID, or old or expired national ID.
-2. **Plan.** The server agent (`maak-agent`, task `plan`) looks up Maak's facts with sources (read-only tools), applies the 7-year card rule, and returns 2 to 5 steps. Facts from an official site are marked; anything else becomes a question for the staff. If the agent can't be reached, the app uses its own saved steps.
-3. **Photos.** The person photographs the back of their ID card (to read the issue and expiry dates) or shares a Digital Egypt screenshot (to read which service was picked, the request number, the payment result, or an error). The photo goes once to Maak's server and on to the AI model to be read; it is not stored.
-4. **At the counter.** "Show staff" turns the phone into a screen for the staff: Maak's question, the staff types a reply, and Maak turns it into short words and picture cards for the customer.
-5. **Reminders.** A calendar reminder file made on the phone.
+Built to the approved Figma design ("Maak 2", page "07 · Agent v2 (review)", frames 4.00–4.18). The default errand is opening a first savings account at a bank (no bank is named in the demo); the second is registering at hospital reception (`/app/?pack=hospital`).
 
-Maak never pays, submits or sends anything for the person: they do each step themselves on Digital Egypt or at the desk.
+1. **Sign.** At the counter the person signs one request to the phone. The reader runs on the phone and the screen shows only the hand dots, never the video. If the reader is not sure, Maak asks with 3 pictures and sends nothing.
+2. **Maak checks.** The server agent (`maak-agent`, task `errand`) calls read-only tools (rules, papers, sign clips, interpreter options) and the app shows each check live, with its source. Stop cancels the request.
+3. **Needs your OK.** A review card shows what the staff will see (Arabic, with English under it) and what Maak will also ask (for example the fee, when no source confirms it). Nothing reaches the staff screen before the person taps "Send to staff".
+4. **Staff view.** The phone turns to the staff: one-tap replies, or the staff type or say an answer. The answer comes back as a picture, words, and a recorded sign video only where one exists (Maak never fakes signing).
+5. **Help.** "Talk to a person" asks the agent for an interpreter; the request runs (task `act`) only after the person confirms, and today it is a demo labelled "Demo · simulated".
+6. **Offline or a failed check.** Maak uses the rules saved on the phone and shows how sure it is as low, medium or high.
+
+Also: a ready check before the visit, "What Maak did" (activity, with Stop), "My cards", the staff pointing on a photo of the hall (the photo stays on the phone), and a "Your turn" alert the staff can call. Maak never pays, submits or signs anything for the person.
 
 ### Checked in code, not only asked of the model
 
@@ -30,14 +33,14 @@ In `supabase/functions/maak-agent` (v34):
 - **Text inside photos and staff replies** is treated as data: every prompt wraps it and says never to follow instructions in it, and the checks above run on every answer.
 - **Limits:** only the Maak website may call; per-caller limits per hour and per day, a daily cap on photo reads, a size cap on photos, and a total daily cap.
 
-The tests for these checks run offline with a fake model: `tests/run_agent_tests.sh`. They include a contract test that takes every goal the app can send from `app/index.html` and runs it through the real server code (each goal is at most 120 characters).
+The tests for these checks run offline with a fake model: `tests/run_agent_tests.sh`. They include a contract test that reads every pack, goal and free-text goal the app can send from `app/app.js` (and the sign reader's phrases) and runs them through the real server code (each goal is at most 120 characters).
 
 ## Privacy
 
 - **Sign video never leaves the phone.** The camera picture is turned into hand and body points on the phone, and the sign reader runs on the phone.
-- **Photos you choose to share** (ID card back, a Digital Egypt screenshot) **go to Maak's server and to Anthropic** (the company that makes the Claude AI model) so they can be read. Maak does not store them. Long numbers come back showing only their last 4 digits.
-- **Text** (the goal you tapped and what the staff types) also goes to Maak's server and to Anthropic, and is not stored by Maak.
-- **On the phone:** the app keeps your current visit and language in the browser's storage.
+- **Photos:** the v2 app sends no photos. A photo of the hall that the staff point on stays on the phone.
+- **What goes to Maak's server and to Anthropic** (the company that makes the Claude AI model): the request (a fixed errand id, or the phrase the sign reader read) and how sure the reader was (numbers). Nothing the staff types or taps leaves the phone. Maak does not store the request.
+- **On the phone:** the app keeps the chosen errand (bank or hospital), your name if you add it in My cards, and your "Did it work?" answer in the browser's storage.
 - **Volunteers on /try** send hand and face points (numbers, not video) to Maak's database, after agreeing, to train the sign reader.
 
 Full details, how long things are kept and how to ask for deletion: [privacy page](privacy.html) (draft, under review).
