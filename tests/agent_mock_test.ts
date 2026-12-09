@@ -140,8 +140,58 @@ script.push(() => eAns({ staff_phrase_id: "sp_register", tiles: [
   { from: "h_papers", icon: "description", text_en: "Bring 2 photos", text_ar: "هات 2 صور", big: "2" },
 ] }));
 o = await E({ pack: "hospital_reception", goal: "Register at reception #1", lang: "en" });
-check("E1h hospital: ok, unsourced papers tile dropped, Wasel + demo offered", o.status === "ok" && o.tiles.length === 1 && o.interpreter?.[0]?.id === "wasel" && o.interpreter?.[1]?.simulated, JSON.stringify(o).slice(0, 300));
+check("E1h hospital: ok, emergency-only and unsourced papers tiles dropped, Wasel + demo offered", o.status === "ok" && o.tiles.length === 0 && o.interpreter?.[0]?.id === "wasel" && o.interpreter?.[1]?.simulated, JSON.stringify(o).slice(0, 300));
 check("E1h hospital: papers and fee become staff questions", ["papers", "fee"].every((t) => o.staff_questions.some((q: any) => q.topic === t)), JSON.stringify(o.staff_questions));
+
+// E11 (9 Dec, approved) goal sentence first: with status ok the first staff sentence is the pack's goal sentence,
+// never the access phrase "I am deaf. Can you write to me?", whatever staff_phrase_id the model picks
+for (const [pack, extra, want] of [
+  ["bank_savings", { goal_id: "open_savings" }, ["sp_open_savings", "I want to open a savings account.", "عايز أفتح حساب توفير."]],
+  ["bank_savings", { goal: "Open a savings account #11" }, ["sp_open_savings", "I want to open a savings account.", "عايز أفتح حساب توفير."]],
+  ["hospital_reception", { goal_id: "register_visit" }, ["sp_register", "I want to register to see a doctor.", "عايز أسجل عشان أكشف."]],
+  ["hospital_reception", { goal: "Register at reception #11" }, ["sp_register", "I want to register to see a doctor.", "عايز أسجل عشان أكشف."]],
+] as [string, any, string[]][]) {
+  for (const [i, pick] of ["sp_deaf", "sp_sign_q", "nonsense"].entries()) {
+    seen.length = 0;
+    script.push(() => tools(["errand_rules"], ["papers_checklist"]));
+    script.push(() => eAns({ status: "ok", staff_phrase_id: pick }));
+    // a fixed goal_id is cached per pack version: a different governorate per case keeps each case a fresh model run
+    o = await E({ pack, lang: "en", ...extra, ...(extra.goal ? { goal: extra.goal + " " + pick } : { governorate: ["cairo", "giza", "alexandria"][i] }) });
+    check(`E11 ${pack} ${extra.goal_id ? "goal_id" : "free text"} model picked ${pick}: first staff sentence is the goal sentence`,
+      o.status === "ok" && o.staff?.id === want[0] && o.staff?.en === want[1] && o.staff?.ar === want[2], JSON.stringify(o.staff));
+  }
+}
+// a free-text goal may still keep a non-access pack sentence the model chose (e.g. "Where?")
+seen.length = 0;
+script.push(() => tools(["errand_rules"]));
+script.push(() => eAns({ status: "ok", staff_phrase_id: "sp_where" }));
+o = await E({ pack: "bank_savings", goal: "Where is the counter? #11", lang: "en" });
+check("E11 free-text 'where' goal keeps the model's 'Where?' sentence", o.staff?.id === "sp_where", JSON.stringify(o.staff));
+
+// E12 (9 Dec live run: "Usual: basic emergency cheap") hospital tiles: plain English, at most 5 words, about registering;
+// emergency-only facts never become tiles but stay in the log
+seen.length = 0;
+script.push(() => tools(["errand_rules"], ["papers_checklist"], ["interpreter_options"]));
+script.push((b: any) => {
+  const rules = JSON.parse(b.messages[2].content[0].content);
+  check("E12 errand_rules marks emergency-only facts for the model", rules.facts.filter((f: any) => f.scope === "emergency").map((f: any) => f.id).sort().join() === "h_123,h_er_cost", JSON.stringify(rules.facts.map((f: any) => [f.id, f.scope])));
+  return eAns({ staff_phrase_id: "sp_register", tiles: [
+    { from: "h_er_cost", icon: "payments", text_en: "Usual: basic emergency cheap", text_ar: "عادة: طوارئ رخيصة", big: "" },
+    { from: "h_123", icon: "help", text_en: "Call 123 for ambulance", text_ar: "اتصل 123 للإسعاف", big: "123" },
+    { from: "h_wasel", icon: "sign_language", text_en: "Usual: video sign interpreter", text_ar: "واصل: مترجم بالفيديو", big: "" },
+    { from: "h_wasel", icon: "sign_language", text_en: "Use the free Wasel video interpreter app", text_ar: "واصل: مترجم بالفيديو", big: "" },
+    { from: "h_wasel", icon: "sign_language", text_en: "Wasel video interpreter app", text_ar: "واصل: مترجم إشارة بالفيديو", big: "" },
+  ] });
+});
+o = await E({ pack: "hospital_reception", goal_id: "register_visit", lang: "en", governorate: "luxor" });
+check("E12 hospital: emergency-only, 'Usual:' label and 6-word tiles dropped; plain Wasel tile kept",
+  o.status === "ok" && o.tiles.length === 1 && o.tiles[0].text_en === "Wasel video interpreter app" && !/emergency|ambulance|usual/i.test(JSON.stringify(o.tiles)), JSON.stringify(o.tiles));
+check("E12 hospital: every tile is at most 5 English words", o.tiles.every((t: any) => t.text_en.trim().split(/\s+/).length <= 5));
+check("E12 hospital: emergency facts stay in the log under their own name, no 'Visit fee' checked from them",
+  o.log.some((l: any) => l.state === "ok" && /emergency care \(not this visit\)/.test(l.title_en)) && !o.log.some((l: any) => l.state === "ok" && /Visit fee/.test(l.title_en)), JSON.stringify(o.log.map((l: any) => l.title_en)));
+check("E12 hospital: fee is still a question for reception", o.staff_questions.some((q: any) => q.topic === "fee"));
+check("E12 prompt tells the model: plain phrases, no labels, no emergency tiles, goal sentence first",
+  /never a label such as \\?"Usual:/.test(seen[0].system) && /scope emergency/.test(seen[0].system) && /goal sentence/.test(seen[0].system), "");
 
 // E2 unsure read: low confidence, or two close guesses -> no model call, 3 picture choices, retry, interpreter, no action
 seen.length = 0;

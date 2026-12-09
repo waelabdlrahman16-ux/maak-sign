@@ -43,7 +43,7 @@ const PACKS = {
     replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_thanks'],
     steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Show your ID', art:'id'},
       {id:'st_wait', ar:'استنى لما ننده رقمك', en:'Wait for your number', step:'Wait', art:'chair'},
-      {id:'st_floor', ar:'العيادة في الدور {n}', en:'The clinic is on floor {n}', step:'Floor {n}', art:'roomsign', num:'Which floor?'},
+      {id:'st_floor', ar:'العيادة في الدور {n}', en:'The clinic is on floor {n}', step:'Floor {n}', art:'stairs', num:'Which floor?'},
       {id:'st_receipt', ar:'خلي الإيصال معاك', en:'Keep this receipt', step:'Keep receipt', art:'receipt'},
       {id:'st_back', ar:'تعالى تاني بكرة', en:'Come back tomorrow', step:'Come back', art:'calendar'}]}
 };
@@ -60,12 +60,22 @@ const READ_MAP = {'I want to open an account':{pack:'bank', goal:'open_savings'}
   'I am deaf':{id:'sp_deaf'}, 'I need help':{id:'sp_help'}, 'Help':{id:'sp_help'}, 'Where?':{id:'sp_where'}, 'Where is the counter?':{id:'sp_where'},
   'Thank you':{id:'qr_thanks'}, 'Sorry':{id:'qr_sorry'}, 'Yes':{id:'qr_yes'}, 'No':{id:'qr_no'}, 'Can you say it again?':{id:'qr_repeat'},
   "I don't understand, please write it":{id:'qr_write'}, "I don't understand, write it for me":{id:'qr_write'}};
-/* Pictures (app/art) for the agent's art keys, goals and sentences. */
-const ART = {open_savings:'bank', register_visit:'hospital', national_id:'id', medical_report:'form', proof_of_address:'house', proof_of_income:'briefcase',
-  counter_customer_service:'roomsign', open_account:'bank', hand_over_papers:'id', sign_form:'form', what_next:'calendar', who_is_patient:'hospital',
-  registration_paper:'form', which_clinic:'roomsign', wait_or_pay:'chair', rules:'bank', fee:'pay', papers:'form', hours:'calendar', access:'video',
-  cbe_sign_access:'video', cbe_chat:'phone', h_wasel:'phone', h_er_cost:'pay', h_123:'phone', sp_deaf:'more', sp_help:'more', sp_where:'roomsign'};
+/* Pictures (app/art) for the agent's art keys, goals and sentences. One picture per meaning (9 Dec, approved): no two
+   meanings share a picture. bank = a bank account / open one · hospital = a clinic visit · id = your ID card ·
+   idzoom = say who you are · book = papers to bring · cardback = a medical or social card · form = a form to fill or
+   sign · house = proof of address · briefcase = proof of income · roomsign = where to go (counter, window, clinic,
+   "Where?") · stairs = which floor · chair = wait · pay = a fee to pay · receipt = keep the receipt · box = savings ·
+   registry = opening hours · calendar = a day (come back, what is next) · video = sign-language help (also Wasel's
+   video interpreter) · other = in writing (write to me, written chat) · phone-burst = your phone · phone = a phone
+   call (123) · lost = help · more = something else. ("rules" takes the pack's own picture: bank or hospital.) */
+const ART = {open_savings:'bank', open_account:'bank', register_visit:'hospital', who_is_patient:'idzoom', national_id:'id',
+  hand_over_papers:'book', papers:'book', medical_report:'cardback', registration_paper:'form', sign_form:'form',
+  proof_of_address:'house', proof_of_income:'briefcase', counter_customer_service:'roomsign', which_clinic:'roomsign', sp_where:'roomsign',
+  wait_or_pay:'chair', fee:'pay', h_er_cost:'pay', hours:'registry', what_next:'calendar', access:'video', cbe_sign_access:'video',
+  h_wasel:'video', cbe_chat:'other', sp_deaf:'other', h_123:'phone', sp_help:'lost'};
 const artFor = (k, pack) => ART[k] || (k === 'rules' ? PACKS[pack].art : 'more');
+/* a tile's picture: its own fact first (cbe_chat is "written chat", not the topic's video), then the topic or paper art */
+const tileArt = (t, pack) => artFor(ART[t.from] ? t.from : (t.art || t.from), pack);
 const SHORT = {open_savings:'Open an account', register_visit:'Clinic visit'};
 
 /* ---------- state ---------- */
@@ -114,7 +124,7 @@ V.check = () => { const p = P(), r = S.res;
   return `<div style="height:12px"></div>${presence('thinking', p.checking, {busy:S.busy})}
   ${S.signed.length ? `<div class="label center">${ico('hand')}<span>You signed</span>${meter(S.sure, true)}</div><div class="tiles">${S.signed.map(tile).join('')}</div>` : ''}
   <div class="steps" aria-live="polite">${rows}${work}</div>${bar(btn('s', 'square', 'Stop', 'stop'))}`; };
-const LOGICON = {account_balance:'landmark', local_hospital:'help', payments:'banknote', description:'id-card', schedule:'clock', sign_language:'hand', support_agent:'headset', location_on:'help', help:'help'};
+const LOGICON = {account_balance:'landmark', local_hospital:'help', payments:'banknote', description:'id-card', schedule:'clock', sign_language:'hand', support_agent:'signing', location_on:'help', help:'help'};
 function stepRow(l){
   const st = l.state === 'ok' ? ['', 'check'] : l.state === 'unsure' ? ['unsure', 'help'] : ['failed', 'alert'];
   const sub = l.source ? `Read only · ${src(l.source)}` : l.state === 'failed' ? 'Could not check now' : 'A question for the staff';
@@ -155,28 +165,28 @@ V.unsure = () => { const c = S.choices || [];
   ${S.oos ? `<div class="card"><div class="checked" style="color:var(--text)">${ico('info')}<span>${esc(S.oos)}</span></div></div>` : `<div class="label center" style="color:var(--text)">${ico('help')}<span>Did you mean one of these?</span></div>
   <div style="height:8px"></div><div class="tiles">${c.map((x, i) => tile({art:x.art, icon:x.icon, text:x.text, a:'choose', v:String(i)})).join('')}</div>`}
   <div class="lockpill">${ico('lock')}<span>Nothing was sent to the staff</span></div>
-  ${bar(btn('s', 'headset', 'Talk to a person', 'person') + btn('p', 'rotate', 'Sign again', 'start'))}`; };
+  ${bar(btn('s', 'signing', 'Talk to a person', 'person') + btn('p', 'rotate', 'Sign again', 'start'))}`; };
 
 V.saved = () => { const p = P(), why = S.saved || 'offline';
   const banner = why === 'offline' ? 'No internet · using saved rules' : why === 'limit' ? 'Daily limit reached · using saved rules' : 'Maak could not check now · using saved rules';
   const lvl = S.sure === 'high' ? 'medium' : S.sure;
   return `<div class="banner" role="status">${ico('alert')}<span>${banner}</span></div>${presence('unsure', 'Not fully sure')}
   <div class="card"><div class="label">${ico('info')}<span>How sure Maak is</span></div>${meter(lvl)}<div class="lvl">${LEVEL[lvl]}</div>
-  <div class="tiles" style="justify-content:flex-start">${[...S.signed.slice(0, 1), {art:p.kind === 'bank' ? 'pay' : 'roomsign', text:p.kind === 'bank' ? 'Savings' : 'Reception'}].map(tile).join('')}</div>
+  <div class="tiles" style="justify-content:flex-start">${[...S.signed.slice(0, 1), {art:p.kind === 'bank' ? 'box' : 'roomsign', text:p.kind === 'bank' ? 'Savings' : 'Reception'}].map(tile).join('')}</div>
   <div class="checked">${ico('check')}<span>${esc(p.savedLine)}</span></div></div>
   ${bar(`<div class="row">${btn('s', 'rotate', 'Sign again', 'start')}${btn('p', 'check', 'Yes, continue', 'savedgo')}</div>`)}`; };
 
 V.action = () => { const a = S.action;
   return `${mhead('showing', 'Maak', 'Needs your OK')}<div class="card"><h2>Ask for a sign interpreter?</h2>
-  <div class="call" style="min-height:150px;margin:0;border-radius:16px"><span class="demo">Demo · simulated</span><span class="face" style="width:72px;height:72px">${ico('person', 36)}</span></div>
+  <div class="call" style="min-height:150px;margin:0;border-radius:16px"><span class="demo">Demo · simulated</span><span class="face" style="width:72px;height:72px">${ico('signing', 36)}</span></div>
   <div class="see"><div class="en" style="color:var(--text);font-size:16px;line-height:22px">${esc(a.preview_en || 'Ask for a sign-language interpreter.')}</div><div class="ar" lang="ar">${esc(a.preview_ar || '')}</div></div>
   ${a.error ? `<div class="checked" role="alert" style="color:var(--danger)">${ico('alert')}<span>${esc(a.error)}</span></div>` : ''}
-  ${(a.options || []).filter(o => o.kind === 'ask_staff').map(o => `<button class="rowbtn" data-a="askstaff" style="background:var(--bg)">${ico('headset')}<div><b>${esc(o.text_en)}</b><span>Show the staff this question</span></div><span class="chev">${ico('chevron-right')}</span></button>`).join('')}
+  ${(a.options || []).filter(o => o.kind === 'ask_staff').map(o => `<button class="rowbtn" data-a="askstaff" style="background:var(--bg)">${ico('signing')}<div><b>${esc(o.text_en)}</b><span>Show the staff this question</span></div><span class="chev">${ico('chevron-right')}</span></button>`).join('')}
   </div>${bar(`<div class="row">${btn('s', 'x', 'Cancel', 'cancelact')}${a.token ? (S.busy ? `<button class="btn p" disabled aria-busy="true"><span class="spin" aria-hidden="true"></span><span>Yes, ask</span></button>` : btn('p', 'check', 'Yes, ask', 'confirmact')) : ''}</div>`)}`; };
 
 V.interp = () => { const r = S.act || {};
-  return `<div class="call"><span class="who">${ico('headset')}Interpreter · a person</span><span class="demo">Demo · simulated</span>
-  <span class="face">${ico('person', 48)}</span><span class="self">${ico('hand', 28)}</span></div>
+  return `<div class="call"><span class="who">${ico('signing')}Interpreter · a person</span><span class="demo">Demo · simulated</span>
+  <span class="face">${ico('signing', 48)}</span><span class="self">${ico('hand', 28)}</span></div>
   <div class="card"><div class="checked">${ico('check')}<span>Asked after your OK</span></div><div style="font-size:16px;line-height:22px">${esc(r.text_en || 'Demo: no real interpreter yet. Nothing was sent.')}</div></div>
   ${bar(btn('red', 'x', 'End call', 'endcall'))}`; };
 
@@ -188,8 +198,8 @@ V.activity = () => { const p = P();
     : `<div class="step"><span class="st work">${ico('clock', 20)}</span><div><b>Nothing yet today</b><span>Maak has not read or checked anything</span></div></div>`;
   return `<div class="top"><button class="iconbtn" data-a="home" aria-label="Back">${ico('back')}</button><h1>What Maak did<span class="sub">${esc(p.visit)} · today</span></h1></div>
   <div class="steps">${rows}</div>
-  <div class="promise"><div>${ico('eye')}<span>Maak only reads. It never pays or signs for you.</span></div><div>${ico('check')}<span>Nothing goes to staff before your OK.</span></div><div>${ico('person')}<span>A sign interpreter is one tap away.</span></div></div>
-  ${bar(`<div class="row">${btn('s', 'square', 'Stop Maak', 'stopall')}${btn('p', 'headset', 'Sign interpreter', 'person')}</div>`)}`; };
+  <div class="promise"><div>${ico('eye')}<span>Maak only reads. It never pays or signs for you.</span></div><div>${ico('check')}<span>Nothing goes to staff before your OK.</span></div><div>${ico('signing')}<span>A sign interpreter is one tap away.</span></div></div>
+  ${bar(`<div class="row">${btn('s', 'square', 'Stop Maak', 'stopall')}${btn('p', 'signing', 'Sign interpreter', 'person')}</div>`)}`; };
 
 V.ready = () => { const p = P();
   return `<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:10px 16px">${mascot('ready', 40)}<div><span style="display:block;color:var(--muted);font-size:15px">Maak · ready check</span><b style="font-weight:500;font-size:16px">Before your ${p.kind === 'bank' ? 'bank' : 'clinic'} visit</b></div></div>
@@ -225,7 +235,7 @@ V.cards = () => { let name = ''; try { name = localStorage.getItem('maak.v2.name
   return `<div class="top"><button class="iconbtn" data-a="home" aria-label="Back">${ico('back')}</button><h1>My cards</h1></div>
   <div class="rows"><button class="rowbtn" data-a="idinfo">${ico('id-card')}<div><b>National ID</b><span>Not kept by Maak</span></div><span class="chev">${ico('lock')}</span></button>
   <button class="rowbtn" data-a="showdeaf">${ico('ear-off')}<div><b>I’m deaf · I sign</b><span>Show to any staff</span></div><span class="chev">${ico('chevron-right')}</span></button>
-  <button class="rowbtn" data-a="myname">${ico('person')}<div><b>My name</b><span>${name ? esc(name) : 'In Arabic, for forms'}</span></div><span class="chev">${ico('chevron-right')}</span></button></div>
+  <button class="rowbtn" data-a="myname">${ico('message')}<div><b>My name</b><span>${name ? esc(name) : 'In Arabic, for forms'}</span></div><span class="chev">${ico('chevron-right')}</span></button></div>
   <div class="label">${ico('hand')}<span>My usual requests</span></div>
   <div class="tiles" style="justify-content:flex-start">${tile({art:'bank', text:'Open an account', a:'usepack', v:'bank'})}${tile({art:'hospital', text:'Clinic visit', a:'usepack', v:'hospital'})}</div>
   <div class="lockpill">${ico('lock')}<span>Saved only on this phone</span></div>
@@ -299,7 +309,7 @@ function handle(j){
   }
   S.unsure = 0;
   const staff = j.staff || p.staff;
-  const tiles = S.signed.slice(0, 1).concat((j.tiles || []).slice(0, 2).map(t => ({art:artFor(t.art || t.from, S.pack), text:t.text_en})));
+  const tiles = S.signed.slice(0, 1).concat((j.tiles || []).slice(0, 2).map(t => ({art:tileArt(t, S.pack), text:t.text_en})));
   S.review = {ar:staff.ar, en:staff.en, clip_id:staff.clip_id, tiles, qs:(j.staff_questions || []).slice(0, 2),
     replies:(j.staff_replies && j.staff_replies.length ? j.staff_replies : p.replies.map(id => Object.assign({id}, QR[id])))};
   go('review');
@@ -455,7 +465,7 @@ async function confirmAct(){
   try {
     const {status, j} = await agent('act', {token:a.token});
     S.busy = false;
-    if (status === 200 && j && j.ok){ S.act = j; a.token = null; event('headset', 'Asked for a sign interpreter', 'Demo · simulated, after your OK'); return go('interp'); }
+    if (status === 200 && j && j.ok){ S.act = j; a.token = null; event('signing', 'Asked for a sign interpreter', 'Demo · simulated, after your OK'); return go('interp'); }
     a.error = (j && j.error === 'expired') ? 'The request timed out. Nothing was sent. Try again.' : (j && j.error === 'used') ? 'This request was already used. Nothing new was sent.' : 'Maak could not ask now. Nothing was sent.';
     a.token = null; render();
   } catch (e) { S.busy = false; a.error = 'No internet. Nothing was sent.'; render(); }

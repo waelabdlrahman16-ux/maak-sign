@@ -4,18 +4,22 @@
 // Maak turns it into a question for the staff. level "official" = the provider's own page; level "news" = a report
 // about it (present as "usually", ask the staff to confirm). Sources checked 9 Dec 2026 (WebFetch).
 // Change a fact here, bump the pack version: the version is part of the errand cache key.
+// .2 (9 Dec): goal sentences marked (goal: true); emergency-only hospital facts marked scope "emergency" (log only, never a tile).
 
 export type Level = "official" | "news";
 export type Source = { publisher: string; url: string; level: Level; checked_on: string };
 export type Topic = "rules" | "fee" | "papers" | "hours" | "access";
 export type BankId = "nbe" | "bank_misr";
-type Base = { id: string; topic: Topic; bank?: BankId };
+type Base = { id: string; topic: Topic; bank?: BankId; scope?: "emergency" };
+// scope "emergency": the fact is about emergency / ambulance care, not this errand. Tools still return it (it can show in
+// the log), but the shape guard never turns it into a picture tile (9 Dec: a clinic registration showed "Usual: basic emergency cheap").
 export type SourcedFact = Base & { text_en: string; text_ar: string; source: Source };
 export type ToSource = Base & { status: "to_source"; where: string };
 export type Fact = SourcedFact | ToSource;
 export type Paper = Fact & { icon: string; art: string; required: boolean };
 export type Step = { id: string; topic: Topic | "goal" | "next"; icon: string; art: string; title_en: string; title_ar: string; ask_staff_ar: string };
-export type Phrase = { id: string; ar: string; en: string; clip_id?: string; bank?: BankId; topic?: Topic };
+export type Phrase = { id: string; ar: string; en: string; clip_id?: string; bank?: BankId; topic?: Topic; goal?: true };
+// goal: the pack's goal sentence. With status ok it is always the first sentence the staff see (9 Dec, approved).
 export type Pack = {
   id: string; version: string; place_kind: "bank" | "hospital"; banks?: BankId[];
   goals: { id: string; en: string; ar: string }[];
@@ -41,7 +45,7 @@ const SRC = {
 // ---------- Bank: first savings account (default pack) ----------
 const BANK_SAVINGS: Pack = {
   id: "bank_savings",
-  version: "2026-12-09.1",
+  version: "2026-12-09.2",
   place_kind: "bank",
   banks: ["nbe", "bank_misr"],
   goals: [{ id: "open_savings", en: "Open my first savings account", ar: "عايز أفتح أول حساب توفير" }],
@@ -100,7 +104,7 @@ const BANK_SAVINGS: Pack = {
   ],
   staff_phrases: [
     { id: "sp_deaf", ar: "أنا أصم. ممكن تكتب لي؟", en: "I am deaf. Can you write to me?" },
-    { id: "sp_open_savings", ar: "عايز أفتح حساب توفير.", en: "I want to open a savings account." },
+    { id: "sp_open_savings", ar: "عايز أفتح حساب توفير.", en: "I want to open a savings account.", goal: true },
     { id: "sp_momken", ar: "عندكم حساب الممكن لذوي الإعاقة؟", en: "Do you have the Al-Momken account for people with disabilities?", bank: "bank_misr" },
     { id: "sp_papers_q", ar: "محتاج أجيب ورق إيه؟", en: "What papers do I need?", topic: "papers" },
     { id: "sp_fee_q", ar: "فتح الحساب بكام؟ وأقل رصيد كام؟", en: "How much does opening the account cost, and what is the minimum balance?", topic: "fee" },
@@ -125,7 +129,7 @@ const BANK_SAVINGS: Pack = {
 // ---------- Hospital reception ----------
 const HOSPITAL_RECEPTION: Pack = {
   id: "hospital_reception",
-  version: "2026-12-09.1",
+  version: "2026-12-09.2",
   place_kind: "hospital",
   goals: [{ id: "register_visit", en: "Register at hospital reception", ar: "عايز أسجل في استقبال المستشفى" }],
   steps: [
@@ -139,10 +143,10 @@ const HOSPITAL_RECEPTION: Pack = {
     { id: "h_wasel", topic: "access", source: SRC.wasel,
       text_en: "Wasel (واصل) is an app from Egypt's Ministry of Communications for deaf and hard-of-hearing people: free video calls with sign-language interpreters to reach services such as emergency, ambulance and firefighting. Check it still works before relying on it.",
       text_ar: "واصل تطبيق من وزارة الاتصالات للصم وضعاف السمع: مكالمة فيديو ببلاش مع مترجم لغة إشارة عشان توصل لخدمات زي الطوارئ والإسعاف والمطافي. اتأكد إنه شغال قبل ما تعتمد عليه." },
-    { id: "h_er_cost", topic: "fee", source: SRC.unhcr,
+    { id: "h_er_cost", topic: "fee", scope: "emergency", source: SRC.unhcr,
       text_en: "Public (Ministry of Health) hospitals give basic life-saving emergency care free or at an affordable cost; more advanced care or a stay over 24 hours is paid.",
       text_ar: "مستشفيات وزارة الصحة بتقدم الطوارئ الأساسية ببلاش أو بسعر بسيط؛ العلاج الأكبر أو الإقامة أكتر من 24 ساعة بفلوس." },
-    { id: "h_123", topic: "access", source: SRC.unhcr,
+    { id: "h_123", topic: "access", scope: "emergency", source: SRC.unhcr,
       text_en: "Phone 123 to ask for an ambulance to the nearest Ministry of Health hospital.",
       text_ar: "رقم 123 بيطلب إسعاف لأقرب مستشفى تبع وزارة الصحة." },
     { id: "h_fee_clinic", topic: "fee", status: "to_source", where: "the hospital's own page or the Ministry of Health and Population (mohp.gov.eg) page on outpatient clinic fees" },
@@ -153,7 +157,7 @@ const HOSPITAL_RECEPTION: Pack = {
   hours: [{ id: "h_hours", topic: "hours", status: "to_source", where: "the hospital's own page (opening hours of reception and clinics)" }],
   staff_phrases: [
     { id: "sp_deaf", ar: "أنا أصم. ممكن تكتب لي؟", en: "I am deaf. Can you write to me?" },
-    { id: "sp_register", ar: "عايز أسجل عشان أكشف.", en: "I want to register to see a doctor." },
+    { id: "sp_register", ar: "عايز أسجل عشان أكشف.", en: "I want to register to see a doctor.", goal: true },
     { id: "sp_papers_q", ar: "محتاج ورق إيه عشان أسجل؟", en: "What papers do I need to register?", topic: "papers" },
     { id: "sp_fee_q", ar: "الكشف بكام؟", en: "How much is the visit?", topic: "fee" },
     { id: "sp_hours_q", ar: "العيادة شغالة لحد إمتى؟", en: "Until what time is the clinic open?", topic: "hours" },
