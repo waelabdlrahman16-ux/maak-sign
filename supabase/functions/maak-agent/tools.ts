@@ -47,11 +47,15 @@ export const TOOL_NAMES = ["errand_rules", "papers_checklist", "branch_info", "s
 
 const TOPIC_TITLE: Record<Topic, [string, string]> = {
   rules: ["How it works", "الخطوات"],
-  fee: ["Fee and minimum balance", "الرسوم وأقل رصيد"],
+  fee: ["Fee and minimum balance", "الرسوم وأقل رصيد"], // bank wording; hospital wording in topicTitle()
   papers: ["Papers to bring", "الورق المطلوب"],
   hours: ["Opening hours", "مواعيد الفتح"],
   access: ["Sign-language help", "مساعدة بلغة الإشارة"],
 };
+export function topicTitle(topic: Topic, pack: Pack): [string, string] {
+  if (topic === "fee" && pack.place_kind !== "bank") return ["Visit fee", "سعر الكشف"];
+  return TOPIC_TITLE[topic];
+}
 export function topicIcon(topic: Topic, pack: Pack): string {
   return { rules: pack.place_kind === "bank" ? "account_balance" : "local_hospital", fee: "payments", papers: "description", hours: "schedule", access: "sign_language" }[topic];
 }
@@ -90,7 +94,7 @@ function errandRules(ctx: Ctx): ToolOut {
     const fs = facts.filter((f) => f.topic === topic);
     if (!fs.length) continue;
     const first = pack.facts.find((x) => x.id === fs[0].id) as SourcedFact;
-    log.push({ state: "ok", title_en: `Checked: ${TOPIC_TITLE[topic][0]}`, title_ar: `راجع: ${TOPIC_TITLE[topic][1]}`, source: src(first), topic_icon: topicIcon(topic, pack) });
+    log.push({ state: "ok", title_en: `Checked: ${topicTitle(topic, pack)[0]}`, title_ar: `راجع: ${topicTitle(topic, pack)[1]}`, source: src(first), topic_icon: topicIcon(topic, pack) });
   }
   if (feeUnsure) log.push({ state: "unsure", title_en: "Fee not confirmed: Maak will ask the staff", title_ar: "الرسوم مش مؤكدة: معاك هيسأل الموظف", source: null, topic_icon: "payments" });
   return {
