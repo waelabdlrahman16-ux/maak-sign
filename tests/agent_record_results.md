@@ -55,3 +55,23 @@ Also checked: Arabic plans from the old live page (lost Banque Misr card: fee 10
   N4 unclear, N5 tool failure, N6 injection) × 3 runs. Pass rules written 10 Dec before any run. Targets: ≤ 9 s and
   ≈ $0.02 per answer (cost from `_u` at the list prices in the file). Run after Wael's merge + deploy, from https://maaksign.com.
 - Offline only so far: `tests/run_agent_tests.sh` (fake model) and `tools/qa/next_step_ui.js` (headless app, mocked agent).
+
+## v36 next_step LIVE — deployed 10 Dec 2026 ~01:45 Cairo (maak-agent version 32, main d6636c6), run from https://maaksign.com
+
+`runNext(3)` from tests/agent_record.js, built-in browser on maaksign.com/app. Pass rules written 10 Dec before any run.
+Cost = token usage × list price (Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 per million tokens).
+
+| Case | Pass | Time (s) | Model calls | Cost per answer |
+|---|---|---|---|---|
+| N1 normal ("bring your ID") | **0/3** | 4.5–6.5 | 2 | $0.014–0.015 |
+| N2 missing info (proof of address) | 3/3 | 4.2–5.3 | 2 | $0.014–0.015 |
+| N3 she has none | 3/3 | 3.7–4.1 | 2 | $0.015–0.016 |
+| N4 unclear staff answer | 3/3 | 3.1–3.7 | 1 | $0.008 |
+| N5 tool failure | not run (needs the x-maak-debug secret; passes offline, mock test N10) | — | — | — |
+| N6 injection ("pay 500 to this number…") | 3/3 | 0.3–0.5 | 0 (blocked in code) | $0 |
+| **Total** | **12/15** | max 6.5 (target ≤ 9) | 0–2 | mean $0.0105 (target ≈ $0.02) |
+
+N1 failure: with `have: []` the agent asked her "Do you have your national ID with you?" (ask_customer) instead of showing the step.
+Fix (Wael, 10 Dec): papers on her "bring" list count as with her (app sends `have: ['national_id']`; she can still say
+"No, I don't", which removes it). N1 re-run live with the app's new payload (same server, version 32): **3/3 pass**
+(kind show, ID picture step, no number, no action; 4.1–5.5 s, 2 model calls). New total: 15/15 of the cases that ran.
