@@ -1,11 +1,12 @@
 // Maak output and caller guards (v34). Pure functions, no network, so they can be unit-tested
 // (tests/guard_test.ts). Used by index.ts; the caller-key code is copied into maak-case and maak-push.
 
-// ---------- 1. Action claims: Maak never pays, sends, submits or books anything ----------
+// ---------- 1. Action claims: Maak never pays, sends, submits, books or opens an account ----------
 // A text where Maak (or "for you" / "بدالك") is the one who paid, sent, submitted or booked is always removed.
 // A text that says something was paid / sent / submitted / booked is kept only when the staff's own words
 // carry the same kind of verb (the staff said it happened). Questions ("Has the fee been paid?") are not claims.
-const VERB_EN = "paid|sent|submitted|booked|applied|filed|transferred|reserved|registered|mailed|emailed|forwarded";
+// v35: "opened" (an account) added for the bank errand pack.
+const VERB_EN = "paid|sent|submitted|booked|applied|filed|transferred|reserved|registered|mailed|emailed|forwarded|opened";
 const MAAK_EN = new RegExp(
   "\\bmaak\\s+(?:has\\s+|had\\s+|already\\s+|just\\s+|now\\s+|also\\s+)*(?:" + VERB_EN + ")\\b" +
   "|\\bmaak's\\s+(?:already\\s+|just\\s+)?(?:" + VERB_EN + ")\\b" +
@@ -20,12 +21,12 @@ const FIRST_EN = new RegExp(
 );
 // Arabic: Maak directly followed by the verb, "for you" suffixes, "on your behalf".
 const MAAK_AR = new RegExp(
-  "معاك\\s+(?:خلاص\\s+|كمان\\s+|بالفعل\\s+|هو\\s+)?(?:دفع|سدد|سدّد|بعت|بعث|أرسل|ارسل|قدّم|قدم|حجز|سجّل|سجل|حوّل)" +
-  "|(?:دفعت|سددت|بعتت|أرسلت|ارسلت|قدّمت|قدمت|حجزت|سجّلت|سجلت|حوّلت)(?:لك|لِك|لكم)" +
-  "|(?:دفعتهالك|بعتهالك|قدمتهالك|قدّمتهالك|حجزتهالك)" +
+  "معاك\\s+(?:خلاص\\s+|كمان\\s+|بالفعل\\s+|هو\\s+)?(?:دفع|سدد|سدّد|بعت|بعث|أرسل|ارسل|قدّم|قدم|حجز|سجّل|سجل|حوّل|فتح\\s+(?:لك\\s+|ليك\\s+)?(?:ال)?حساب)" +
+  "|(?:دفعت|سددت|بعتت|أرسلت|ارسلت|قدّمت|قدمت|حجزت|سجّلت|سجلت|حوّلت|فتحت)(?:لك|لِك|لكم)" +
+  "|(?:دفعتهالك|بعتهالك|قدمتهالك|قدّمتهالك|حجزتهالك|فتحتهولك|فتحتهالك)" +
   "|بدالك|نيابة عنك|نيابةً عنك",
 );
-const FIRST_AR = /(?:دفعنا|سددنا|بعتنا|أرسلنا|ارسلنا|قدّمنا|قدمنا|حجزنا|سجلنا|سجّلنا|حوّلنا)|أنا\s+(?:خلاص\s+)?(?:دفعت|بعتت|أرسلت|ارسلت|قدّمت|قدمت|حجزت)/;
+const FIRST_AR = /(?:دفعنا|سددنا|بعتنا|أرسلنا|ارسلنا|قدّمنا|قدمنا|حجزنا|سجلنا|سجّلنا|حوّلنا|فتحنا)|أنا\s+(?:خلاص\s+)?(?:دفعت|بعتت|أرسلت|ارسلت|قدّمت|قدمت|حجزت|فتحت)/;
 // Completion words (any subject): kept only with a matching verb in the staff's words.
 const FAMILIES: { name: string; text: RegExp; staff: RegExp }[] = [
   { name: "pay",
@@ -40,6 +41,10 @@ const FAMILIES: { name: string; text: RegExp; staff: RegExp }[] = [
   { name: "book",
     text: /\b(?:booked|reserved)\b|حجزت|حجزنا|اتحجز|تم الحجز|محجوز/i,
     staff: /\b(?:book|booked|booking|reserv)\w*\b|حجز|احجز|اتحجز|محجوز/i },
+  // v35: an account was opened. Only completion forms: "عايز أفتح حساب" (I want to open) is a request, not a claim.
+  { name: "open",
+    text: /\bopened\b|\baccount (?:is|was|has been) (?:now )?open\b|فتحت|فتحنا|اتفتح|تم فتح/i,
+    staff: /\bopen\w*\b|فتح|افتح|اتفتح|مفتوح/i },
 ];
 
 /** true when the text says Maak itself acted (never true: Maak only shows things). */

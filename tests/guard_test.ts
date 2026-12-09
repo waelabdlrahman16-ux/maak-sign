@@ -158,3 +158,20 @@ Deno.test("data wrapper: text can't close <data>", () => {
   eq((w.match(/<\/data>/g) || []).length, 1, "one closing tag");
   ok(w.startsWith("<data>\n") && w.endsWith("\n</data>"), "wrapped");
 });
+
+// ---------- v35: "opened an account" claims (bank errand pack) ----------
+Deno.test("claim v35: Maak opening an account is always removed (EN + AR)", () => {
+  for (const t of ["Maak opened your savings account", "Maak has already opened the account", "We opened your account", "I opened the account for you",
+    "Account opened for you", "معاك فتح لك الحساب", "معاك فتح حساب توفير", "فتحتلك الحساب", "فتحنا الحساب", "أنا فتحت الحساب"]) {
+    ok(!claimOk(t, "we opened your account, فتحنا الحساب"), "removed: " + t);
+  }
+});
+Deno.test("claim v35: 'account opened' needs the staff's own words; a request to open is not a claim", () => {
+  ok(!claimOk("Your account is now open.", "bring your ID"), "account open without staff");
+  ok(!claimOk("الحساب اتفتح", "هات البطاقة"), "اتفتح without staff");
+  ok(claimOk("الحساب اتفتح", "خلاص الحساب اتفتح"), "اتفتح with staff");
+  ok(claimOk("Your account was opened.", "your account is open now"), "opened with staff");
+  ok(claimOk("عايز أفتح حساب توفير.", ""), "the customer's request (أفتح) is not a claim");
+  ok(claimOk("I want to open a savings account.", "", "customer"), "request in English is not a claim");
+  ok(claimOk("Was my account opened?", ""), "a question is not a claim");
+});

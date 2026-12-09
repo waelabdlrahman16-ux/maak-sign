@@ -8,10 +8,11 @@ cp "$ROOT"/supabase/functions/maak-agent/*.ts "$T"/
 sed -i.bak '/jsr:@supabase\/functions-js/d' "$T"/index.ts && rm -f "$T"/index.ts.bak   # the edge-runtime types need the network
 cp "$ROOT"/supabase/functions/maak-case/index.ts "$T"/maak-case.ts
 cp "$ROOT"/supabase/functions/maak-push/index.ts "$T"/maak-push.ts
-cp "$ROOT"/tests/agent_mock_test.ts "$ROOT"/tests/agent_guard_test.ts "$ROOT"/tests/guard_test.ts "$ROOT"/tests/app_goals_test.ts "$T"/
+cp "$ROOT"/tests/agent_mock_test.ts "$ROOT"/tests/agent_guard_test.ts "$ROOT"/tests/guard_test.ts "$ROOT"/tests/app_goals_test.ts "$ROOT"/tests/errand_tools_test.ts "$T"/
 cp "$ROOT"/app/index.html "$T"/app_index.html
 cd "$T"
 echo "== guard unit tests";   deno test --quiet --allow-read guard_test.ts
+echo "== errand tools unit tests (read-only, packs sourced)"; deno test --quiet --allow-read errand_tools_test.ts
 echo "== agent mock test";    deno run --allow-env --allow-net --allow-read agent_mock_test.ts | tee mock.out
 ! grep -q '^FAIL' mock.out
 echo "== agent guard test";   deno run --allow-env --allow-net --allow-read agent_guard_test.ts
