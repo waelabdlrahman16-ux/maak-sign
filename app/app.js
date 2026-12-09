@@ -9,7 +9,13 @@
    - Stop aborts the agent call (AbortController) and nothing is sent;
    - a sign video is shown only where a recorded clip exists; Maak never fakes signing;
    - how sure Maak is shows as low / medium / high, never a percentage;
-   - the interpreter is a demo and says "Demo · simulated". */
+   - the interpreter is a demo and says "Demo · simulated".
+   v36 (10 Dec, Figma page 09 frames 4.19-4.23): after EVERY staff answer (a reply tap, step picks, typed or spoken
+   words) and after her own picture pick, the app asks maak-agent task "next_step" for ONE next step: show | ask_customer
+   (4.20) | missing_paper (4.21) | rephrase (staff view 4.22) | interpreter (4.23, needs her OK, then the existing act
+   path) | done. While it works: 4.19 "Checking what the staff asked" with Stop. If Maak can't be reached, the answer is
+   shown as before (fixed mapping). Only paper KIND ids are sent (what she picked in this visit / saved on the phone),
+   never a number. The reminder and the "I'm deaf" card stay on her phone. */
 (function(){
 'use strict';
 const {ico, mascot} = window.MaakUI;
@@ -27,6 +33,7 @@ const PACKS = {
     pills:[['id-card','Your ID'],['banknote','Fee: Maak asks']], savedLine:'Saved on this phone · bank rules',
     homeLine:'Saved rules · checked 9 Dec 2026', bring:[['id','Your ID'],['phone-burst','Your phone']], bringLine:'Your ID: bank websites',
     staff:{id:'sp_open_savings', ar:'عايز أفتح حساب توفير.', en:'I want to open a savings account.'},
+    papers:['national_id','proof_of_address','proof_of_income','medical_report'],
     qs:[{id:'sp_papers_q', ar:'محتاج أجيب ورق إيه؟', en:'What papers do I need?'},{id:'sp_fee_q', ar:'فتح الحساب بكام؟ وأقل رصيد كام؟', en:'How much does opening the account cost, and what is the minimum balance?'}],
     replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_sorry','qr_thanks'],
     steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Give your ID', art:'id'},
@@ -39,6 +46,7 @@ const PACKS = {
     pills:[['id-card','Papers: Maak asks'],['banknote','Fee: Maak asks']], savedLine:'Saved on this phone · hospital rules',
     homeLine:'Saved rules · checked 9 Dec 2026', bring:[['id','Your ID'],['phone-burst','Your phone']], bringLine:'Papers not confirmed: ask reception',
     staff:{id:'sp_register', ar:'عايز أسجل عشان أكشف.', en:'I want to register to see a doctor.'},
+    papers:['national_id','medical_report'],
     qs:[{id:'sp_papers_q', ar:'محتاج ورق إيه عشان أسجل؟', en:'What papers do I need to register?'},{id:'sp_fee_q', ar:'الكشف بكام؟', en:'How much is the visit?'}],
     replies:['qr_yes','qr_no','qr_write','qr_repeat','qr_thanks'],
     steps:[{id:'st_id', ar:'اتفضل البطاقة', en:'Your ID, please', step:'Show your ID', art:'id'},
@@ -72,7 +80,12 @@ const ART = {open_savings:'bank', open_account:'bank', register_visit:'hospital'
   hand_over_papers:'book', papers:'book', medical_report:'cardback', registration_paper:'form', sign_form:'form',
   proof_of_address:'house', proof_of_income:'briefcase', counter_customer_service:'roomsign', which_clinic:'roomsign', sp_where:'roomsign',
   wait_or_pay:'chair', fee:'pay', h_er_cost:'pay', hours:'registry', what_next:'calendar', access:'video', cbe_sign_access:'video',
-  h_wasel:'video', cbe_chat:'other', sp_deaf:'other', h_123:'phone', sp_help:'lost'};
+  h_wasel:'video', cbe_chat:'other', sp_deaf:'other', h_123:'phone', sp_help:'lost', none:'none'};
+/* v36: art files the agent may name directly for a step (next_step "show"; same list as the server's STEP_ART) */
+const FILES = ['id','form','roomsign','receipt','calendar','chair','stairs','pay','book','house','briefcase','cardback','video','other','registry','bank','hospital','none'];
+const fileArt = (k, pack) => FILES.includes(k) ? k : artFor(k, pack);
+const REPHRASE = {ar:'معاك ما فهمش الرد. اختار رد، أو قوله تاني.', en:'Maak didn\u2019t understand the answer. Tap a reply or say it again.'};
+const DEAF_CARD = {ar:'أنا أصم وبتكلم بالإشارة. من فضلك اكتب أو اختار رد.', en:'I am deaf and I sign. Please write or pick a reply.'};
 const artFor = (k, pack) => ART[k] || (k === 'rules' ? PACKS[pack].art : 'more');
 /* a tile's picture: its own fact first (cbe_chat is "written chat", not the topic's video), then the topic or paper art */
 const tileArt = (t, pack) => artFor(ART[t.from] ? t.from : (t.art || t.from), pack);
@@ -80,8 +93,12 @@ const SHORT = {open_savings:'Open an account', register_visit:'Clinic visit'};
 
 /* ---------- state ---------- */
 const S = {pack: /hospital/.test(location.search) ? 'hospital' : 'bank', screen:'home', ctl:null, busy:false, res:null, signed:[], sure:'high', unsure:0,
-  mode:'goal', events:[], review:null, staff:null, answer:null, photo:null, markAt:null, sel:[], lastSteps:null, ticket:null, prev:'home', choices:null, saved:null, action:null, act:null, feedback:null};
+  mode:'goal', events:[], review:null, staff:null, answer:null, photo:null, markAt:null, sel:[], lastSteps:null, ticket:null, prev:'home', choices:null, saved:null, action:null, act:null, feedback:null,
+  have:[], turns:[], rephrase:0, next:null, asked:[], ask:null, missing:null};
 try { const p = localStorage.getItem('maak.v2.pack'); if (p && PACKS[p] && !/pack=/.test(location.search)) S.pack = p; } catch (e) {}
+/* papers she saved on this phone (paper KIND ids only, never numbers); this visit's picks are added to S.have */
+const savedPapers = () => { try { const a = JSON.parse(localStorage.getItem('maak.v2.papers') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
+S.have = savedPapers();
 const P = () => PACKS[S.pack];
 const event = (icon, title, sub) => { S.events.push({icon, title, sub}); };
 
@@ -142,9 +159,12 @@ V.review = () => { const v = S.review;
 function videoBox(clip){ return `<div class="video"><span class="vl">${ico('hand')}In sign</span><button class="pbtn" data-a="clip" data-clip="${esc(clip)}" aria-label="Play the sign video">${ico('play', 32)}</button></div>`; }
 
 V.staff = () => { const s = S.staff, p = P();
-  return `${mhead('waiting', 'Maak · for the ' + p.who, (p.who === 'patient' ? 'Patient' : 'Customer') + ' is deaf. Read, then reply.')}
-  <div class="say"><div class="ar" lang="ar">${esc(s.ar)}</div>${(s.qs || []).map(q => `<div class="ar q" lang="ar">${esc(q.ar)}</div>`).join('')}
-  <div class="en">${esc(s.en)}${(s.qs || []).map(q => ' ' + esc(q.en)).join('')}</div></div>
+  /* 4.22: Maak did not understand the staff's answer. Maak's own fixed words to the staff (never the model's). */
+  const say = s.rephrase ? `<div class="say" role="status"><div class="ar" lang="ar">${esc(REPHRASE.ar)}</div><div class="en">${esc(REPHRASE.en)}</div></div>`
+    : `<div class="say"><div class="ar" lang="ar">${esc(s.ar)}</div>${(s.qs || []).map(q => `<div class="ar q" lang="ar">${esc(q.ar)}</div>`).join('')}
+  <div class="en">${esc(s.en)}${(s.qs || []).map(q => ' ' + esc(q.en)).join('')}</div></div>`;
+  return `${mhead(s.rephrase ? 'unsure' : 'waiting', 'Maak · for the ' + p.who, (p.who === 'patient' ? 'Patient' : 'Customer') + ' is deaf. Read, then reply.')}
+  ${say}<button class="chip deafchip" data-a="deafcard"><span class="pl">${ico('ear-off', 16)}</span>I’m deaf · I sign</button>
   <div class="rlabel"><span>Tap a reply or talk</span><span lang="ar" class="ar">رُد بلمسة أو اتكلم</span></div>
   <div class="replies">${p.steps.map(t => { const i = S.sel.findIndex(x => x.id === t.id); return `<button class="reply${i >= 0 ? ' on' : ''}" data-a="pick" data-v="${t.id}" aria-pressed="${i >= 0}"><span class="en">${i >= 0 ? `<b class="ord">${i + 1}</b>` : ''}${esc(fill(t.en, i >= 0 ? S.sel[i].n : 'N'))}</span><span class="ar" lang="ar">${esc(fill(t.ar, i >= 0 ? arDigits(S.sel[i].n) : '…'))}</span></button>`; }).join('')}</div>
   <div class="replies">${s.replies.map(r => `<button class="reply" data-a="reply" data-v="${esc(r.id)}"><span class="en">${esc(r.en)}</span><span class="ar" lang="ar">${esc(r.ar)}</span></button>`).join('')}</div>
@@ -159,6 +179,40 @@ V.answer = () => { const a = S.answer, p = P();
   <div class="tiles${a.steps ? ' fill' : ''}">${a.steps ? a.steps.map((t, i) => tile({art:t.art, text:`${i + 1} · ${t.text}`})).join('') : tile(a.free ? {icon:'message', text:'Words'} : {icon:a.icon, text:a.en})}</div>
   <div class="arline" lang="ar">${esc(a.ar)}</div>${a.free ? '' : `<div class="en" style="color:var(--muted);font-size:15px">${esc(a.en)}</div>`}</div>
   ${bar(`<div class="row">${btn('s', 'rotate', 'Ask again', 'askagain')}${btn('p', 'hand', 'Reply in sign', 'replysign')}</div>`)}`; };
+
+/* 4.19 Checking what the staff asked (agent next_step at work). The check list is the agent's own log; Stop aborts. */
+V.nscheck = () => { const r = S.next, pick = S.lastStaff && S.lastStaff.kind === 'customer_pick';
+  const rows = r && r.log ? r.log.map(stepRow).join('') : '';
+  const work = S.busy ? `<div class="step"><span class="st work"><span class="spin" aria-hidden="true"></span></span><span class="tp">${ico('id-card')}</span><div><b>Checking the answer</b><span>Read only · your papers and the ${esc(P().kind)} rules</span></div></div>` : '';
+  return `<div style="height:12px"></div>${presence('thinking', pick ? 'Checking your answer' : 'Checking what the staff asked', {busy:S.busy})}
+  ${S.asked.length ? `<div class="label center">${ico(pick ? 'hand' : 'message')}<span>${pick ? 'You picked' : 'The staff asked for'}</span></div><div class="tiles">${S.asked.slice(0, 3).map(tile).join('')}</div>` : ''}
+  <div class="steps" aria-live="polite">${rows}${work}</div>${bar(btn('s', 'square', 'Stop', 'nstop'))}`; };
+
+/* 4.20 The staff asked for a paper: does she have one? Her tap goes back to the agent; nothing goes to the staff. */
+V.ask = () => { const a = S.ask, asked = a.asked || a.choices[0];
+  return `<div style="height:12px"></div>${presence('waiting', 'The staff asked for ' + String(asked.en).toLowerCase(), {clip:a.clip_id})}
+  <div class="card"><b style="font-weight:500;font-size:16px;text-align:center">${esc(a.question && a.question.en || 'Do you have one of these with you?')}</b>
+  <div class="tiles fill">${a.choices.slice(0, 3).map((c, i) => tile({art:fileArt(c.art, S.pack), text:c.other === 'none' ? 'No, I don’t' : c.en, a:'paper', v:String(i)})).join('')}</div></div>
+  <div class="lockpill">${ico('lock')}<span>Nothing was sent to the staff</span></div>
+  ${bar(`<div class="row">${btn('s', 'signing', 'Sign interpreter', 'person')}${btn('p', 'hand', 'Sign my answer', 'replysign')}</div>`)}`; };
+
+/* 4.21 One paper is missing: what is next. The reminder is saved on her phone only after her tap. */
+V.missing = () => { const m = S.missing, p = P(), paper = m.missing[0];
+  const next = [{art:fileArt(paper.art, S.pack), text:'Bring ' + String(paper.en).toLowerCase()}, {art:'calendar', text:'Come back'}];
+  if (m.window) next.push({art:'roomsign', text:'Window ' + m.window});
+  return `<div style="height:12px"></div>${presence('unsure', 'One paper is missing')}<div style="height:12px"></div>
+  <div class="card"><div class="label">${ico('list')}<span>What is next</span></div><div class="tiles fill">${next.map(tile).join('')}</div></div>
+  <div class="lockpill">${ico('lock')}<span>Nothing was sent to the staff</span></div>
+  ${bar(btn('s', 'rotate', 'Back to the staff', 'staffback') + btn('p', 'calendar', 'Remind me to come back', 'remindpaper'))}`; };
+
+/* 4.23 Call a sign interpreter? Needs her OK; then the existing act path and the simulated call (4.11). */
+V.callask = () => { const a = S.action, p = P();
+  return `${mhead('showing', 'Maak', 'Needs your OK')}<div class="card"><h2>Call a sign interpreter?</h2>
+  <div class="tiles fill">${[{art:p.art, text:'Your request'}, {art:'other', text:'Staff answer'}, {art:'video', text:'Video call'}].map(tile).join('')}</div>
+  <div class="see"><div class="label">${ico('eye')}<span>What the interpreter will see</span></div><div class="en" style="color:var(--text);font-size:16px;line-height:22px">Your request and the staff answer. Nothing else.</div></div>
+  <div class="checked">${ico('info')}<span>Demo · simulated</span></div>
+  ${a.error ? `<div class="checked" role="alert" style="color:var(--danger)">${ico('alert')}<span>${esc(a.error)}</span></div>` : ''}
+  </div>${bar(`<div class="row">${btn('s', 'x', 'Not now', 'notnow')}${a.token ? (S.busy ? `<button class="btn p" disabled aria-busy="true"><span class="spin" aria-hidden="true"></span><span>Call interpreter</span></button>` : btn('p', 'signing', 'Call interpreter', 'confirmact')) : ''}</div>`)}`; };
 
 V.unsure = () => { const c = S.choices || [];
   return `<div style="height:12px"></div>${presence('unsure', S.oos ? 'Maak can’t help with that here' : 'Not sure what you signed')}<div style="height:24px"></div>
@@ -267,6 +321,7 @@ async function agent(task, payload, signal){
 async function runErrand(payload){
   if (S.ctl) S.ctl.abort();
   const ctl = new AbortController(); S.ctl = ctl; S.busy = true; S.res = null; S.oos = null;
+  if (payload.goal !== HELP_GOAL){ S.turns = []; S.rephrase = 0; S.have = savedPapers(); }
   go('check');
   const timer = setTimeout(() => ctl.abort('timeout'), 30000);
   let out;
@@ -310,7 +365,7 @@ function handle(j){
   S.unsure = 0;
   const staff = j.staff || p.staff;
   const tiles = S.signed.slice(0, 1).concat((j.tiles || []).slice(0, 2).map(t => ({art:tileArt(t, S.pack), text:t.text_en})));
-  S.review = {ar:staff.ar, en:staff.en, clip_id:staff.clip_id, tiles, qs:(j.staff_questions || []).slice(0, 2),
+  S.review = {id:staff.id, ar:staff.ar, en:staff.en, clip_id:staff.clip_id, tiles, qs:(j.staff_questions || []).slice(0, 2),
     replies:(j.staff_replies && j.staff_replies.length ? j.staff_replies : p.replies.map(id => Object.assign({id}, QR[id])))};
   go('review');
 }
@@ -371,16 +426,19 @@ function setPack(k){ if (!PACKS[k] || S.pack === k) return; S.pack = k; S.lastCh
 /* ---------- staff side (only after the person's OK) ---------- */
 function sendToStaff(){
   const v = S.review; if (!v) return;
-  S.staff = {ar:v.ar, en:v.en, qs:v.qs || [], replies:v.replies}; S.sel = [];
+  S.staff = {ar:v.ar, en:v.en, qs:v.qs || [], replies:v.replies, rephrase:false}; S.sel = [];
+  addTurn(v.id && /^[a-z0-9_]{1,40}$/.test(v.id) ? {who:'customer', id:v.id} : {who:'customer', text:String(v.en || v.ar).slice(0, 300)});
   event('phone-turn', 'Showed the staff your message', 'You said OK first');
   go('staff');
 }
 function staffReply(id){
-  const r = (S.staff.replies || []).find(x => x.id === id) || Object.assign({id}, QR[id]); if (!r) return;
+  const r = (S.staff.replies || []).find(x => x.id === id) || Object.assign({id}, QR[id]); if (!r || !r.ar) return;
   const q = QR[id] || {};
-  S.answer = {ar:r.ar, en:r.en, icon:q.icon || 'message', clip_id:r.clip_id && CLIP_OK.includes(r.clip_id) ? r.clip_id : null};
-  event('eye', 'Showed you the staff answer', S.answer.clip_id ? 'In sign + pictures' : 'Pictures and words');
-  go('answer');
+  nextStep({kind:'reply', id}, [{icon:q.icon || 'message', text:r.en}], () => {
+    S.answer = {ar:r.ar, en:r.en, icon:q.icon || 'message', clip_id:r.clip_id && CLIP_OK.includes(r.clip_id) ? r.clip_id : null};
+    event('eye', 'Showed you the staff answer', S.answer.clip_id ? 'In sign + pictures' : 'Pictures and words');
+    go('answer');
+  }, {who:'staff', id});
 }
 function pickStep(id){
   const t = P().steps.find(x => x.id === id); if (!t) return;
@@ -394,10 +452,13 @@ function pickStep(id){
 function showSteps(){
   const p = P(); if (!S.sel.length) return;
   const steps = S.sel.map(x => { const t = p.steps.find(y => y.id === x.id); return {art:t.art, text:fill(t.step, x.n), ar:fill(t.ar, arDigits(x.n)), en:fill(t.en, x.n)}; });
-  S.answer = {steps, ar:steps.map(t => t.ar).join('، ') + '.', en:steps.map(t => t.en).join(', ') + '.'};
-  S.lastSteps = steps; S.sel = [];
-  event('eye', 'Showed you the staff answer', 'Pictures in order');
-  go('answer');
+  const ids = S.sel.map(x => x.n ? x.id + ':' + x.n : x.id); S.sel = [];
+  nextStep({kind:'steps', ids}, steps.slice(0, 3).map(t => ({art:t.art, text:t.text})), () => {
+    S.answer = {steps, ar:steps.map(t => t.ar).join('، ') + '.', en:steps.map(t => t.en).join(', ') + '.'};
+    S.lastSteps = steps;
+    event('eye', 'Showed you the staff answer', 'Pictures in order');
+    go('answer');
+  }, {who:'staff', text:steps.map(t => t.ar).join('، ').slice(0, 300)});
 }
 function sheet(html, onSubmit){
   const opener = document.activeElement;
@@ -417,8 +478,10 @@ function talk(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const d = sheet(`<h2>Type or say your answer</h2><textarea name="t" lang="ar" dir="rtl" aria-label="Your answer in Arabic" maxlength="300"></textarea>
     <div class="row" style="display:flex;gap:12px">${SR ? `<button type="button" class="btn s" data-mic>${ico('ear', 18)}<span>Speak</span></button>` : ''}<button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button><button class="btn p">${ico('check', 18)}<span>Show the ${P().who}</span></button></div>`,
-    f => { if (!need(f.t)) return false; const t = f.t.value.trim();
-      S.answer = {ar:t, en:'', free:true, icon:'message'}; event('eye', 'Showed you the staff answer', 'Words only, no sign video'); go('answer'); });
+    f => { if (!need(f.t)) return false; const t = f.t.value.trim().slice(0, 300);
+      nextStep({kind:'text', text_ar:t}, [{art:'other', text:'Their words'}], () => {
+        S.answer = {ar:t, en:'', free:true, icon:'message'}; event('eye', 'Showed you the staff answer', 'Words only, no sign video'); go('answer');
+      }, {who:'staff', text:t}); });
   const mic = d.querySelector('[data-mic]');
   if (mic) mic.addEventListener('click', () => { try { const rec = new SR(); rec.lang = 'ar-EG'; rec.interimResults = false;
     rec.onresult = e => { d.querySelector('textarea').value = e.results[0][0].transcript; }; rec.start(); mic.querySelector('span').textContent = 'Listening…'; rec.onend = () => { mic.querySelector('span').textContent = 'Speak'; }; } catch (e) {} });
@@ -435,13 +498,13 @@ function takePhoto(){
   i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; if (S.photo) URL.revokeObjectURL(S.photo); S.photo = URL.createObjectURL(f); S.markAt = null; S.screen = 'point'; render(); };
   i.click();
 }
-function ics(title){
+function ics(title, said){
   const d = new Date(Date.now() + 864e5); const pad = n => String(n).padStart(2, '0');
   const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
   const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Maak//EN','BEGIN:VEVENT','UID:' + Date.now() + '@maaksign.com','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
     `DTSTART:${day}T090000`, `DTEND:${day}T093000`, 'SUMMARY:' + title, 'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:' + title,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], {type:'text/calendar'})); a.download = 'maak-reminder.ics'; a.click();
-  toast('Reminder saved for tomorrow, 9:00');
+  toast(said || 'Reminder saved for tomorrow, 9:00');
 }
 function playClip(clip){
   if (!CLIP_OK.includes(clip)) return;
@@ -452,6 +515,89 @@ function playClip(clip){
   d.addEventListener('click', e => { if (e.target.closest('button') || e.target === d) shut(); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
   document.body.appendChild(d); d.querySelector('button').focus();
+}
+
+/* ---------- v36: the agent's next step after every staff answer ---------- */
+function addTurn(t){ if (!t) return; S.turns.push(t); if (S.turns.length > 10) S.turns = S.turns.slice(-10); }
+/** Ask maak-agent for ONE next step. fixed() = today's fixed answer, used when Maak can't be reached. Stop aborts. */
+async function nextStep(staff, asked, fixed, turn){
+  if (S.ctl) S.ctl.abort();
+  const ctl = new AbortController(); S.ctl = ctl; S.busy = true; S.next = null; S.asked = asked || []; S.lastStaff = staff; S.fixed = fixed;
+  go('nscheck');
+  const p = P();
+  const payload = {pack:p.id, goal_id:p.goal, staff, have:[...new Set(S.have)].filter(id => p.papers.includes(id)).slice(0, 8), turns:S.turns.slice(-10), rephrase_count:Math.min(S.rephrase, 5)};
+  const timer = setTimeout(() => ctl.abort('timeout'), 30000);
+  let out;
+  try {
+    if (navigator.onLine === false) throw new TypeError('offline');
+    out = await agent('next_step', payload, ctl.signal);
+  } catch (e) {
+    clearTimeout(timer); S.busy = false;
+    if (S.ctl !== ctl) return;
+    S.ctl = null;
+    if (ctl.signal.aborted && ctl.signal.reason !== 'timeout') return;   // Stop: handled in nstop
+    addTurn(turn); return fixedNow();
+  }
+  clearTimeout(timer);
+  if (S.ctl !== ctl) return;
+  S.ctl = null; S.busy = false;
+  addTurn(turn);
+  const j = out.j;
+  if (out.status !== 200 || !j || j.error || j.fallback || !j.kind) return fixedNow();
+  S.next = j;
+  event('list', 'Checked the staff answer', (j.log || []).length + ' checks · read only');
+  render(false);
+  later(() => { if (S.screen === 'nscheck' && S.next === j) handleNext(j); });
+}
+function fixedNow(){ const f = S.fixed; S.fixed = null; S.rephrase = 0; if (S.staff) S.staff.rephrase = false; if (f) f(); else go('staff'); }
+function handleNext(j){
+  S.rephrase = j.rephrase_count || 0; S.fixed = null;
+  if (S.staff) S.staff.rephrase = false;
+  if (j.kind === 'show'){
+    const steps = (j.steps || []).map(t => ({art:fileArt(t.art, S.pack), text:t.text_en, ar:t.ar, en:t.text_en}));
+    S.answer = {steps, ar:steps.map(t => t.ar).join('، ') + '.', en:steps.map(t => t.en).join(', ') + '.', clip_id:j.clip_id && CLIP_OK.includes(j.clip_id) ? j.clip_id : null};
+    S.lastSteps = steps;
+    event('eye', 'Showed you the staff answer', 'Pictures in order');
+    return go('answer');
+  }
+  if (j.kind === 'ask_customer' && (j.choices || []).length){ S.ask = j; return go('ask'); }
+  if (j.kind === 'missing_paper' && (j.missing || []).length){
+    S.missing = j; const m = j.missing[0];
+    S.lastSteps = [{art:fileArt(m.art, S.pack), text:'Bring ' + String(m.en).toLowerCase()}, {art:'calendar', text:'Come back'}];
+    return go('missing');
+  }
+  if (j.kind === 'rephrase'){
+    if (!S.staff) S.staff = {ar:'', en:'', qs:[], replies:P().replies.map(id => Object.assign({id}, QR[id]))};
+    const rr = (j.staff_replies || []).filter(r => r && r.id && r.ar);
+    if (rr.length) S.staff.replies = rr;
+    S.staff.rephrase = true; S.sel = [];
+    event('message', 'Asked the staff to answer again', 'Maak did not understand');
+    return go('staff');
+  }
+  if (j.kind === 'interpreter'){
+    S.action = Object.assign({}, j.proposed_action || {}, {options:j.interpreter || [], token:j.proposed_action && j.proposed_action.token});
+    if (!S.action.token) S.action.error = 'Maak can’t call an interpreter right now. Nothing was sent.';
+    return go('callask');
+  }
+  if (j.kind === 'done') return go('after');
+  return fixedNow();
+}
+/** Her answer on 4.20: a paper she has, or "No, I don't". It goes back to the agent, never to the staff. */
+function pickPaper(i){
+  const a = S.ask, c = a && a.choices[i]; if (!c) return;
+  const none = c.other === 'none', id = none ? 'none' : c.paper_id, p = P();
+  if (!none && p.papers.includes(id) && !S.have.includes(id)) S.have.push(id);
+  const pic = {art:fileArt(c.art, S.pack), text:none ? 'No, I don’t' : c.en};
+  const fixed = none ? () => { S.missing = {missing:[a.asked || a.choices[0]]}; go('missing'); }
+    : () => { const st = {art:fileArt(c.art, S.pack), text:'Hand it over', ar:'اديله ' + c.ar, en:'Hand over your ' + String(c.en).toLowerCase()};
+      S.answer = {steps:[st], ar:st.ar + '.', en:st.en + '.'}; S.lastSteps = [st]; go('answer'); };
+  nextStep({kind:'customer_pick', id}, [pic], fixed, {who:'customer', id});
+}
+function showDeafCard(){
+  sheet(`<h2 class="sr">I’m deaf · I sign</h2><div class="say deafcard"><div class="ar" lang="ar">${esc(DEAF_CARD.ar)}</div><div class="en">${esc(DEAF_CARD.en)}</div></div>
+    <div class="lockpill">${ico('lock')}<span>Shown on this phone only</span></div>
+    <button type="button" class="btn s" data-x>${ico('x', 18)}<span>Close</span></button>`, () => false);
+  event('ear-off', 'Showed the staff your card', 'On this phone only');
 }
 
 /* ---------- interpreter (act only after the review-card OK) ---------- */
@@ -476,7 +622,7 @@ function stop(all){
   if (S.ctl){ S.ctl.abort('stop'); S.ctl = null; }
   S.busy = false; S.res = null;
   if (window.MaakSign) window.MaakSign.close(true);
-  if (all){ S.events = []; S.review = null; S.staff = null; S.answer = null; S.signed = []; S.unsure = 0; }
+  if (all){ S.events = []; S.review = null; S.staff = null; S.answer = null; S.signed = []; S.unsure = 0; S.turns = []; S.rephrase = 0; S.have = savedPapers(); }
   S.screen = 'home'; render();
   toast('Stopped. Nothing was sent.');
 }
@@ -501,7 +647,7 @@ document.addEventListener('click', e => {
     case 'pick': return pickStep(v);
     case 'showsteps': return showSteps();
     case 'talk': return talk();
-    case 'askagain': S.sel = []; S.screen = 'staff'; return render();
+    case 'askagain': S.sel = []; if (S.staff) S.staff.rephrase = false; S.screen = 'staff'; return render();
     case 'replysign': return startSign('reply');
     case 'after': return go('after');
     case 'fb': S.feedback = v; try { localStorage.setItem('maak.v2.worked', v); } catch (e) {} render(false); return toast('Thank you');
@@ -513,12 +659,20 @@ document.addEventListener('click', e => {
     case 'askstaff': S.review = {ar:SIGN_Q.ar, en:SIGN_Q.en, tiles:[], qs:[], replies:P().replies.map(id => Object.assign({id}, QR[id]))}; return go('review');
     case 'endcall': S.screen = 'home'; return render();
     case 'clip': return playClip(b.dataset.clip);
+    case 'nstop': if (S.ctl){ S.ctl.abort('stop'); S.ctl = null; } S.busy = false; S.next = null; S.fixed = null; S.screen = S.staff ? 'staff' : 'home'; render(); return toast('Stopped. Nothing was sent.');
+    case 'paper': return pickPaper(+v);
+    case 'remindpaper': { const m = S.missing, paper = m && m.missing && m.missing[0]; if (!paper) return;
+      const t = 'Bring ' + String(paper.en).toLowerCase() + ' to the ' + P().kind;
+      event('calendar', 'Saved a reminder on your phone', 'After your tap · nothing sent');
+      return ics(t, 'Saved on this phone: ' + t + ' · tomorrow, 9:00'); }
+    case 'notnow': S.action = null; S.rephrase = 0; if (S.staff) S.staff.rephrase = false; S.screen = S.staff ? 'staff' : 'home'; render(); return toast('Nothing was sent.');
+    case 'deafcard': return showDeafCard();
     case 'photo': return takePhoto();
     case 'mark': { const r = b.getBoundingClientRect(); S.markAt = {x:Math.max(.08, Math.min(.92, (e.clientX - r.left) / r.width)), y:Math.max(.12, Math.min(.92, (e.clientY - r.top) / r.height))};
       event('camera', 'Showed you where to go', 'The staff pointed on your photo'); return render(); }
     case 'pulse': { const m = document.querySelector('.mark'); if (m){ m.classList.remove('pulse'); void m.offsetWidth; m.classList.add('pulse'); } return; }
     case 'gotit': S.screen = S.answer ? 'answer' : 'staff'; return render();
-    case 'staffback': S.screen = 'staff'; return render();
+    case 'staffback': if (S.staff) S.staff.rephrase = false; S.screen = S.staff ? 'staff' : 'home'; return render();
     case 'ticket': return ticket();
     case 'going': S.screen = 'home'; return render();
     case 'usepack': setPack(v); S.screen = 'home'; return render();
