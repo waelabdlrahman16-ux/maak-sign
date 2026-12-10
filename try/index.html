@@ -324,7 +324,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <p class="still" id="stillBlocked" hidden data-t="stillBlocked"></p>
     <button class="btn p" id="camRetry" hidden><svg class="i"><use href="#i-rotate-ccw"/></svg><span data-t="tryAgain"></span></button>
     <button class="btn p" id="copyLink" hidden><svg class="i"><use href="#i-link"/></svg><span data-t="copyLink"></span></button>
-    <button class="btn s" id="skip"><svg class="i"><use href="#i-hand"/></svg><span data-t="skip"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+    <button class="btn s" id="skip"><span data-t="skip"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
     <button class="btn s" id="stop" hidden><svg class="i"><use href="#i-hand"/></svg><span data-t="stop"></span><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
   </div>
 </section>
@@ -584,7 +584,7 @@ let flushP=null,again=false;const deleting=new Set();
 async function flushOnce(){
   const q=queue(),sent=new Set();let fail=0;
   for(const it of q){if(deleting.has(it.session))continue;let ok=false;
-    try{const r=await fetch(SB+'/rest/v1/sentence_takes',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(it)});ok=r.ok}catch(e){}
+    try{const r=await fetch(SB+'/rest/v1/sentence_takes',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(it)});ok=r.ok||r.status===409}catch(e){} /* 409: already saved (lost reply, then a retry) */
     if(ok){sent.add(it.client_id);const real=it.sentence!=='s00';
       if(it.session===S.session){if(real)S.sent=(S.sent||0)+1;if(!S.key&&real)S.key=it.client_id}
       else if(real){const o=oldList(),e=o.find(x=>x.session===it.session);if(e&&!e.key){e.key=it.client_id;store.set('maak_try_old',o)}}}else fail++}
@@ -722,6 +722,7 @@ function saveTake(p){
   setTimeout(()=>{if(st!=='saving')return;if(n>=TAKES)go(1);else arm()},1200);
 }
 /* phone storage full while offline: pause, keep the take in memory, send what is queued, then save it */
+addEventListener('beforeunload',e=>{if(heldTake){e.preventDefault();e.returnValue=''}}); /* 10 Dec: a take held because storage is full is only in memory; the browser asks before closing */
 function storageFull(p){st='full';heldTake=p;camError('storageFull');
   retryAction=async()=>{await flush();const h=heldTake;heldTake=null;if(h){st='saving';saveTake(h)}else arm()}}
 
@@ -816,8 +817,8 @@ function setDelSheet(open,fromPop){
 $('#askDelete').onclick=()=>{delTarget={session:S.session,n:recorded()};setDelSheet(true)};
 $('#keep').onclick=()=>setDelSheet(false);$('#dim').onclick=()=>setDelSheet(false);
 /* Delete (unchanged from PR #36). try_delete_own(p_session, p_key): p_key is the client_id of one take of this session
-   that reached the server, kept on this phone only. If the server answers 404 the page uses try_delete_session(p_session).
-   Both return the number of rows deleted; -1 or 404 = this phone can't delete them, and the sheet says nothing was deleted.
+   that reached the server, kept on this phone only. (10 Dec: the code-only try_delete_session fallback is removed.)
+   It returns the number of rows deleted; -1 or 404 = this phone can't delete them, and the sheet says nothing was deleted.
    A session that never sent a take has nothing on the server, so it is deleted from this phone only. */
 $('#doDelete').onclick=async()=>{
   const b=$('#doDelete'),tg=delTarget||{session:S.session,n:recorded()};if(b.dataset.busy)return;b.dataset.busy='1';b.setAttribute('aria-busy','true');$('#delErr').hidden=true;$('#delContact').hidden=true;
@@ -828,8 +829,8 @@ $('#doDelete').onclick=async()=>{
   let res='fail';
   if(local)res='ok';
   else if(!navigator.onLine)res='offline';
-  else try{let r=key?await rpc('try_delete_own',{p_session:tg.session,p_key:key}):null;
-    if(!r||r.status===404)r=await rpc('try_delete_session',{p_session:tg.session});
+  else if(!key)res='notready'; /* 10 Dec: the code-only try_delete_session was removed from the server */
+  else try{const r=await rpc('try_delete_own',{p_session:tg.session,p_key:key});
     if(r.ok){const n=await r.json().catch(()=>null);res=n===-1?'notready':'ok'}else res=r.status===404?'notready':'fail'}catch(e){res='offline'}
   delete b.dataset.busy;b.removeAttribute('aria-busy');
   if(res!=='ok'){deleting.delete(tg.session);$('#delErrT').textContent=t(res==='offline'?'delOffline':res==='notready'?'delNotReady':'delFailed');
