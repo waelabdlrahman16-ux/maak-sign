@@ -5,16 +5,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Help Maak learn sign language</title>
-<meta name="description" content="Sign 35 short sentences in Egyptian Sign Language so Maak can learn them. No video is saved or sent.">
+<meta name="description" content="Sign 30 short sentences in Egyptian Sign Language so Maak can learn them. No video is saved or sent.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="معاك · Maak">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="ساعد «معاك» يتعلم لغة الإشارة · Help Maak learn sign language">
-<meta property="og:description" content="شاور ٣٥ جملة قصيرة في حوالي ربع ساعة. الفيديو مش بيتسجّل ولا بيتبعت. · Sign 35 short sentences in about 15 minutes. No video is saved or sent.">
+<meta property="og:description" content="شاور ٣٠ جملة قصيرة في حوالي ربع ساعة. الفيديو مش بيتسجّل ولا بيتبعت. · Sign 30 short sentences in about 15 minutes. No video is saved or sent.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="ساعد «معاك» يتعلم لغة الإشارة · Help Maak learn sign language">
-<meta name="twitter:description" content="شاور ٣٥ جملة قصيرة في حوالي ربع ساعة. الفيديو مش بيتسجّل ولا بيتبعت. · Sign 35 short sentences in about 15 minutes. No video is saved or sent.">
+<meta name="twitter:description" content="شاور ٣٠ جملة قصيرة في حوالي ربع ساعة. الفيديو مش بيتسجّل ولا بيتبعت. · Sign 30 short sentences in about 15 minutes. No video is saved or sent.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../icons/maak-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -406,8 +406,8 @@ const arN=n=>+String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
 const arSent=n=>{const k=arN(n);return k===1?'جملة واحدة':k===2?'جملتين':k>=3&&k<=10?`${n} جمل`:`${n} جملة`};
 const W={
 en:{welcomeTitle:'Help Maak learn',welcomeSub:"Your signs help deaf people at banks, hospitals and offices. You'll be one of the first to use Maak.",
- dotsOnly:'Your phone turns your signs into dots. Only the dots are sent, never the video.',min15:'35 short sentences • about 15 minutes',
- allDoneTitle:'All 35 done',allDoneSub:'Thank you! Maak learns from every one.',start:'Start',continue:'Continue',newPerson:'New person',mySessions:'My recordings',codeIs:'Code:',codeWord:'Code',
+ dotsOnly:'Your phone turns your signs into dots. Only the dots are sent, never the video.',min15:'30 short sentences • about 15 minutes',
+ allDoneTitle:'All 30 done',allDoneSub:'Thank you! Maak learns from every one.',start:'Start',continue:'Continue',newPerson:'New person',mySessions:'My recordings',codeIs:'Code:',codeWord:'Code',
  beforeStart:'Before you start',runBy:'Collected by the Maak team in Egypt.',whatSentT:'What is sent',
  whatSent:'With each sign: the dots of your hands and face, which sentence and try, your answer under "About you" (if you pick one), the page language, when you agreed, and your code. If you add a WhatsApp number at the end, it is kept only to tell you when Maak is ready and is deleted with your recordings. No video, no name, no phone details.',
  deleteAny:'Delete anytime with your code',adult:"I'm 18 or older",points:'Send the dots of my hands and face. No video.',tickBoth:'Tick both boxes to go on.',
@@ -429,8 +429,8 @@ en:{welcomeTitle:'Help Maak learn',welcomeSub:"Your signs help deaf people at ba
  delOffline:'No internet. Nothing was deleted. Connect and try again.',delNotReady:"This phone can't delete these recordings. Nothing was deleted. Give your code to the helper or organiser who gave you this link, and they will delete it.",delFailed:"Couldn't delete right now. Nothing was deleted. Try again later.",sessionDeleted:'Recordings deleted',
  contactTeam:'Message the Maak team',back:'Back',watchSign:'Watch in sign',langBtn:'عربي'},
 ar:{welcomeTitle:'ساعد «معاك» يتعلم',welcomeSub:'إشاراتك بتساعد الصم في البنوك والمستشفيات والمصالح. وهتكون من أول الناس اللي تستخدم «معاك».',
- dotsOnly:'الموبايل بيحوّل إشاراتك لنقط. النقط بس هي اللي بتتبعت، الفيديو لأ.',min15:'٣٥ جملة قصيرة • حوالي ربع ساعة',
- allDoneTitle:'خلّصت الـ٣٥ جملة',allDoneSub:'شكراً! «معاك» بيتعلم من كل جملة.',start:'ابدأ',continue:'كمّل',newPerson:'شخص جديد',mySessions:'تسجيلاتي',codeIs:'الكود:',codeWord:'الكود',
+ dotsOnly:'الموبايل بيحوّل إشاراتك لنقط. النقط بس هي اللي بتتبعت، الفيديو لأ.',min15:'٣٠ جملة قصيرة • حوالي ربع ساعة',
+ allDoneTitle:'خلّصت الـ٣٠ جملة',allDoneSub:'شكراً! «معاك» بيتعلم من كل جملة.',start:'ابدأ',continue:'كمّل',newPerson:'شخص جديد',mySessions:'تسجيلاتي',codeIs:'الكود:',codeWord:'الكود',
  beforeStart:'قبل ما تبدأ',runBy:'فريق «معاك» في مصر هو اللي بيجمعها.',whatSentT:'إيه اللي بيتبعت',
  whatSent:'مع كل إشارة: نقط إيدك ووشك، ورقم الجملة والمحاولة، وإجابتك في «عنك» (لو اخترت)، ولغة الصفحة، ووقت موافقتك، والكود بتاعك. لو كتبت رقم واتساب في الآخر، بنحتفظ بيه بس عشان نقولك لما «معاك» يجهز، وبيتمسح مع تسجيلاتك. مفيش فيديو ولا اسم ولا بيانات موبايل.',
  deleteAny:'تقدر تمسح في أي وقت بالكود بتاعك',adult:'عندي ١٨ سنة أو أكتر',points:'ابعت نقط إيدي ووشي. من غير فيديو.',tickBoth:'علّم على المربعين عشان تكمّل.',
@@ -451,13 +451,14 @@ ar:{welcomeTitle:'ساعد «معاك» يتعلم',welcomeSub:'إشاراتك �
  deleteQ:n=>{const k=arN(n);return k===0?'تمسح التسجيلات دي؟':k===1?'تمسح الجملة بتاعتك؟':k===2?'تمسح الجملتين بتوعك؟':k<=10?`تمسح الـ${n} جمل بتوعك؟`:`تمسح الـ${n} جملة بتوعك؟`},cantUndo:'هتتمسح من الموبايل ومن «معاك». مش هترجع تاني.',delete:'امسح',keep:'سيبه',
  delOffline:'مفيش نت. ولا حاجة اتمسحت. اتوصل بالنت وجرّب تاني.',delNotReady:'الموبايل ده مايقدرش يمسح التسجيلات دي. ولا حاجة اتمسحت. إدّي الكود بتاعك للي ساعدك أو للمنظّم اللي إدّاك اللينك، وهو هيمسحها.',delFailed:'معرفناش نمسح دلوقتي. ولا حاجة اتمسحت. جرّب تاني بعدين.',sessionDeleted:'التسجيلات اتمسحت',
  contactTeam:'كلّم فريق «معاك»',back:'رجوع',watchSign:'اتفرج بالإشارة',langBtn:'English'}};
-/* 7 Dec: list 'id-v2' for the ID card errand. Keys stay s01..s35; each take also stores the list name and the Arabic sentence. */
-const SENT_LIST='id-v2';
-const SENT_AR=['لو سمحت','حاضر','مش فاهم، اكتبلي','أنا أصم','أنا هنا عشان البطاقة','البطاقة باظت','البطاقة ضاعت','بدل تالف','بدل فاقد','عايز أطلّع بطاقة جديدة','معايا البطاقة','صورة البطاقة','معايا صورة شخصية','محتاج صورة؟','أملا الاستمارة فين؟','فين الشباك؟','دوري إمتى؟','عندي ميعاد','بكام؟','أدفع فين؟','هتجهز إمتى؟','هتوصل البيت؟','محتاج محضر؟','استلام','توقيع','ممكن تعيد تاني؟','دقيقة واحدة','أيوه','لأ','تمام','شكرا','أنا محتاج مساعدة','وعليكم السلام','مع السلامة','استنى'];
-const SENT_EN=['Excuse me','OK, I will',"I don't understand, write it for me","I'm deaf","I'm here for my ID card",'My ID card is damaged','I lost my ID card','Damaged card replacement','Lost card replacement','I want a new ID card','I have my ID','Copy of my ID','I have a personal photo','Do you need a photo?','Where do I fill in the form?','Where is the counter?','When is my turn?','I have an appointment','How much?','Where do I pay?','When will it be ready?','Will it be delivered home?','Do I need a police report?','Pickup','Signature','Can you repeat that?','One minute','Yes','No','OK','Thank you','I need help','Hello to you too','Goodbye','Wait'];
+/* 10 Dec (Wael): list 'bank-v1' for the bank savings account + hospital reception journeys (what the customer signs).
+   Keys s01..s30; each take also stores the list name and the Arabic sentence. The old ID-card list was 'id-v2'. */
+const SENT_LIST='bank-v1';
+const SENT_AR=["عايز أفتح حساب توفير", "عايز أسجل عشان أكشف", "أنا أصم", "محتاج مساعدة", "عايز مترجم إشارة", "فين؟", "فين الشباك؟", "أيوه", "لأ", "تمام", "ممكن تعيد تاني؟", "مش فاهم، اكتبلي", "معايا البطاقة", "مش معايا", "محتاج أجيب ورق إيه؟", "بكام؟", "أدفع فين؟", "دوري إمتى؟", "استنى", "دقيقة واحدة", "شكراً", "آسف", "لو سمحت", "وعليكم السلام", "مع السلامة", "توقيع", "عندي ميعاد", "أنا تعبان، عايز أشوف دكتور", "بيوجعني هنا", "من إمتى؟"];
+const SENT_EN=["I want to open a savings account", "I want to register to see a doctor", "I'm deaf", "I need help", "I want a sign interpreter", "Where?", "Where is the counter?", "Yes", "No", "OK", "Can you repeat that?", "I don't understand, write it for me", "I have my ID", "I don't have it", "What papers do I need?", "How much?", "Where do I pay?", "When is my turn?", "Wait", "One minute", "Thank you", "Sorry", "Excuse me", "Hello to you too", "Goodbye", "Signature", "I have an appointment", "I'm ill, I want to see a doctor", "It hurts here", "Since when?"];
 /* A small picture next to each sentence (same stills as maaksign.com/app) so the sentence card still says something with
    the text hidden; it is replaced by the sentence's sign video once that exists. 'i:<icon>' = sprite pictogram. */
-const SENT_PIC=['','','','i:ear-off','id','damaged','roomsign','damaged','roomsign','id','id','idzoom','idzoom','idzoom','form','registry','chair','calendar','pay','pay','calendar','house','roomsign','box','form','i:rotate-ccw','i:clock','i:check','','i:check','img:img/heart-flat.svg','','','','chair'];
+const SENT_PIC=["bank", "hospital", "i:ear-off", "i:hand", "i:hand-dots", "", "roomsign", "i:check", "i:x", "i:circle-check", "i:rotate-ccw", "i:message", "id", "img:../app/art/none.svg", "form", "pay", "receipt", "ticket", "chair", "i:clock", "img:img/heart-flat.svg", "", "", "", "", "", "calendar", "medicine", "i:person-standing", ""];
 const picSrc=p=>p.startsWith('img:')?p.slice(4):'../app/art/still/'+p+'.svg';
 /* Sign clips that really exist in try/signs/ (key -> key.mp4). Empty until signers record them with consent; a play
    button or "Watch in sign" pill shows only when its clip is listed here, so nothing promises a video we don't have. */
@@ -493,7 +494,7 @@ $$('[data-play]').forEach(b=>b.onclick=e=>{e.stopPropagation();playSign(signKey(
 /* ---------- local state (this phone only) ---------- */
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(8)))s+=a[x%a.length];return s};
-const fresh=()=>({session:newCode(),consent:null,meta:{},i:0,takes:{},sent:0,started:null});
+const fresh=()=>({session:newCode(),consent:null,meta:{},i:0,takes:{},sent:0,started:null,list:SENT_LIST});
 let S=store.get('maak_try',null)||fresh();
 const save=()=>store.set('maak_try',S);
 const queue=()=>store.get('maak_try_q',[]);
@@ -501,6 +502,9 @@ const mineQ=()=>queue().filter(x=>!x.session||x.session===S.session);
 const oldList=()=>store.get('maak_try_old',[]);
 const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
 const recorded=()=>Object.values(S.takes).filter(x=>x>0).length;
+/* 10 Dec: a phone that recorded on an older sentence list keeps those takes under its old code (My recordings) and starts
+   the new list fresh, keeping the same consent and 'About you'. Takes waiting to send keep their own list name. */
+if(S.list!==SENT_LIST){if(recorded()>0){const o=oldList();o.unshift({session:S.session,started:S.started,n:recorded(),key:S.key||null,sent:S.sent||0});store.set('maak_try_old',o.slice(0,20));S=Object.assign(fresh(),{consent:S.consent,meta:S.meta})}else{S.list=SENT_LIST;S.i=0;S.takes={}}save()}
 const doneN=()=>KEYS.filter(k=>(S.takes[k]||0)>=TAKES).length;
 const allDone=()=>doneN()===N;
 const hasAny=()=>recorded()>0||queue().length>0||oldList().length>0;
