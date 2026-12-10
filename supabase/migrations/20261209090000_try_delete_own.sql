@@ -1,5 +1,5 @@
 -- Maak /try: delete your own recordings, with limits one person can't use up (gate 9 Dec, finding 11).
--- WRITTEN 9 Dec 2026, NOT APPLIED. Wael reviews and applies it. Needs 20261208120000_maak_training_tables_guard.sql.
+-- APPLIED 10 Dec 2026 ~02:50 Cairo on Wael's "run" (Supabase connection). Needs 20261208120000_maak_training_tables_guard.sql.
 --
 -- Before: try_delete_session(p_session) deleted every row of a session code for anyone who had the code (p_client_id
 -- was optional), and every caller shared one cap of 300 calls a day, so one person could use it up and block
