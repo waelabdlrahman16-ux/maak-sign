@@ -515,12 +515,12 @@ const lc = t => String(t).split(' ').map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLo
 function relayMsg(i, opt){
   const r = S.relay && S.relay.relay, c = RELAY_PICS[i] || RELAY_PICS[0], what = r && r.item && r.item.id !== 'other' ? r.item : null;
   if(i===0&&cardId(what?.id)&&cardReady(r))return {en:'Yes · Credit card · '+quoteText(S.cardPrice),ar:''};
-  if (opt) return {ar:'ردها: معايا ' + opt.ar, en:'Her answer: I have a ' + String(opt.en).toLowerCase(), pics:[{art:fileArt(opt.art, S.pack), badge:opt.badge}, {icon:'check'}]};
+  if (opt) return {ar:'ردّي: معايا ' + opt.ar, en:'My answer: I have a ' + String(opt.en).toLowerCase(), pics:[{art:fileArt(opt.art, S.pack), badge:opt.badge}, {icon:'check'}]};
   const id = ['yes', 'no', 'more'][i];
   const an = r && r.answers && r.answers[id];
-  if (an) return {ar:'ردها: ' + an.ar, en:'Her answer: ' + an.en, pics:[...(r.item ? [{art:fileArt(r.item.art, S.pack)}] : []), {icon:c.icon}]};
-  return {ar:'ردها: ' + c.ar + (what ? ' – ' + what.ar + (what.qty > 1 ? ' (' + arDigits(what.qty) + ')' : '') : '') + (id === 'more' ? ' – ممكن توضح أكتر؟' : ''),
-    en:'Her answer: ' + c.text + (what ? ' – ' + what.en + (what.qty > 1 ? ' (' + what.qty + ')' : '') : '') + (id === 'more' ? ' – please explain more' : ''),
+  if (an) return {ar:'ردّي: ' + an.ar, en:'My answer: ' + an.en, pics:[...(r.item ? [{art:fileArt(r.item.art, S.pack)}] : []), {icon:c.icon}]};
+  return {ar:'ردّي: ' + c.ar + (what ? ' – ' + what.ar + (what.qty > 1 ? ' (' + arDigits(what.qty) + ')' : '') : '') + (id === 'more' ? ' – ممكن توضح أكتر؟' : ''),
+    en:'My answer: ' + c.text + (what ? ' – ' + what.en + (what.qty > 1 ? ' (' + what.qty + ')' : '') : '') + (id === 'more' ? ' – please explain more' : ''),
     pics:[...(what ? [{art:fileArt(what.art, S.pack), badge:what.badge}] : []), {icon:c.icon}]};
 }
 const sayBlock = m => `<div class="say" role="status"><div class="ar" lang="ar">${esc(m.ar)}</div><div class="en">${esc(m.en)}</div></div>`;
@@ -1340,7 +1340,7 @@ function relayAnswer(i,optIdx,confirm=false){
       }else if(confirm)return;
       if (i === 2 && optIdx == null && r.ask_more && r.ask_more.ar){
         const extra = r.item && r.item.consequential ? [{id:'ask_limits', ar:'حدود التعامل إيه؟', en:'What are the limits?'}, {id:'ask_keep_goal', ar:'لو مش عايز ده، أقدر أكمل فتح حساب التوفير؟', en:'If I do not want this, can I still open the savings account?'}] : [];
-        S.review = {ar:'سؤالها: ' + r.ask_more.ar, en:'Her question: ' + r.ask_more.en, tiles:r.item ? [{art:fileArt(r.item.art, S.pack), text:r.item.en}] : [], qs:extra.map(q => Object.assign({}, q, {ar:mine(q.ar)})), on:[],
+        S.review = {ar:'سؤالي: ' + r.ask_more.ar, en:'My question: ' + r.ask_more.en, tiles:r.item ? [{art:fileArt(r.item.art, S.pack), text:r.item.en}] : [], qs:extra.map(q => Object.assign({}, q, {ar:mine(q.ar)})), on:[],
           replies:(S.staff && S.staff.replies) || P().replies.map(id => Object.assign({id}, QR[id]))};
         S.relayOk = false; S.mode = 'reply'; S.reviewFrom = 'relay'; return go('review'); }
       const opt = optIdx != null ? (r.options || [])[optIdx] : null, id = opt ? 'yes' : ['yes', 'no', 'more'][i], c = RELAY_PICS[opt ? 0 : i]; if (!c) return;
