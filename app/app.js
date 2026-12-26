@@ -413,7 +413,7 @@ function freshVisit(){
   // v2.2: nothing of the last customer stays in memory (photo is revoked, not only forgotten)
   if (S.photo){ try { URL.revokeObjectURL(S.photo); } catch (e) {} }
   S.aPrior = null; S.reviewFrom = null; S.mode = "goal"; S.photo = null; S.markAt = null; S.relay = null; S.relayOk = false; S.action = null; S.act = null; S.doneFollowup = null; S.resumeCase = null;
-  S.retryReply=null; S.resumeQueue = null; S.ticket = null; S.feedback = null; S.answerSrc = null; S.answerChecks = 0; S.oos = null; S.fixed = null; S.lastStaff = null;
+  S.handingBack=null;S.retryReply=null; S.resumeQueue = null; S.ticket = null; S.feedback = null; S.answerSrc = null; S.answerChecks = 0; S.oos = null; S.fixed = null; S.lastStaff = null;
   S.asked = []; S.manualGoal = false; S.saved = null; S.goalPic = null; S.wanted = []; S.answeredT = []; S.money = []; S.restDone = false; S.unclearAsked = []; S.paperTurn = null;   // v2.7.9 / v2.7.10
   S.previous = null;
   S.epoch++; S.busy = false; S.res = null; S.events = []; S.review = null; S.staff = null; S.answer = null; S.signed = []; S.unsure = 0;
@@ -792,6 +792,16 @@ function render(focus){
   el.dataset.screen = S.screen;
   if (focus !== false){ window.scrollTo(0, 0); el.focus({preventScroll:true}); }
 }
+function followupText(v){
+  if(!v?.qs?.some(q=>q.id.startsWith('rest_'))||!['I have a few questions.','I have one question.'].includes(v.en))return v.en||v.ar;
+  return !v.on?.length?'':v.on.length===1?'I have one question.':'I have a few questions.';
+}
+function finishVisit(saved=false){
+  if(S.returnAction||S.busy||document.hidden||['home','staff','privateSetup','privateReturn'].includes(S.screen))return;
+  const result=S.outcome?.en||'Account opening unconfirmed';
+  freshVisit();S.endReport=result;go('visitClosed');
+  if(saved)toast('Visit saved on this phone');
+}
 function go(s){
   if(S.pictureCode&&!S.returnAction&&(document.hidden||S.lockOnResult)&&!['privateSetup','privateReturn','privateEnd','check','nscheck','home'].includes(s)){
     const dest=s==='relayreview'?'relay':s, epoch=S.epoch;
@@ -1021,14 +1031,14 @@ function sendToStaff(pair=false){
   if(v.priceCheck){revokeCard();S.checkingCard=true;}
   if(v.qs?.some(q=>q.id.startsWith('rest_')))S.restDone=true;
   // v2.2: only the questions she chose, and the staff see ONE question at a time (she moves to the next)
-  S.staff = {ar:v.ar, en:v.en, qs:(v.qs || []).filter((q, i) => (v.on || []).includes(i)), qi:0, replies:v.replies, rephrase:false}; S.sel = [];
+  S.staff = {ar:v.ar, en:followupText(v), qs:(v.qs || []).filter((q, i) => (v.on || []).includes(i)), qi:0, replies:v.replies, rephrase:false}; S.sel = [];
   if(pair===true)S.staff.paired=true;
-  if(v.priceCheck&&queue){
-    S.staff={...queue,ask:{en:v.en,ar:''},rephrase:false,checking:true};
+  if((v.priceCheck||v.optionalCheck)&&queue){
+    S.staff={...queue,ask:{en:v.en,ar:'',optionalCheck:!!v.optionalCheck},rephrase:false,checking:!!v.priceCheck};
   }
   // v2.7.9 (Remember): the topics of the questions she chose to send; only these can later be "not answered yet"
   for (const q of S.staff.qs) for (const k of (QTOPICS[q.id] || [])) if (!(S.wanted || (S.wanted = [])).includes(k)) S.wanted.push(k);
-  addTurn(v.id && /^[a-z0-9_]{1,40}$/.test(v.id) ? {who:'customer', id:v.id} : {who:'customer', text:String(v.en || v.ar).slice(0, 300)});
+  addTurn(v.id && /^[a-z0-9_]{1,40}$/.test(v.id) ? {who:'customer', id:v.id} : {who:'customer', text:String(followupText(v)).slice(0, 300)});
   event('phone-turn', 'Showed the staff your message', 'You said OK first');
   S.aPrior = v; go('staff');
 }
@@ -1067,14 +1077,45 @@ function sheet(html, onSubmit){
   const h = d.querySelector('h2'); if (h) h.id = 'sheet-h';
   document.body.appendChild(d);
   d.close = () => { if (!d.isConnected) return; d.remove(); if (opener && opener.isConnected && opener.focus) opener.focus({preventScroll:true}); };
-  const f = d.querySelector('form'); const first = f.querySelector('textarea,input,[data-n]'); if (first) first.focus();
+  const f=d.querySelector('form');
+  const focusable=()=>Array.from(f.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),a[href]')).filter(n=>!n.hidden);
+  const first=f.querySelector('textarea,input,[data-n]')||focusable()[0];
+  if(first)first.focus();
+  f.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const controls=focusable(),start=controls[0],end=controls.at(-1);
+    if(!start)return;
+    if(e.shiftKey&&document.activeElement===start){e.preventDefault();end.focus()}
+    else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();start.focus()}
+  });
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape') d.close(); });
-  f.addEventListener('submit', e => { e.preventDefault(); if(document.hidden||!d.isConnected||S.returnAction)return; if (onSubmit(f) !== false) d.close(); });
+  f.addEventListener('submit', e => { e.preventDefault(); if(document.hidden||!d.isConnected||S.returnAction)return; if (onSubmit(f,e.submitter) !== false) d.close(); });
   return d;
 }
-/* an empty field says so (red edge, focus back on it) instead of doing nothing */
-function need(el){ if (el.value.trim()){ el.removeAttribute('aria-invalid'); return true; } el.setAttribute('aria-invalid', 'true'); el.focus(); return false; }
+function fieldError(el,message){
+  const form=el.form;
+  if(!form)return false;
+  let note=form.querySelector('.fieldError');
+  if(!note){
+    note=document.createElement('p');note.className='fieldError';note.id='fieldError';note.setAttribute('role','alert');
+    el.insertAdjacentElement('afterend',note);
+  }
+  note.textContent=message;
+  el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',note.id);
+  el.focus();return false;
+}
+function need(el){
+  if(el.value.trim()){el.removeAttribute('aria-invalid');return true}
+  const message=({d:'Choose a day.',t:'Choose a time.',question:'Type a question for staff.',message:'Type a message for staff.',g:'Type your goal.'})[el.name]||'Enter a reply first.';
+  return fieldError(el,message);
+}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.getAttribute?.('aria-describedby')==='fieldError'){
+    el.form?.querySelector('.fieldError')?.remove();el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
+  }
+});
 function talk(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   // v2.7.7: staff (or a judge playing staff) may type English or Arabic; the text direction follows what is typed.
@@ -1133,11 +1174,11 @@ function dayFrom(title, d0){
 function ics(title){ if(trialPhone())return;
   const d0 = new Date(), pad = n => String(n).padStart(2, '0'), today = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`;
   sheet(`<h2>When should Maak remind you?</h2><p style="margin:0 0 8px">${esc(title)}</p>
-    <input name="d" type="date" aria-label="Day" min="${today}" value="${dayFrom(title, d0) || ''}"><input name="t" type="time" aria-label="Time">
+    <label for="visitDay">Day</label><input id="visitDay" name="d" type="date" aria-label="Day" min="${today}" value="${dayFrom(title, d0) || ''}"><label for="visitTime">Time</label><input id="visitTime" name="t" type="time" aria-label="Time">
     <div style="display:flex;gap:12px"><button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button><button class="btn p">${ico('calendar', 18)}<span>Add to calendar</span></button></div>`,
     f => { if (!need(f.d) || !need(f.t)) return false;
       const body = icsBody(title, f.d.value, f.t.value);
-      if (!body){ f.t.setAttribute('aria-invalid', 'true'); f.t.focus(); toast('Pick a day and time later than now'); return false; }
+      if (!body)return fieldError(f.t,'Pick a day and time later than now.');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], {type:'text/calendar'})); a.download = 'maak-reminder.ics'; a.click();
       event('calendar', 'Made a calendar file', 'After your tap · nothing sent');
       toast('Calendar file ready. Open it to add the reminder.'); });
@@ -1401,9 +1442,22 @@ document.addEventListener('click', e => {
       f => { if (!need(f.g)) return false; const t = f.g.value.trim().slice(0, 120); freshVisit(); S.mode = 'goal'; S.signed = [{art:'more', text:t}]; S.sure = 'medium';
         if (GENERAL_ACCOUNT.test(t) && /فتح|افتح|أفتح|open/i.test(t)){ setPack('bank'); S.clarify = 'account'; S.choices = accountChoices(); event('message', 'You typed: open an account', 'Maak asks which account · nothing sent'); setTimeout(() => go('unsure'), 0); return; }
         event('message', 'You typed your request', 'Maak checks it before anything is shown'); setTimeout(() => runErrand({goal:t}), 0); });
-    case 'savecase': if(trialPhone())return; return sheet(`<h2>Save this visit on this phone?</h2><p style="margin:0 0 8px">Only save on your own phone. Anyone using this browser can see saved documents, questions and steps. Replies, amounts and decisions stay out. Ending the visit keeps this copy until you choose Forget visit.</p>
-      <div style="display:flex;gap:12px"><button type="button" class="btn s" data-x>${ico('x', 18)}<span>Not now</span></button><button class="btn p">${ico('lock', 18)}<span>Save</span></button></div>`,
-      () => { if (caseSave()){ event('lock', 'Saved this visit on this phone', 'Only after your OK'); toast('Saved on this phone'); render(false); } else toast('Could not save on this phone'); });
+    case 'savecase': if(trialPhone()||S.returnAction||S.busy||!['answer','after','ask','missing','relay','review','relayreview'].includes(S.screen))return; return sheet(`<h2>Save on this phone?</h2>
+      <p>Save your goal, documents still needed, open questions and next steps. No staff messages, prices, decisions or account result.</p>
+      <p>Only use your own phone. Anyone using this browser can see the saved copy until you forget it.</p>
+      <p role="alert" class="saveError" hidden></p>
+      <button class="btn p" type="submit" value="finish">Save and finish</button>
+      <button class="btn s" type="submit" value="stay">Save and keep visiting</button>
+      <button type="button" class="btn s" data-x>Cancel</button>`,
+      (form,submitter)=>{
+        if(!caseSave()){
+          const warning=form.querySelector('.saveError');
+          warning.hidden=false;warning.textContent='Could not save. Your visit is still open. Try again or cancel.';
+          warning.scrollIntoView({block:'nearest'});return false;
+        }
+        if(submitter?.value==='finish')finishVisit(true);
+        else{event('lock','Saved this visit on this phone','Only after your OK');render(false);toast('Saved on this phone')}
+      });
     case 'resume': S.resumeCase = caseSaved(); return S.resumeCase ? go('resume') : render();
     case 'forget': if(trialPhone())return; if(!caseForget())return toast('Could not remove the saved visit. Keep this phone private.'); freshVisit(); toast('Forgotten on this phone'); S.screen = 'home'; return render();
     case 'resumego': { if(trialPhone())return; const c = S.resumeCase || caseSaved(); if (!c) return render(); freshVisit(); setPack(c.pack);
@@ -1463,7 +1517,12 @@ document.addEventListener('click', e => {
     case 'relayconfirm': return relayAnswer(0,undefined,true);
     case 'relaypick': return relayAnswer(+v);
     case 'relayopt': return relayAnswer(0, +v);
-    case 'qtoggle': { const v2 = S.review; if (!v2) return; const i = +v; v2.on = v2.on || []; v2.on = v2.on.includes(i) ? v2.on.filter(x => x !== i) : v2.on.concat(i); return render(); }
+    case 'qtoggle': { const v2 = S.review; if (!v2||S.screen!=='review'||v2.used) return; const i = +v;if(!v2.qs?.[i])return; v2.on = v2.on || []; v2.on = v2.on.includes(i) ? v2.on.filter(x => x !== i) : v2.on.concat(i);
+      const trigger=e.target.closest('[data-a]');
+      render(false);
+      const next=document.querySelector('[data-a="qtoggle"][data-v="'+i+'"]');
+      if(next)next.focus();else if(trigger)$('#scr')?.focus?.();
+      return; }
     case 'nextq': if (S.staff){ S.staff.qi = (S.staff.qi || 0) + 1; } return render();
     case 'followup': { const fu = (S.screen === 'relay' && S.relay && S.relay.followup) || (S.screen === 'after' && S.doneFollowup) || (S.answer && S.answer.followup) || (S.missing && S.missing.followup); if (!fu) return;
       return ics('Maak: ' + String(fu.en).replace(/^Remind me:?\s*(to\s+)?/i, '') + (fu.when ? ' (' + fu.when + ')' : '')); }
@@ -1522,6 +1581,83 @@ document.addEventListener('click', e => {
     @media(prefers-reduced-motion:reduce){.va .spin{animation:none}}
     @media(max-width:360px){.va footer .actions{flex-wrap:wrap}.va .actions button{min-width:min(110px,100%)}}
   `;
+  style.textContent+=`
+/* Savings visit. Keep text in document flow, including large text and long replies. */
+html{font-size:100%}
+body:not(.turnbg){font-size:1rem;overflow-wrap:anywhere}
+body>div[role=note]{font-size:.875rem!important}
+#app,#scr,.va,.va .middle,.va footer,.va .cluster,.sheet .in,.aSheet,.aSheet *,.sg *{min-inline-size:0}
+.va .middle,.sheet .aSheet{grid-template-columns:minmax(0,1fr)}
+.va .middle>*,.va .entry>div,.va button,.va button>span,.sheet :is(button,p,h2,label,small,span),.sg :is(span,button,.sg-hint){max-inline-size:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.4}
+.va .heading h1,.va h1,.va h2,.sheet h2{font-size:1.25rem;line-height:1.32;letter-spacing:-.015em}
+.va :is(header b,.edit,small,.note,.keyGrid button,.entry small,.cluster>p,.tools button,.choiceState),.sheet small{font-size:.9375rem;line-height:1.45}
+.va button.bubble,.sheet button,.sheet .btn,.aSheet button,.sg .btn,.sg .sg-pill,.sg .sg-priv,.sg .sg-hint,.toast{font-size:1rem;line-height:1.4}
+.va :is(input,textarea),.sheet :is(input,textarea){font-size:1rem;line-height:1.5;min-height:48px;max-width:100%;border-color:#706b76;direction:ltr;text-align:start}
+.sheet textarea[dir=auto],.va textarea[dir=auto]{unicode-bidi:plaintext}
+.va .composer{border-color:#706b76}
+.va .composer input{min-height:44px}
+.va input::placeholder,.va textarea::placeholder,.sheet input::placeholder{opacity:1;color:#534d5b}
+.va .actions,.sheet .in>div[style*="display:flex"],.sg .bar,.va .heading{flex-wrap:wrap}
+.va footer .actions>button,.va footer .actions.equal>button,.sheet .in>div[style*="display:flex"]>.btn,.sg .bar>.btn{flex:1 1 7.5rem;min-width:min(7.5rem,100%);padding-inline:12px;height:auto;align-self:stretch}
+.va .heading h1{flex:1 1 min(8rem,100%)}
+.va .heading .edit{margin-inline-start:auto}
+.va .entry>img,.va .toggle img,.aSheet .entry>img,.va .note img{flex:none}
+.va .toggle{text-align:start;gap:8px;min-height:56px;padding:10px 0}
+.va .toggle .choiceState{font-weight:600;color:#493258}
+.va .toggle i{background:#706b76}
+.va button:disabled,.va footer .actions button:disabled,.sg .btn:disabled{opacity:1;background:#efedf0;color:#534d5b;box-shadow:inset 0 0 0 1px #77717d}
+.va .actions button:disabled img{filter:none}
+.va .round,.sheet button,.sg button,.va .edit,.va button{min-height:44px;min-width:44px}
+.va .composer button.round{width:44px;flex:0 0 44px}
+.va :is(.heading,.staffTitle,.draftRow){align-items:center}
+.va .keyGrid button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.va .keyGrid img{max-width:100%}
+.va .cardChoice img{flex:none}
+.va .staffTitle{padding-block:4px 6px}
+.va .entry .positive{color:#10583e}
+.va :focus-visible,.sheet :focus-visible,.sg :focus-visible{outline:3px solid #553367;outline-offset:2px}
+.sheet{overflow:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top)}
+.sheet .in{max-height:95vh;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);overflow:auto;overscroll-behavior:contain}
+.sheet .in>*{flex-shrink:0}
+.sheet .aSheet{overflow:visible;max-height:none}
+.sheet .aSheet .entry{align-items:center}
+.sheet .in textarea,.sheet .in input{width:100%;max-width:100%}
+.sheet .fieldError{color:#922115;font-weight:600;margin:0}
+.sheet [aria-invalid=true]{border:2px solid #922115}
+.va .privacyHint,.va .selectionHint{font-size:.9375rem;line-height:1.45;color:#44314e}
+.toast{width:max-content;max-width:calc(100vw - 32px);max-height:70dvh;overflow:auto;border-radius:18px;overflow-wrap:anywhere;bottom:calc(20px + env(safe-area-inset-bottom))}
+.sg{overflow:auto;overscroll-behavior:contain}
+.sg .sg-cam{display:flex;flex-direction:column;gap:12px;padding:12px;flex:1 0 auto;min-height:min(360px,65dvh)}
+.sg .sg-cam .sg-priv,.sg .sg-cam .sg-low{position:relative;inset:auto;z-index:1;max-width:100%;flex:none}
+.sg .sg-priv{align-self:flex-start;background:#241f29;border-radius:18px}
+.sg .sg-low{margin-top:auto}
+.sg .sg-pill,.sg .sg-hint{background:white;color:#211d25;border-radius:18px;max-width:100%;padding:10px 12px}
+.sg .sg-track{max-width:100%}
+.sg .bar{position:static;flex:none}
+@media (max-width:360px){.va .entry{gap:8px}.va .panel{padding-inline:12px}.va .heading{gap:6px}.va .toggle{padding-inline:0}}
+@media (forced-colors:active){.va button,.sheet button,.va .toggle i{outline:1px solid ButtonText}.va .toggle[aria-checked=true] i{background:Highlight}}
+.va button.bubble strong{min-width:0;overflow-wrap:anywhere;font-weight:550}
+.va footer .actions button,.sheet .btn{min-height:52px}
+.va .notice,.va small,.va .selectionHint{overflow-wrap:anywhere}
+.va .staffTitle,.va .note,.va .inline.center,.va .draftRow{line-height:1.45}
+.va .composer :is(input,button),.va button.round{min-height:44px}
+.va .inline.heading button{max-width:100%}
+.va .privacyHint,.va .selectionHint,.va .alert{margin:0}
+.sheet .saveError{color:#922115;font-weight:600}
+.va .toggle .choiceState{font-size:.875rem}
+.va .actions.equal button{border:1px solid #706b76}
+.va :is(.soft,.plain):not(.prime){color:#4e3264}
+.va .keyGrid button,.va button.cardChoice,.sheet .in button{line-height:1.4}
+.va .cluster p,.va .edit,.va .entry small,.va .keyGrid button{font-size:.9375rem}
+.va .heading h1{flex-grow:1}
+.va .draftRow label{max-width:100%;overflow-wrap:anywhere}
+.va .keyGrid button{padding-inline:2px}
+.sheet .in>button{flex:none}
+.sheet .in>.aSheet{max-height:none;overflow:visible}
+.sheet :is(.btn,.aSheet button,.in>button){border-radius:1.5rem}
+.va .keyGrid button>img{height:auto;aspect-ratio:1}
+.va .actions .prime:disabled{color:#534d5b;background:#efedf0;opacity:1}
+`;
   document.head.appendChild(style);
     const demo=document.querySelector('body > div[role="note"]');
     if (demo && demo.firstChild && demo.firstChild.nodeType===3) {
@@ -1541,7 +1677,7 @@ document.addEventListener('click', e => {
   const foot = (buttons,above='',below='',cls='') => '<footer>'+above+'<div class="actions '+cls+'">'+buttons+'</div>'+below+'</footer>';
   const notice = s => '<div class="inline center note">'+icon('LockKeyhole')+esc(s)+'</div>';
   const help = () => round('vaHelp','Explain','Visual explanation and sign availability','soft');
-  const heading = (title,end='') => '<div class="inline heading">'+help()+'<h1>'+esc(title)+'</h1>'+end+'</div>';
+  const heading = (title,end='') => '<div class="inline heading"><h1>'+esc(title)+'</h1>'+help()+end+'</div>';
   const panel = s => s?'<div class="panel">'+s+'</div>':'';
   const group = (label,s) => s?'<div class="cluster"><p>'+esc(label)+'</p>'+panel(s)+'</div>':'';
   const row = (art,html,end='') => '<div class="entry">'+object(art)+'<div>'+html+'</div>'+end+'</div>';
@@ -1559,7 +1695,7 @@ document.addEventListener('click', e => {
   };
   // Never recover questions from the draft. Only the approved list may reach staff.
   const nextApproved = s => {
-    if (!s || s.paired || s.rephrase || s.checking || FINAL_OUTCOMES.includes(S.outcome?.id)) return -1;
+    if (!s || s.paired || s.rephrase || s.checking || s.ask?.optionalCheck || FINAL_OUTCOMES.includes(S.outcome?.id)) return -1;
     return (s.qs || []).findIndex((q,i) => {
       if (i <= (s.qi || 0)) return false;
       const topics = QTOPICS[q.id] || [];
@@ -1574,7 +1710,7 @@ document.addEventListener('click', e => {
     render();
   };
   const bubble = (text,go=false) => {
-    const content=object(saving)+esc(text);
+    const content=object(saving)+'<strong>'+esc(text)+'</strong>';
     return go?action('homegoal',content+'<span>'+icon('ArrowUp')+'</span>','bubble','data-v="bank:open_savings"'):'<div class="bubble">'+content+'</div>';
   };
   const homeGoal = 'Open a savings account';
@@ -1586,29 +1722,34 @@ document.addEventListener('click', e => {
     const previous=S.reviewFrom; S.reviewFrom=null; S.review=null; S.mode='goal'; go(previous); };
   V.home = () => wrap(head()+'<div class="middle"><div class="hero">'+img('home.jpg')+help()+'</div><h1 class="center">How can I help at the bank?</h1>'+bubble(homeGoal,true)+
     (!pilot()&&caseSaved()?action('resume',icon('RotateCcw')+'Continue saved visit'):'')+'</div>'+
-    '<footer><form id="vaInput" class="composer">'+round('goalpics','Image','Choose a picture')+'<input name="goal" aria-label="Message Maak" placeholder="Message Maak" maxlength="120" autocomplete="off">'+round('start','Sign','Sign your request','soft')+'<button class="round prime" aria-label="Send to Maak" hidden>'+icon('ArrowUp')+'</button></form></footer>');
+    '<footer><form id="vaInput" class="composer">'+round('goalpics','Image','Choose a picture')+'<input name="goal" aria-label="Message Maak" placeholder="Message" maxlength="120" autocomplete="off">'+round('start','Sign','Sign your request','soft')+'<button class="round prime" aria-label="Send to Maak" hidden>'+icon('ArrowUp')+'</button></form></footer>');
   function toggle(q,i,checked){
     const k=(QTOPICS[q.id]||[])[0];
-    return action('qtoggle',object(pics[k]||kind(q.en))+'<span>'+(q.id==='sp_periodic_q'?'<small>Ask next</small>':'')+esc(spoken(q))+'</span><i></i>','toggle','role="switch" aria-checked="'+checked+'" data-v="'+i+'"');
+    return action('qtoggle',object(pics[k]||kind(q.en))+'<span>'+(q.id==='sp_periodic_q'?'<small>Ask next</small>':'')+esc(spoken(q))+'<small class="choiceState">'+(checked?'Selected':'Not selected')+'</small></span><i aria-hidden="true"></i>','toggle','role="switch" aria-checked="'+checked+'" data-v="'+i+'"');
   }
   V.review = () => {
     const v=S.review, qs=v.qs||[], selected=v.on||[];
     const opening=v.opening&&S.pack==='bank'&&(v.id==='sp_open_savings'||qs.some(q=>q.id==='sp_open_q'));
+    const followUp=!opening&&qs.some(q=>q.id.startsWith('rest_'));
+    const paired=pairOK(v);
     const main=qs.findIndex(q=>q.id==='sp_open_q'), bundled=main>=0&&selected.includes(main);
-    return wrap(head('vaCancel','Confirm')+(opening?bubble(homeGoal):'')+heading('What staff will see',v.priceCheck?'':action('vaEdit',icon('Pencil')+'Edit','edit soft'))+
-      panel(row('','<b>'+esc(v.en||v.ar)+'</b>')+(bundled?qRows.map(([p,t])=>row(p,esc(t))).join(''):''))+
+    return wrap(head('vaCancel','Confirm')+(opening?bubble(homeGoal):'')+heading('What staff will see',v.priceCheck||v.optionalCheck?'':action('vaEdit',icon('Pencil')+'Edit','edit soft'))+
+      panel((followupText(v)?row('','<b>'+esc(followupText(v))+'</b>'):'')+(bundled?qRows.map(([p,t])=>row(p,esc(t))).join(''):''))+
       qs.map((q,i)=>i===main&&bundled?'':toggle(q,i,selected.includes(i))).join('')+
-      (pairOK(v)?action('vaPair','Show both questions together','prime'):'')+
-      foot(action('vaCancel','Cancel')+action('send',pairOK(v)?'One at a time':S.pictureCode?icon('Transfer')+'Show staff':icon('LockKeyhole')+'Choose 3 pictures',pairOK(v)?'':'prime',(!v.opening&&qs.some(q=>q.id.startsWith('rest_'))&&!selected.length)?'disabled':''),notice(S.pictureCode?(pairOK(v)?'Only the two selected questions will be shown.':'Private until you tap Show staff'):'Keep the phone. Your message appears after the third picture.')));
+      (followUp?'<p class="selectionHint" role="status">'+(!selected.length?'Select a question to show staff.':paired?'Choose how to show both questions.':selected.length===1?'Only the selected question will be shown.':'Questions will be shown one at a time.')+'</p>':'')+
+      (paired?action('vaPair','Show both together','prime'):'')+
+      foot(action('vaCancel','Cancel')+action('send',paired?'Show one at a time':S.pictureCode?icon('Transfer')+'Show staff':icon('LockKeyhole')+'Choose 3 pictures',paired?'':'prime',followUp&&!selected.length?'disabled':''),
+        notice(!S.pictureCode?'Keep the phone. After the third picture, staff can see your message.':paired?'Only selected questions go to staff.':'Private until you tap Show staff')));
   };
-  const samples=['I need your proof of address.', 'Actually, your ID is enough.', 'The monthly account fee is 20 EGP.', 'The opening deposit is 500 EGP.', 'Correction: the monthly account fee is 30 EGP.', 'The monthly account fee is 20 EGP and the annual card fee is 100 EGP.', 'The opening deposit is 500 EGP and the annual card fee is 100 EGP.', 'The monthly account fee is 20 EGP and the annual card fee is 100 EGP. Would you like the credit card?', 'Your account is now open.', 'Your account is not open yet.'];
+  const samples=['I need your proof of address.', 'A recent utility bill can be used as proof of address.', 'Actually, your ID is enough.', 'The monthly account fee is 20 EGP.', 'The opening deposit is 500 EGP.', 'Correction: the monthly account fee is 30 EGP.', 'The monthly account fee is 20 EGP and the annual card fee is 100 EGP.', 'The opening deposit is 500 EGP and the annual card fee is 100 EGP.', 'The monthly account fee is 20 EGP and the annual card fee is 100 EGP. Would you like the credit card?', 'Your account is now open.', 'Your account is not open yet.', 'Your application has been declined.', 'Yes, the card is optional.'];
   V.staff = () => {
     const s=S.staff, special=s.rephrase?REPHRASE:s.ask, q=s.qs?.[s.qi||0];
     return wrap('<div class="inline staffTitle">'+icon('MessageCircle')+'For bank staff'+action('vaShield','Hide &amp; clear','edit soft','style="margin-inline-start:auto"')+'</div><h1>'+(special&&s.rephrase?'Please clarify':'Customer’s message')+'</h1>'+
       panel(row('',esc(special?(special.en||special.ar):(s.en||s.ar)))+(!special&&q?(s.paired?s.qs.map(x=>row('',esc(spoken(x)))).join(''):row('',esc(spoken(q)))):''))+
+      (!special&&s.paired?'<p class="privacyHint">Reply to both questions below.</p>':'')+
       (nextApproved(s)>=0?action('vaNext','Next question','plain'):'')+
       (S.lostDraft?'<p role="status">Unsent reply cleared. Please type it again.</p>':'')+
-      '<div class="cluster"><div class="draftRow"><label for="vaReply">Your reply</label>'+action('vaPeek','Check text','edit soft','aria-pressed="false" disabled')+'</div><small id="nDraft" role="status">Hidden while typing. Use made-up details.</small><textarea id="vaReply" aria-describedby="nDraft" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type your reply" maxlength="300" dir="auto" autocomplete="off"></textarea>'+action('vaSample','Choose a sample reply')+'</div>'+
+      '<div class="cluster"><div class="draftRow"><label for="vaReply">Your reply</label>'+action('vaPeek','Check text','edit soft','aria-pressed="false" disabled')+'</div><small id="nDraft" role="status">Hidden while typing. Switching apps clears the draft.</small><textarea id="vaReply" aria-describedby="nDraft" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type your reply" maxlength="300" dir="auto" autocomplete="off"></textarea>'+action('vaSample','Choose a sample reply')+'</div>'+
       foot(action('vaReply',icon('Transfer')+'Reply and return phone','prime','disabled'),'',action('vaReturn','Return without a reply','plain')));
   };
   const docName = x => ({national_id:'National ID',proof_of_address:'Proof of address'}[x.id||x.paper_id]||x.en||'Document')+(x.qty>1?' ×'+x.qty:'');
@@ -1621,7 +1762,7 @@ document.addEventListener('click', e => {
     return wrap(head('vaOptions','Waiting')+(a.resumed?'<p>From your saved visit</p>':story(kind(name)===proof?'Bank-counter':'Question')+staffQuote())+
       heading(question)+panel(yes.map(c=>row(kind(docName(c)),esc(docName(c)))).join(''))+
       (more.length?'<small>Also requested · '+more.map(y=>esc(docName(y))).join(', ')+'</small>':'')+
-      foot(pick(a.choices[no],icon('X')+'No')+yes.map(c=>pick(c,yes.length===1?icon('Check')+'Yes':esc(docName(c)))).join(''),'',action('vaCounts','Ask what counts','plain'),'equal'));
+      foot(pick(a.choices[no],icon('X')+'No')+yes.map(c=>pick(c,yes.length===1?icon('Check')+'Yes':esc(docName(c)))).join(''),'',action('vaCounts',kind(name)===id?'Ask which ID':'Ask what counts','plain'),'equal'));
   };
   V.missing = () => {
     const m=S.missing,x=m.missing[0],name=docName(x);
@@ -1700,7 +1841,8 @@ document.addEventListener('click', e => {
       costs()+group('Your decisions',(S.decisions||[]).map(d=>row(kind(d.en),esc((d.yes?'Yes · ':'No · ')+d.en))).join(''))+
       (canAskStatus()?action('vaAskStatus','Review account status question','plain'):'')+
       (!final&&(query||unclear)?action('askrest','Review unanswered questions','plain'):'')+
-      fuChip(S.doneFollowup)+foot(action('vaFinish','End visit')+(pilot()?'':action('remind','Remind me','prime'))));
+      fuChip(S.doneFollowup)+(pilot()?'':action('savecase',icon('Save')+'Save visit','soft'))+
+      foot(action('vaFinish','End visit')+(pilot()?'':action('remind','Remind me','prime')),notice('Ending clears unsaved details.')));
   };
   V.relay = () => {
     const r=S.relay.relay,it=r.item||{},options=r.options||[];
@@ -1713,7 +1855,7 @@ document.addEventListener('click', e => {
         fuChip(S.relay.followup)+
         foot(action('relaypick','Decline','','data-v="1"')+(ready?action('relaypick','Review “Yes”','','data-v="0"'):action('relaypick','Ask about cost','prime','data-v="2"')),
           notice('Decline shows “No” to staff. You can ask about the cost first.'),
-          ready?action('relaypick','Ask about cost','plain','data-v="2"'):'','equal'));
+          (ready?action('relaypick','Ask about cost','plain','data-v="2"'):'')+(card?action('vaOptional','Ask if the card is required','plain'):''),'equal'));
     }
     return wrap(head('vaOptions','Confirm')+heading(r.type==='offer'?'Staff offer':'Staff question')+staffQuote()+
       panel(row(kind(it.en||r.en),esc(r.en||it.en)))+
@@ -1742,7 +1884,14 @@ document.addEventListener('click', e => {
     if(S.screen==='answer'&&S.answerSrc!=='fixed'){
       return documentGroup()+costs()+pending('Still unanswered');
     }
-    if(S.screen==='review')return panel(row('personal-phone','Review')+row('ask-staff','Show only when ready'));
+    if(S.screen==='review')return panel(row('personal-phone','Review your message')+row('ask-staff',S.pictureCode?'Show only when ready':'Pick three pictures before handing over'));
+    if(S.screen==='relay'||S.screen==='relayreview'){
+      const r=S.relay?.relay;
+      if(r&&financial(r))return panel(row(cardId(r.item?.id)?'payment-card':'ask-staff',esc(r.item?.en||'Offer'))+
+        (cardReady(r)?quotedTerms(r):row('ask-staff','Ask about the cost before deciding.'))+
+        row('personal-phone',S.screen==='relayreview'?'Go back or show the reply to staff.':'You can decline. No purchase is made here.'));
+    }
+    if(S.screen==='unsure')return panel(row('ask-staff','Choose a reply or type a question.'));
     return story('Question')+costs();
   }
   V.cards=()=>wrap(head('home','Ready')+'<h1>My cards</h1>'+action('idinfo',object(id)+'National ID','cardChoice')+action('showdeaf',icon('Sign')+'I’m deaf · I sign','cardChoice')+notice('Review first. Sharing is optional.'));
@@ -1772,7 +1921,7 @@ document.addEventListener('click', e => {
     const el=$('#vaReply'),btn=$('[data-a="vaPeek"]'),msg=$('#nDraft');
     if(el?.dataset)delete el.dataset.preview;
     if(btn){btn.setAttribute('aria-pressed','false');btn.textContent='Check text';}
-    if(msg)msg.textContent=el?.value?'Hidden · '+el.value.length+' characters':'Hidden while typing. Use made-up details.';
+    if(msg)msg.textContent=el?.value?'Hidden · '+el.value.length+' characters':'Hidden while typing. Switching apps clears the draft.';
   }
   function peek(){
     const el=$('#vaReply'),btn=$('[data-a="vaPeek"]');
@@ -1842,6 +1991,7 @@ document.addEventListener('click', e => {
   const pictures=[['personal-phone','Phone'],['national-id','ID'],['payment-card','Card'],['savings-account','Savings book'],['two-photos','Photos'],['keep-receipt','Receipt']];
   const pictureView=setup=>wrap('<div class="inline center">'+icon('LockKeyhole')+'Customer only</div>'+
     '<h1>'+(setup?'Pick 3 pictures in order':'Use your 3 pictures')+'</h1>'+
+    (!setup&&S.handingBack?'<p class="privacyHint">'+(S.handingBack==='reply'?'Reply ready.':'No reply entered.')+'</p>':'')+
     '<p>'+(setup?'Remember the order. After the third tap, give the phone to staff.':'Staff, return the phone. Customer, tap your pictures in order, in private.')+'</p>'+
     '<div role="status" class="center">'+(S.keyInput.length+' of 3')+(S.keyErrors?' · Try again. '+((S.keyErrors===2)?'Last try. A mistake clears this visit.':'2 attempts left.'):'')+'</div>'+
     '<div class="keyGrid">'+pictures.map(([name,label],i)=>action('vaPicture',object(name)+esc(label),'','data-v="'+i+'"')).join('')+'</div>'+
@@ -1865,12 +2015,13 @@ document.addEventListener('click', e => {
       if(++S.keyErrors>=3){freshVisit();return go('privateEnd');}
       return render();
     }
-    S.keyErrors=0; const resume=S.returnAction; S.returnAction=null;
+    S.handingBack=null;S.keyErrors=0; const resume=S.returnAction; S.returnAction=null;
     if(resume)return resume();
     return go('after');
   }
   function handBack(replied,receive){
     if(S.screen!=='staff'||S.returnAction)return;
+    S.handingBack=replied?'reply':'empty';
     const epoch=S.epoch, owner=S.staff;
     S.returnAction=()=>{if(S.epoch===epoch&&S.staff===owner)return receive();};
     S.lostDraft=false;S.confirmClear=false;S.keyInput=[];S.reviewStamp=null;go('privateReturn');
@@ -1938,7 +2089,7 @@ document.addEventListener('click', e => {
       case 'vaSummaryBack':if(['ask','answer','missing','relay'].includes(S.prev))return go(S.prev);return options();
       case 'vaHelp': {
         const clip=({review:S.review,ask:S.ask,answer:S.answer,relay:S.relay})[S.screen]?.clip_id;
-        const explanation=({home:'Choose a goal, type it or sign it.',review:'Check the message before showing your phone.',ask:'Choose the document you have or No.',missing:'Review a question about another document.',answer:'Check what changed and what is still open.',after:'The outcome comes from the staff.',relay:'You decide how to reply.',relayreview:'Check amounts before showing your answer.'})[S.screen];
+        const explanation=({unsure:'Nothing has been shown to staff.',home:'Choose a goal, type it or sign it.',review:'Check the message before showing your phone.',ask:'Choose the document you have or No.',missing:'Review a question about another document.',answer:'Check what changed and what is still open.',after:'The outcome comes from the staff.',relay:'You decide how to reply.',relayreview:'Check amounts before showing your answer.'})[S.screen];
         return popup('Visual explanation',visualGuide()+'<p>'+esc(explanation)+'</p>'+(CLIP_OK.includes(clip)?signChip(clip):'<p>No signed clip is available for this step.</p>'));
       }
       case 'vaCancel':return cancel();
@@ -1948,7 +2099,7 @@ document.addEventListener('click', e => {
         S.review={...S.review,id:undefined,priceCheck:false,en:entry.value.trim().slice(0,300),ar:'',clip_id:null};render();
       });
       case 'vaEdit':{
-        if(S.review.priceCheck)return; if(!S.review.opening)return popup('Change your message',item('vaTypeReply','Edit text')+item('changesign','Sign it')+item('vaCancel','Cancel message'));
+        if(S.review.priceCheck||S.review.optionalCheck)return; if(!S.review.opening)return popup('Change your message',item('vaTypeReply','Edit text')+item('changesign','Sign it')+item('vaCancel','Cancel message'));
         const i=S.review.qs.findIndex(q=>q.id==='sp_open_q');
         return popup('Edit message',item('change','Change the goal')+(i<0?'':item('qtoggle',S.review.on.includes(i)?'Remove the three questions':'Add the three questions',i)));
       }
@@ -1957,6 +2108,7 @@ document.addEventListener('click', e => {
         return guard('Move to the next question?',()=>advanceApproved(staff));
       }
       case 'vaReturn':return guard('Return without replying?',()=>handBack(false,()=>{
+        if(S.staff?.ask?.optionalCheck&&S.relay){S.staff.ask=null;return go('relay');}
         if(S.checkingCard&&S.cardOffered&&S.relay){
           S.checkingCard=false;S.staff.checking=false;S.staff.ask=null;
           return go('relay');
@@ -1967,7 +2119,7 @@ document.addEventListener('click', e => {
       case 'vaWriteQuestion':{
         if(S.screen!=='unsure'||S.mode!=='reply'||!S.reviewFrom||financial(S.relay?.relay))return;
         const owner=S.epoch;
-        return sheet('<h2>Question for staff</h2><textarea name="question" maxlength="300" autocomplete="off"></textarea><button class="btn p">Review question</button><button type="button" data-x>Cancel</button>', form=>{
+        return sheet('<h2>Question for staff</h2><textarea aria-label="Question for staff" name="question" maxlength="300" autocomplete="off"></textarea><button class="btn p">Review question</button><button type="button" data-x>Cancel</button>', form=>{
           if(S.screen!=='unsure'||owner!==S.epoch||S.returnAction||document.hidden)return;
           const el=form.elements.question;if(!need(el))return false;
           reviewPhrase({ar:'',en:el.value.trim().slice(0,300)});
@@ -1981,17 +2133,20 @@ document.addEventListener('click', e => {
         if(S.screen!=='after'||!canAskStatus())return;
         S.review={statusCheck:true,en:'Is my savings account open now?',ar:'',qs:[],on:[],tiles:[],replies:S.staff?.replies||[]};
         S.mode='reply';S.reviewFrom='after';return go('review');
+      case 'vaOptional':{
+        if(S.screen!=='relay'||S.busy||S.returnAction||!cardId(S.relay?.relay?.item?.id)||!financial(S.relay.relay))return;
+        S.reviewStamp=null;
+        S.review={optionalCheck:true,en:'Can I open the savings account without the credit card?',ar:'',qs:[],on:[],replies:S.staff?.replies||[]};
+        S.mode='reply';S.reviewFrom='relay';return go('review');
+      }
       case 'vaCounts':{
         const x=S.ask.asked||S.ask.choices[0];
-        S.review={en:'What counts as '+lc(docName(x))+'?',ar:'',qs:[],on:[],tiles:[],replies:S.staff?.replies||[]};
+        S.review={en:kind(docName(x))===id?'Which ID can I use?':'What counts as '+lc(docName(x))+'?',ar:'',qs:[],on:[],tiles:[],replies:S.staff?.replies||[]};
         S.mode='reply';S.reviewFrom='ask';return go('review');
       }
       case 'vaSkip':if(S.screen!=='answer')return;followTicket=null;S.restDone=true;S.unclearAsked=(S.unclearAsked||[]).concat(unclearMoney().map(([k])=>k));return go('after');
-      case 'vaEnd':return popup('End this visit?','<p>Unsaved information will be cleared.</p>'+item('vaFinish','End visit'));
-      case 'vaFinish':{
-        const result=S.outcome?.en||'Account opening unconfirmed';freshVisit();
-        S.endReport=result;return go('visitClosed');
-      }
+      case 'vaEnd':return popup('End this visit?','<p>Unsaved information will be cleared. Saved copies stay on this phone.</p>'+(pilot()?'':item('savecase','Review what to save'))+item('vaFinish','End without saving'));
+      case 'vaFinish':return finishVisit();
     }
   });
 })();
