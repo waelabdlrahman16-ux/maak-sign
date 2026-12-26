@@ -36,9 +36,10 @@ footer a{display:inline-block;padding-block:6px}
 </head>
 <body>
 <main>
-<p class="draft">Draft · 9 Dec 2026 · under review</p>
+<p class="draft">Draft · 26 Dec 2026 · under review</p>
 <h1>Maak privacy</h1>
-<p class="lead">What Maak sends, to whom, why, how long it is kept, and how to ask for deletion. In short: sign video never leaves your phone; only your request (which errand, or the phrase the reader read) goes to Maak's server, and Maak does not keep it. Nothing the staff type or tap leaves your phone.</p>
+<p class="lead">Use made-up details in the <a href="/app/">savings demo</a>. Sign practice is separate. You can <a href="#recording">check what gets shared</a> or <a href="#delete">remove a recording</a>.</p>
+<p dir="rtl" lang="ar"><a href="#ar">الخصوصية وطريقة مسح التسجيلات بالعربي</a></p>
 
 <h2>Who runs Maak</h2>
 <p>Maak is a project by Wael Abdlrahman in Egypt. It is a working prototype, not a bank or a government service.</p>
@@ -46,66 +47,75 @@ footer a{display:inline-block;padding-block:6px}
 
 <h2>What leaves your phone</h2>
 
-<div class="item"><h3>Sign video and the camera</h3>
-<dl><dt>Sent to</dt><dd>Nobody. The camera picture is turned into hand points on your phone, and the sign reader runs on your phone. The screen shows only those dots, not the video.</dd>
-<dt>Kept</dt><dd>Not kept.</dd></dl></div>
-<div class="item"><h3>Your request</h3>
-<p>Which errand you chose (open a savings account, or register at hospital reception), or the phrase the sign reader read, and how sure the reader was (numbers only).</p>
-<dl><dt>Sent to</dt><dd>Maak's server (hosted by Supabase), then Anthropic, the company that makes the Claude AI model, which plans the visit. When the reader is not sure, Maak shows you pictures and sends nothing.</dd>
-<dt>Why</dt><dd>To check the rules, the papers and who can help, and to write what the staff will see.</dd>
-<dt>Kept</dt><dd>Not stored by Maak. Anthropic handles it under its own commercial terms and privacy policy. Answers for the fixed errands (no personal details) are kept for 2 days so the next person gets them faster.</dd></dl></div>
-<div class="item"><h3>What the staff see and answer</h3>
-<dl><dt>Sent to</dt><dd>Nobody. The staff read your phone's screen only after you tap "Send to staff". Their taps, typed words and a photo they point on stay on your phone.</dd>
-<dt>Kept</dt><dd>Not kept after you close the page.</dd></dl></div>
+<div class="item"><h3>Opening a savings account in the demo</h3>
+<p>Maak reads signs on your device. The camera feed for this demo stays there. You can also choose pictures or type.</p>
+<p>Maak sends your request, the relevant visit context and submitted staff replies to its service on Supabase. Claude, provided by Anthropic, can process them to prepare your next question. Staff see what you choose to show on your screen. Stopping a request cannot recall information already sent.</p>
+<p>If you choose voice input, your browser’s speech service may process the audio. You can type instead.</p>
+<p>Only use fictional information. Leave out real names, account numbers and identification details.</p></div>
 <div class="item"><h3>Run log</h3>
-<p>One line for each time Maak checks an errand or asks for an interpreter.</p>
-<dl><dt>What</dt><dd>The kind of run, the errand (bank or hospital), how many steps and which checks it used and whether each worked, the result, why it fell back (if it did), the time taken and the size of the AI request. No request text, no staff words, no internet address.</dd>
+<p>Maak records technical information about requests to the savings assistant.</p>
+<dl><dt>What</dt><dd>The task, checks, outcome, fallback reason, elapsed time and request size. The run log excludes message text, staff replies and internet addresses.</dd>
 <dt>Why</dt><dd>To see whether Maak works and what it costs.</dd>
-<dt>Kept</dt><dd>Deleted after 30 days.</dd></dl></div>
+<dt>Kept</dt><dd>A daily cleanup removes entries older than 30 days.</dd></dl></div>
 <div class="item"><h3>Sign interpreter (demo)</h3>
-<dl><dt>What</dt><dd>"Talk to a person" is a demo, labelled "Demo · simulated". There is no real interpreter yet. After you confirm, Maak only adds a line to the run log; nothing is sent to anyone.</dd></dl></div>
+<dl><dt>What</dt><dd>"Talk to a person" is a demo, labelled "Demo · simulated". There is no real interpreter yet. If you confirm, Maak records a simulated request in the run log. No interpreter receives it.</dd></dl></div>
 <div class="item"><h3>Your internet address</h3>
 <dl><dt>Sent to</dt><dd>Maak's server, like any website you open.</dd>
 <dt>Why</dt><dd>To limit how many requests one caller can make per hour and per day, and how many AI calls Maak makes in a day in total.</dd>
-<dt>Kept</dt><dd>Only as a one-way code made from it (the address itself is not stored), deleted after 3 days. The site host (GitHub Pages) and Google Fonts also see your address when your browser loads the page.</dd></dl></div>
+<dt>Kept</dt><dd>Maak uses a one-way code derived from your address for its usage counters. The site host (GitHub Pages) and Google Fonts also see your address when your browser loads the page.</dd></dl></div>
 
-<div class="item"><h3>On your phone</h3>
-<dl><dt>Kept</dt><dd>The errand you chose (bank or hospital), your name if you add it in "My cards", and your "Did it work?" answer, in your browser's storage. Clear the site's data in your browser to remove them.</dd></dl></div>
+<div class="item"><h3>Saved visits</h3>
+<p>Use Save only on your own phone. Anyone with access to that browser can see saved documents, questions and steps. The saved visit omits staff replies, amounts and decisions. Ending the visit keeps this copy.</p>
+<p>To remove it, choose <strong>Continue saved visit</strong>, then <strong>Forget visit</strong>, then confirm with <strong>Forget this visit</strong>. This is separate from withdrawing a sign recording.</p></div>
 
-<div class="item"><h3>Volunteer signers (/try)</h3>
-<dl><dt>Sent to</dt><dd>Maak's database, only after you agree.</dd>
-<dt>What</dt><dd>Hand and face points (numbers, never video), the sentence you signed, your session code and a random code for your device.</dd>
-<dt>Why</dt><dd>To train Maak's sign reader.</dd>
-<dt>Kept</dt><dd>Until you ask us to delete them. Use "Delete" on the /try page, on the phone you recorded with, or give your session code to the helper or organiser who gave you the link.</dd></dl></div>
-
+<h2 id="recording">Sign practice and optional sharing</h2>
+<div class="item"><h3>Practice on your device</h3>
+<p>Opening <a href="/try/">sign practice</a> starts a device-only session. If you agree, the camera captures movement points. You can separately choose silent video, which may show your face. End the session to clear the takes. Nothing you record in this mode is uploaded.</p></div>
+<div class="item"><h3>Private sessions by invitation</h3>
+<p>Adults can use a one-time invitation valid for up to 30 minutes. Recording does not grant sharing permission. Review each take and remove any you want to keep private. You can end without sharing.</p>
+<p>If you confirm sharing, the hand, face and body movement points for all remaining takes, prompt references and consent information go to private storage on Supabase. Each silent clip requires its own selection. You can share just the points.</p>
+<p>Wael reviews the recordings for sign-reader training only. This permission does not cover publication or competition footage. The uploaded points and clips are stored encrypted and expire after 30 days. Keep your private receipt code until then.</p></div>
 <div class="item"><h3>The retired bank-agent page</h3>
 <dl><dt>Kept</dt><dd>If you used it: saved case copies, locked on your phone with a code only you have (Maak can't read them), deleted after 180 days; and reminder jobs (your browser's push address, a date, a short fixed text), deleted 7 days after they are sent or 3 days after their date.</dd></dl></div>
 
 <h2>What Maak does not do</h2>
 <ul>
-<li>No accounts, no ads, no selling of data, no tracking or analytics tools.</li>
-<li>Maak never pays, submits or sends anything for you.</li>
-<li>Your camera video is never recorded or uploaded.</li>
+<li>The savings demo requires no account and has no advertising.</li>
+<li>Maak does not open accounts or make payments.</li>
+<li>Maak does not use the microphone when recording signs.</li>
 </ul>
 
-<h2>Asking for deletion</h2>
-<p>Most things are not stored, so there is nothing to delete. For volunteer recordings, use "Delete" on the /try page, on the phone you recorded with, or give your session code to the helper or organiser who gave you the link.</p>
+<h2 id="delete">Withdraw a recording</h2>
+<ol>
+<li>Open <a href="/try/">sign practice</a> and use the menu option <span lang="ar" dir="rtl">سحب الموافقة بكود الإيصال</span>. You can also withdraw directly on the receipt screen.</li>
+<li>Use your private receipt code. The invitation code only starts a session. Do not share either code.</li>
+<li>Check the number of takes, clips and expiry date. Choose video only to keep the movement points, or choose all to delete the points and videos together. Confirm your choice.</li>
+</ol>
+<p>After video removal the receipt shows zero clips. Full deletion shows a confirmation and retires the receipt. A connection error or missing receipt alone does not confirm deletion. Check your connection and receipt if unsure. Deletion cannot undo training already completed.</p>
+<p>For older recordings made before the private receipt system, contact the session organiser for the original withdrawal process. Keep current receipt codes private.</p>
 <p data-contact hidden>For anything else, write to <a data-contact-link href="#"></a> and say what you would like deleted.</p>
 
-<section class="ar" lang="ar" dir="rtl">
-<h2>الخصوصية باختصار</h2>
-<ul>
-<li>فيديو الإشارة مش بيخرج من موبايلك. الكاميرا بتتحول لنقط حركة على الموبايل نفسه، والشاشة بتوري النقط بس.</li>
-<li>طلبك بس (أنهي مشوار، أو الجملة اللي اتقرت) بيروح لسيرفر معاك ولشركة Anthropic (اللي عاملة Claude). معاك مش بيحفظه. لو القارئ مش متأكد، بيوريك صور ومش بيبعت حاجة.</li>
-<li>الموظف بيشوف الشاشة بعد ما إنت توافق بس. اللي بيكتبه أو بيدوس عليه بيفضل على موبايلك.</li>
-<li>المترجم دلوقتي تجربة بس: مفيش مترجم حقيقي، ومفيش حاجة بتتبعت لحد.</li>
-<li>عنوان النت بتاعك بيتحوّل لكود مش بيرجع، علشان الحد اليومي، وبيتمسح بعد ٣ أيام.</li>
-<li>لو سجّلت إشارات في صفحة try: بنحفظ نقط حركة الإيد والوش بس، من غير فيديو. تقدر تمسحها بالكود بتاعك من نفس الصفحة.</li>
-</ul>
+<section class="ar" id="ar" lang="ar" dir="rtl">
+<h2>الخصوصية في تجربة البنك</h2>
+<p>استخدم بيانات خيالية بس. قراءة الإشارة بتحصل على جهازك. طلبك وتفاصيل الزيارة والرد اللي الموظف بيبعته بيوصلوا لخدمة معاك على سوبابيس، وممكن كلود من أنثروبيك يعالجهم عشان يجهّز السؤال الجاي. لو وقفت الطلب، ممكن يكون وصل بالفعل.</p>
+<p>لو اخترت الإدخال بالصوت، خدمة التعرّف على الكلام في المتصفّح ممكن تعالج الصوت. تقدر تكتب بدل ما تتكلم.</p>
+<p>احفظ الزيارة على موبايلك بس. أي حد بيفتح نفس المتصفح ممكن يشوف المستندات والأسئلة والخطوات المحفوظة. النسخة دي مفيهاش ردود الموظف أو المبالغ أو القرارات. عشان تمسحها، اختار <bdi>Continue saved visit</bdi> وبعدها <bdi>Forget visit</bdi> وأكّد المسح باختيار <bdi>Forget this visit</bdi>.</p>
+<h2>تسجيل الإشارات</h2>
+<p>في <a href="/try/">التجربة العادية</a> نقاط الحركة بتفضل على جهازك. الفيديو اختياري ومن غير صوت، وممكن يبيّن وشّك. لما تنهي الجلسة المحاولات بتتمسح من الصفحة من غير رفع.</p>
+<p>الجلسة الخاصة للبالغين بدعوة بتشتغل مرة واحدة خلال نص ساعة. راجع المحاولات وامسح اللي مش عايز تشاركه. تقدر تنهي الجلسة من غير مشاركة.</p>
+<p>لو وافقت على المشاركة، بنرفع نقاط حركة الإيد والوش والجسم لكل المحاولات اللي فضلت، ورمز كل جملة وبيانات الموافقة. كل فيديو محتاج اختيار منفصل. النقاط والفيديوهات بتتخزن مشفّرة في مساحة خاصة على سوبابيس لمدة ٣٠ يوم. وائل بس بيراجعها لتدريب قارئ الإشارة. الإذن ده مش للنشر أو العرض في المسابقة.</p>
+<h2>إزاي تسحب موافقتك؟</h2>
+<ol>
+<li>من شاشة الإيصال اختار «اسحب الموافقة»، أو افتح قائمة <a href="/try/">تسجيل الإشارات</a> واختار «سحب الموافقة بكود الإيصال».</li>
+<li>استخدم كود الإيصال الخاص، مش كود الدعوة. احتفظ بيه ومتشاركوش مع حد. راجع عدد المحاولات والفيديوهات وتاريخ المسح.</li>
+<li>اختار «امسح الفيديوهات بس» عشان تسيب النقط، أو «امسح الكل» عشان تمسح النقط والفيديوهات. أكّد اختيارك.</li>
+</ol>
+<p>بعد مسح الفيديوهات بس، عددها في الإيصال بيبقى صفر. لو مسحت الكل هتشوف رسالة تأكيد والكود هيقف. لو الاتصال قطع أو الكود مشتغلش، ده لوحده مش تأكيد للمسح. راجع الاتصال والكود. المسح مش بيلغي أثر تدريب حصل قبل كده.</p>
+<p>لو سجّلت قبل نظام الإيصالات الجديد، تواصل مع منظّم الجلسة القديمة عشان تعرف طريقة المسح.</p>
 <p data-contact hidden>للتواصل: <a data-contact-link href="#"></a></p>
 </section>
 
-<footer>Draft for review, 9 Dec 2026 · <a href="/">Maak</a> · <a href="/tests/">Test results</a></footer>
+<footer>Draft for review, 26 Dec 2026 · <a href="/">Maak</a> · <a href="/tests/">Test results</a></footer>
 </main>
 <script>
 // Contact address: left empty on purpose until one is chosen; while empty, every contact line stays hidden.

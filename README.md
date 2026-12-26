@@ -7,7 +7,7 @@ Entry for the Dubai Create AI Agents Championship, category **Best Societal AI A
 - **Live:** https://maaksign.com (opens the app at `/app/`)
 - **Test results:** https://maaksign.com/tests/
 - **Privacy:** https://maaksign.com/privacy.html (draft)
-- **Volunteer signers:** https://maaksign.com/try/ (records hand and face points, never video)
+- **Sign practice:** https://maaksign.com/try/ (device-only by default, separate sharing choices for invited adults)
 
 ## What the agent does (`/app`, app v2, 9 Dec 2026)
 
@@ -37,13 +37,12 @@ The tests for these checks run offline with a fake model: `tests/run_agent_tests
 
 ## Privacy
 
-- **Sign video never leaves the phone.** The camera picture is turned into hand and body points on the phone, and the sign reader runs on the phone.
-- **Photos:** the v2 app sends no photos. A photo of the hall that the staff point on stays on the phone.
-- **What goes to Maak's server and to Anthropic** (the company that makes the Claude AI model): the request (a fixed errand id, or the phrase the sign reader read) and how sure the reader was (numbers). Nothing the staff types or taps leaves the phone. Maak does not store the request.
-- **On the phone:** the app keeps the chosen errand (bank or hospital), your name if you add it in My cards, and your "Did it work?" answer in the browser's storage.
-- **Volunteers on /try** send hand and face points (numbers, not video) to Maak's database, after agreeing, to train the sign reader.
+- **Savings demo.** Use fictional details. The reader runs on the device. Requests, relevant context and submitted staff replies can be processed by Supabase and Anthropic. The customer controls the message shown to staff. Saved visits are local to the browser. Choose Continue saved visit, then Forget visit to remove a saved copy.
+- **Open practice.** The ordinary [/try/](try/) recorder keeps movement points and optional silent video on the device. End the session to clear them.
+- **Invited sessions.** A separate one-use invitation is required. An adult must opt in to sharing the remaining movement points for training and select each optional video separately. Supabase stores encrypted points and clips for up to 30 days. Publication requires separate permission.
+- **Withdraw.** Keep the private receipt code. Use the receipt screen or the receipt option in the ordinary practice menu. Remove videos only or delete everything and check the confirmation. Never send a receipt to an organiser. For recordings predating this system, ask the original organiser for that process.
 
-Full details, how long things are kept and how to ask for deletion: [privacy page](privacy.html) (draft, under review).
+See the bilingual [privacy and deletion guide](privacy.html#delete) (draft, under review).
 
 ## How the sign reader works
 
