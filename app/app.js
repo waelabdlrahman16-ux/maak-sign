@@ -19,6 +19,9 @@
 (function(){
 'use strict';
 const {ico, mascot} = window.MaakUI;
+const sharedDevice = false;
+const noStorage = Object.freeze({getItem:()=>null, setItem:()=>{}, removeItem:()=>{}});
+const visitStorage = () => sharedDevice || window.__maakStaging?.pilot ? noStorage : window.localStorage || localStorage;
 const AGENT = {url:'https://lkvdivexgzhavuijydsb.supabase.co/functions/v1/maak-savings', key:'sb_publishable_aB8IwodTbdxR_O2l6AWyXg_8QBCM1b0'};
 /* Local development only: ?agent=local on localhost talks to tools/dev/local_agent.ts (the REAL maak-agent handler with a
    rule-based stand-in for the model, no AI). Never on maaksign.com. A banner says so on every screen. */
@@ -111,7 +114,7 @@ const S = {pack: /hospital/.test(location.search) ? 'hospital' : 'bank', screen:
   mode:'goal', events:[], review:null, staff:null, answer:null, photo:null, markAt:null, sel:[], lastSteps:null, ticket:null, prev:'home', choices:null, saved:null, action:null, act:null, feedback:null,
   have:[], turns:[], rephrase:0, next:null, asked:[], ask:null, missing:null,
   epoch:0, ledger:null, clarify:null, helpRead:null, resumeCase:null, answerChecks:0};
-try { const p = localStorage.getItem('maak.v2.pack'); if (p && PACKS[p] && !/pack=/.test(location.search)) S.pack = p; } catch (e) {}
+try { const p = visitStorage().getItem('maak.v2.pack'); if (p && PACKS[p] && !/pack=/.test(location.search)) S.pack = p; } catch (e) {}
 S.pack='bank'; // English savings visit, including after older saved preferences
 const P = () => PACKS[S.pack];
 // Trial: only count papers confirmed during this visit.
@@ -142,7 +145,7 @@ function ledgerApply(req){
   for (const id of req.cancelled || []){ const x = L.items.find(y => y.id === id); if (x){ x.status = 'cancelled'; changed = true; } else L.items.push({id, en:id, ar:'', art:'other', status:'cancelled'}); }
   const keep = (req.items || []).map(i => i.id||i.paper_id).filter(Boolean);
   if (req.op === 'replace_all') for (const x of L.items) if ((OPEN.includes(x.status)||x.status==='fulfilled') && !keep.includes(x.id)){ x.status = 'replaced'; changed = true; }
-  for (const it of req.items || []) ledgerUp(L, it);
+  for (const it of req.items || []) delete ledgerUp(L, it).historical;
   const retired=new Set(L.items.filter(x=>['cancelled','replaced'].includes(x.status)).map(x=>x.id));
   if(retired.size){
     S.have=(S.have||[]).filter(x=>!retired.has(x));
@@ -178,7 +181,7 @@ const STATUS_EN = /\b(?:account|application|request|appointment)\b[^.]*\b(?:open
 const STATUS_AR = /(?:ال)?(?:حساب|طلب|ميعاد|موعد)[^.،]*(?:اتفتح|يتفتح|هيتفتح|ما\s*اتفتحش|اتقدم|مراجع|اتحجز|اترفض|اتلغ)/;
 function isStatusStep(t){ if (!t) return false; if (typeof t.status === 'boolean') return t.status; return STATUS_EN.test(String(t.text || t.en || '')) || STATUS_AR.test(String(t.ar || '')); }
 const PAPER_ARTS = ['id', 'house', 'briefcase', 'cardback', 'book'];
-const isMoneyStep = t => /[0-9٠-٩]/.test(String(t.text || '') + String(t.ar || '')) && /EGP|جنيه|pounds?|\bfees?\b|مصاريف|رسوم|deposit|[إا]يداع|balance|رصيد/i.test(String(t.text || '') + ' ' + String(t.ar || ''));
+const isMoneyStep = t => /[0-9٠-٩]/.test(String(t.text || t.en || '') + String(t.ar || '')) && /EGP|جنيه|pounds?|\bfees?\b|مصاريف|رسوم|deposit|[إا]يداع|balance|رصيد/i.test(String(t.text || t.en || '') + ' ' + String(t.ar || ''));
 const FINAL_OUTCOMES = ['account_opened', 'declined_by_staff'];
 function summaryState(){ const L = S.ledger || {items:[], confirmed:[]}, o = S.outcome, oTurn = S.outcomeTurn == null ? -1 : S.outcomeTurn;
   const itemFor = st => st.paperId ? L.items.find(x=>x.id===st.paperId) : L.items.find(x => fileArt(x.art, S.pack) === st.art || x.art === st.art);
@@ -199,25 +202,37 @@ const CASE_KEY = 'maak.v2.case';
    so the resume card, the resumed visit and the next save never show them. */
 const SAVE_UNSAFE = /[0-9٠-٩]|EGP|جنيه|pounds?\b|\bfees?\b|مصاريف|رسوم|deposit|[إا]يداع|balance|رصيد|\$|£/i;
 const saveStep = t => !t || isStatusStep(t) || SAVE_UNSAFE.test(String(t.text || '') + ' ' + String(t.ar || '')) ? null : {art:t.art, text:String(t.text || '').slice(0, 80), ...(t.ar ? {ar:String(t.ar).slice(0, 80)} : {})};
-function caseSaved(){ if(trialPhone())return null; try { const raw = localStorage.getItem(CASE_KEY), c = JSON.parse(raw || 'null'); if (!c || c.pack !== 'bank' || !PACKS[c.pack]) return null;
+const savedTopics=c=>Array.isArray(c.pendingTopics)?[...new Set(c.pendingTopics.filter(k=>typeof k==='string'&&['papers','fees','periodic','minimum'].includes(k)))]:[];
+function caseSaved(){ if(trialPhone())return null; try { const raw = visitStorage().getItem(CASE_KEY), c = JSON.parse(raw || 'null'); if (!c || c.pack !== 'bank' || !PACKS[c.pack]) return null;
   if (c.v === 1) return Object.assign(c, {v:2, open:(c.requested || []).map(r => ({id:r.paper_id, art:r.art, en:r.en, ar:r.ar, status:'requested'})), confirmed:[]});
   if (c.v !== 2) return null;
   const clean = (c.confirmed || []).map(saveStep).filter(Boolean);
   if (clean.length !== (c.confirmed || []).length || clean.some((x, i) => JSON.stringify(x) !== JSON.stringify(c.confirmed[i]))) {
-    c.confirmed = clean; try { localStorage.setItem(CASE_KEY, JSON.stringify(c)); } catch (e) { /* read-only storage: the cleaned copy is still used */ } }
+    c.confirmed = clean; try { visitStorage().setItem(CASE_KEY, JSON.stringify(c)); } catch (e) { /* read-only storage: the cleaned copy is still used */ } }
   return c; } catch (e) { return null; } }
 function caseSave(){ if(trialPhone())return false;
   const L = S.ledger || newLedger(), p = P();
   // v2.2: only OPEN requirements (requested / pending / missing) are kept, each with its status; possession is never kept
   const c = {v:2, pack:S.pack, goal:p.goal, open:L.items.filter(x => OPEN.includes(x.status)).slice(0, 4).map(x => ({id:x.id, art:x.art, en:x.en, ar:x.ar, status:x.status, ...(x.qty ? {qty:x.qty} : {})})),
     pendingTopics:restTopics().filter(k=>['papers','fees','periodic','minimum'].includes(k)), confirmed:summaryState().said.map(saveStep).filter(Boolean).slice(0, 4), saved:new Date().toISOString().slice(0, 10)};
-  try { localStorage.setItem(CASE_KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+  try { const store=visitStorage(), encoded=JSON.stringify(c);
+    store.setItem(CASE_KEY,encoded);
+    return store.getItem(CASE_KEY)===encoded; } catch (e) { return false; }
 }
-function caseForget(){ try { localStorage.removeItem(CASE_KEY); } catch (e) {} S.resumeCase = null; }
+function caseForget(){
+  if(trialPhone())return false;
+  try {
+    const storage=visitStorage();
+    storage.removeItem(CASE_KEY);
+    if(storage.getItem(CASE_KEY)!==null)return false;
+    S.resumeCase=null;
+    return true;
+  } catch(e){return false;}
+}
 /* a fresh visit (new customer or after Forget): nothing from the last person stays in memory of the page */
 // 05.02A · local policy over the v6 response. The model still plans the conversation.
 // A proposed answer never authorizes its own display. Only this visit holds the review.
-const trialPhone=()=>!!window.__maakStaging?.pilot;
+const trialPhone=()=>sharedDevice || !!window.__maakStaging?.pilot;
 const cardId=x=>['credit_card','card'].includes(x);
 const financial=r=>!!r&&(r.item?.id==='amount'||/\b(?:credit card|loan|insurance|card fee)\b/i.test(r.en||'')||r.type==='offer'||r.item?.consequential||cardId(r.item?.id)||['loan','insurance','current_account','savings_account','dollar_account'].includes(r.item?.id));
 const words=()=>S.lastStaff?.kind==='text'?String(S.lastStaff.text_ar||'').trim():'';
@@ -398,7 +413,7 @@ function freshVisit(){
   // v2.2: nothing of the last customer stays in memory (photo is revoked, not only forgotten)
   if (S.photo){ try { URL.revokeObjectURL(S.photo); } catch (e) {} }
   S.aPrior = null; S.reviewFrom = null; S.mode = "goal"; S.photo = null; S.markAt = null; S.relay = null; S.relayOk = false; S.action = null; S.act = null; S.doneFollowup = null; S.resumeCase = null;
-  S.resumeQueue = null; S.ticket = null; S.feedback = null; S.answerSrc = null; S.answerChecks = 0; S.oos = null; S.fixed = null; S.lastStaff = null;
+  S.retryReply=null; S.resumeQueue = null; S.ticket = null; S.feedback = null; S.answerSrc = null; S.answerChecks = 0; S.oos = null; S.fixed = null; S.lastStaff = null;
   S.asked = []; S.manualGoal = false; S.saved = null; S.goalPic = null; S.wanted = []; S.answeredT = []; S.money = []; S.restDone = false; S.unclearAsked = []; S.paperTurn = null;   // v2.7.9 / v2.7.10
   S.previous = null;
   S.epoch++; S.busy = false; S.res = null; S.events = []; S.review = null; S.staff = null; S.answer = null; S.signed = []; S.unsure = 0;
@@ -595,7 +610,7 @@ const fuChip = fu => !trialPhone() && fu && fu.en ? `<button class="chip" data-a
 const FIG = {f:'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="11" r="6"/><path d="M15 9c0-6 18-6 18 0"/><path d="M24 18l-8 16h16z"/><path d="M20 34v9M28 34v9"/></svg>',
   m:'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="10" r="6"/><rect x="16" y="18" width="16" height="15" rx="3"/><path d="M20 33v10M28 33v10"/></svg>'};
 const gtile = (g, text) => `<button class="tile" data-a="setgender" data-v="${g}"><span class="big">${FIG[g]}</span><span>${esc(text)}</span></button>`;
-function myGender(){ try { const g = localStorage.getItem('maak.v2.gender'); return g === 'f' || g === 'm' ? g : ''; } catch (e) { return ''; } }
+function myGender(){ try { const g = visitStorage().getItem('maak.v2.gender'); return g === 'f' || g === 'm' ? g : ''; } catch (e) { return ''; } }
 /* 4.20 The staff asked for a paper: does she have one? Her tap goes back to the agent; nothing goes to the staff. */
 V.ask = () => { const a = S.ask, asked = a.asked || a.choices[0];
   return `<div style="height:12px"></div>${presence('waiting', (a.resumed ? 'Still open: ' : 'The staff asked for ') + lc(asked.en), {clip:a.clip_id})}
@@ -742,7 +757,7 @@ V.after = () => { const L = S.ledger || {items:[], confirmed:[]}, o = S.outcome;
   ${fuChip(S.doneFollowup)}
   ${bar(`<div class="row">${btn('s', 'check', 'Finish', 'home')}${btn('p', 'calendar', 'Remind me', 'remind')}</div>`)}`; };
 
-V.cards = () => { let name = ''; try { name = localStorage.getItem('maak.v2.name') || ''; } catch (e) {}
+V.cards = () => { let name = ''; try { name = visitStorage().getItem('maak.v2.name') || ''; } catch (e) {}
   return `<div class="top"><button class="iconbtn" data-a="home" aria-label="Back">${ico('back')}</button><h1>My cards</h1></div>
   <div class="rows"><button class="rowbtn" data-a="idinfo">${ico('id-card')}<div><b>National ID</b><span>Not kept by Maak</span></div><span class="chev">${ico('lock')}</span></button>
   <button class="rowbtn" data-a="showdeaf">${ico('ear-off')}<div><b>I’m deaf · I sign</b><span>Show to any staff</span></div><span class="chev">${ico('chevron-right')}</span></button>
@@ -784,6 +799,7 @@ function go(s){
     S.returnAction=()=>{if(epoch===S.epoch)go(dest);};s='privateReturn';
   }
   if(S.returnAction&&s!=='privateReturn'&&s!=='privateEnd')return;
+  if(!['answer','privateReturn'].includes(s))S.retryReply=null;
   if(s==='relay'&&!S.relay)s='after';
    if (S.screen !== 'point' && S.screen !== 'turn') S.prev = S.screen; S.screen = s; render(); }
 
@@ -976,7 +992,7 @@ function reviewPhrase(ph){
   S.review = {ar:ph.ar, en:ph.en, tiles:[], qs:[], replies:S.review ? S.review.replies : P().replies.map(id => Object.assign({id}, QR[id]))};
   go('review');
 }
-function setPack(k){ if (!PACKS[k] || S.pack === k) return; S.pack = k; S.lastChecked = null; try { localStorage.setItem('maak.v2.pack', k); } catch (e) {} }
+function setPack(k){ if (!PACKS[k] || S.pack === k) return; S.pack = k; S.lastChecked = null; try { visitStorage().setItem('maak.v2.pack', k); } catch (e) {} }
 
 /* ---------- staff side (only after the person's OK) ---------- */
 function pairOK(v){
@@ -1140,7 +1156,7 @@ function playClip(clip){
 /* ---------- v36: the agent's next step after every staff answer ---------- */
 function addTurn(t){ if (!t) return; S.turns.push(t); if (S.turns.length > 10) S.turns = S.turns.slice(-10); }
 /** Ask maak-agent for ONE next step. fixed() = today's fixed answer, used when Maak can't be reached. Stop aborts. */
-async function nextStep(staff, asked, fixed, turn){
+async function nextStep(staff, asked, fixed, turn, prior=null){
   if(S.busy||S.ctl)return;
   S.epoch++;S.reviewStamp=null;S.relay=null;
   prepFinancialReply(staff);
@@ -1150,12 +1166,18 @@ async function nextStep(staff, asked, fixed, turn){
   go('nscheck');
   const p = P();
   const feeOnly=S.checkingCard;
-  const payload = {pack:p.id, goal_id:p.goal, staff, have:[...new Set(S.have)].filter(id => p.papers.includes(id)).slice(0, 8), turns:S.turns.slice(-10), rephrase_count:Math.min(S.rephrase, 5)};
+  const payload = prior || {pack:p.id, goal_id:p.goal, staff, have:[...new Set(S.have)].filter(id => p.papers.includes(id)).slice(0, 8), turns:S.turns.slice(-10), rephrase_count:Math.min(S.rephrase, 5)};
   if(feeOnly){
     payload.have=[];
     payload.turns=S.turns.slice(-1).filter(t=>t.who==='customer'&&t.text==='What is the credit card fee in EGP, and how often is it charged?');
   }
-  if (!feeOnly&&S.previous && S.previous.missing.length) payload.previous = S.previous;   // gender is NOT sent: wording is adapted on this phone
+  if (!prior&&!feeOnly&&S.previous && S.previous.missing.length) payload.previous = S.previous;   // gender is NOT sent: wording is adapted on this phone
+  const fail=()=>{
+    if(!prior&&!feeOnly&&turn?.who==='staff'&&staff.kind==='text'&&S.pictureCode&&fixed){
+      S.retryReply={payload,epoch:S.epoch,fixed,staff,asked};
+    }
+    return fixedNow();
+  };
   const timer = setTimeout(() => ctl.abort('timeout'), 30000);
   let out;
   try {
@@ -1166,15 +1188,15 @@ async function nextStep(staff, asked, fixed, turn){
     if (S.ctl !== ctl) return;
     S.ctl = null; S.busy=false;
     if (ctl.signal.aborted && ctl.signal.reason !== 'timeout') return;   // Stop: handled in nstop
-    addTurn(turn); return fixedNow();
+    addTurn(turn); return fail();
   }
   clearTimeout(timer);
   if (S.ctl !== ctl) return;
   S.ctl = null; S.busy = false;
-  if(ctl.signal.aborted){if(ctl.signal.reason==='timeout'){addTurn(turn);return fixedNow()}return;}
+  if(ctl.signal.aborted){if(ctl.signal.reason==='timeout'){addTurn(turn);return fail()}return;}
   addTurn(turn);
   const j = out.j;
-  if (out.status !== 200 || !j || j.error || j.fallback || !validTurn(j)) return fixedNow();
+  if (out.status !== 200 || !j || j.error || j.fallback || !validTurn(j)) return fail();
   S.next = j; S.answerChecks = (j.log || []).length;
   event('list', 'Checked the staff answer', (j.log || []).length + ' checks · read only');
   render(false);
@@ -1379,19 +1401,19 @@ document.addEventListener('click', e => {
       f => { if (!need(f.g)) return false; const t = f.g.value.trim().slice(0, 120); freshVisit(); S.mode = 'goal'; S.signed = [{art:'more', text:t}]; S.sure = 'medium';
         if (GENERAL_ACCOUNT.test(t) && /فتح|افتح|أفتح|open/i.test(t)){ setPack('bank'); S.clarify = 'account'; S.choices = accountChoices(); event('message', 'You typed: open an account', 'Maak asks which account · nothing sent'); setTimeout(() => go('unsure'), 0); return; }
         event('message', 'You typed your request', 'Maak checks it before anything is shown'); setTimeout(() => runErrand({goal:t}), 0); });
-    case 'savecase': return sheet(`<h2>Save this visit on this phone?</h2><p style="margin:0 0 8px">Save the goal, open documents, unanswered topics and eligible steps. Staff messages, amounts and results stay out. You can forget this visit later.</p>
+    case 'savecase': if(trialPhone())return; return sheet(`<h2>Save this visit on this phone?</h2><p style="margin:0 0 8px">Only save on your own phone. Anyone using this browser can see saved documents, questions and steps. Replies, amounts and decisions stay out. Ending the visit keeps this copy until you choose Forget visit.</p>
       <div style="display:flex;gap:12px"><button type="button" class="btn s" data-x>${ico('x', 18)}<span>Not now</span></button><button class="btn p">${ico('lock', 18)}<span>Save</span></button></div>`,
       () => { if (caseSave()){ event('lock', 'Saved this visit on this phone', 'Only after your OK'); toast('Saved on this phone'); render(false); } else toast('Could not save on this phone'); });
     case 'resume': S.resumeCase = caseSaved(); return S.resumeCase ? go('resume') : render();
-    case 'forget': caseForget(); freshVisit(); toast('Forgotten on this phone'); S.screen = 'home'; return render();
-    case 'resumego': { const c = S.resumeCase || caseSaved(); if (!c) return render(); freshVisit(); setPack(c.pack);
+    case 'forget': if(trialPhone())return; if(!caseForget())return toast('Could not remove the saved visit. Keep this phone private.'); freshVisit(); toast('Forgotten on this phone'); S.screen = 'home'; return render();
+    case 'resumego': { if(trialPhone())return; const c = S.resumeCase || caseSaved(); if (!c) return render(); freshVisit(); setPack(c.pack);
       const L = Object.assign(newLedger(), {goal:c.goal, confirmed:(c.confirmed || []).filter(t => !isStatusStep(t)).map(t => Object.assign({}, t, {turn:0}))});   // v2.7.9: never a stale result from a saved visit
       L.items = (c.open || []).map(x => Object.assign({}, x, {status:'requested', historical:true})); ledgerSync(L); S.ledger = L;
       S.lastSteps = L.confirmed.length ? L.confirmed : null; event('rotate', 'Continued your saved visit', 'After your OK');
       // history only: what the last visit left open (paper kinds); possession now = only what she confirms again
       const kinds = P().papers || [];
       S.previous = {missing:L.items.map(x => x.id).filter(id => kinds.includes(id)).slice(0, 4)};
-      S.wanted=Array.isArray(c.pendingTopics)?[...new Set(c.pendingTopics.filter(k=>['papers','fees','periodic','minimum'].includes(k)))]:[];
+      S.wanted=savedTopics(c);
       S.resumeQueue = L.items.slice();
       if (S.resumeQueue.length) return resumeAsk();
       if(S.wanted.length)return go('after');
@@ -1426,7 +1448,7 @@ document.addEventListener('click', e => {
       } S.staff.ask=null;S.staff.checking=false;S.sel = []; if (S.staff) S.staff.rephrase = false; S.screen = 'staff'; return render();
     case 'replysign': if (S.screen !== 'review' && S.screen !== 'unsure') S.reviewFrom = S.screen; return startSign('reply');   // v2.7.1: where "Don't send" returns
     case 'after': return go('after');
-    case 'fb': S.feedback = v; try { localStorage.setItem('maak.v2.worked', v); } catch (e) {} render(false); return toast('Thank you');
+    case 'fb': S.feedback = v; try { visitStorage().setItem('maak.v2.worked', v); } catch (e) {} render(false); return toast('Thank you');
     case 'choose': return choose(+v);
     case 'person': return askPerson();
     case 'savedgo': { const p = P(); S.review = {opening:true, ar:mine(p.staff.ar), en:p.staff.en, tiles:S.signed.slice(0, 1), qs:p.qs.map(q => Object.assign({}, q, {ar:mine(q.ar)})), on:p.qs[0] && p.qs[0].id === 'sp_open_q' ? [0] : [], replies:p.replies.map(id => Object.assign({id}, QR[id]))}; return go('review'); }
@@ -1448,7 +1470,7 @@ document.addEventListener('click', e => {
     case 'mygender': return sheet(`<h2>How should Maak speak to you?</h2><p style="margin:0 0 8px">For Arabic words like «هاتي» or «هات». Kept on this phone only.</p>
       <div class="tiles fill">${gtile('f', 'As a woman')}${gtile('m', 'As a man')}${tile({icon:'x', text:'Not set', a:'setgender', v:''})}</div>
       <div style="display:flex;gap:12px"><button type="button" class="btn s" data-x>${ico('x', 18)}<span>Close</span></button></div>`, () => true);
-    case 'setgender': { try { if (v) localStorage.setItem('maak.v2.gender', v); else localStorage.removeItem('maak.v2.gender'); } catch (e) {}
+    case 'setgender': { try { if (v) visitStorage().setItem('maak.v2.gender', v); else visitStorage().removeItem('maak.v2.gender'); } catch (e) {}
       document.querySelectorAll('.sheet, .scrim').forEach(x => x.remove()); render(); return toast(v ? 'Saved on this phone' : 'Not set'); }
     case 'remindpaper': { const m = S.missing, paper = m && m.missing && m.missing[0]; if (!paper || m.fallback) return;
       const t = 'Bring ' + String(paper.en).toLowerCase() + ' to the ' + P().kind;
@@ -1467,9 +1489,9 @@ document.addEventListener('click', e => {
     case 'usepack': setPack(v); S.screen = 'home'; return render();
     case 'showdeaf': S.review = {ar:mine(DEAF.ar), en:DEAF.en, tiles:[], qs:[], replies:P().replies.map(id => Object.assign({id}, QR[id]))}; S.mode = 'reply'; S.reviewFrom = 'cards'; return go('review');   // v2.7.8: her choice, reviewed, cancellable
     case 'idinfo': return toast('Maak does not keep your ID card. Show the card itself.');
-    case 'myname': { let n = ''; try { n = localStorage.getItem('maak.v2.name') || ''; } catch (e) {}
+    case 'myname': { let n = ''; try { n = visitStorage().getItem('maak.v2.name') || ''; } catch (e) {}
       return sheet(`<h2>Your name, for forms</h2><input name="n" lang="ar" dir="rtl" aria-label="Your name in Arabic" maxlength="60" value="${esc(n)}"><div style="display:flex;gap:12px"><button type="button" class="btn s" data-x>${ico('x', 18)}<span>Cancel</span></button><button class="btn p">${ico('check', 18)}<span>Save on this phone</span></button></div>`,
-        f => { try { localStorage.setItem('maak.v2.name', f.n.value.trim()); } catch (e) {} render(false); }); }
+        f => { try { visitStorage().setItem('maak.v2.name', f.n.value.trim()); } catch (e) {} render(false); }); }
   }
 });
 
@@ -1489,6 +1511,15 @@ document.addEventListener('click', e => {
     .va .staffTitle{flex-wrap:wrap}.va .staffTitle button,.va [data-a=vaPeek]{min-height:44px}
     .va [data-a=vaPair]{width:100%;min-height:48px}.va .cluster .draftRow{display:flex;gap:8px;align-items:center;justify-content:space-between}
     .va .cluster .draftRow button{padding:8px 10px}.va button{overflow-wrap:anywhere}.va h1{overflow-wrap:anywhere}
+    .va .entry>div,.va .quote,.va .heading h1{overflow-wrap:anywhere;text-align:start}
+    .va .entry>img,.va .toggle>img,.va .keyGrid img{flex-shrink:0}
+    .va .actions.equal button{flex:1 1 7rem;min-width:min(7rem,100%)}
+    .va .entry .sym{width:21px;height:21px}
+    .va .entry>div,.va .cluster,.va .panel,.va .actions,.va .heading{min-width:0}
+    .va .heading,.va .staffTitle,.va .draftRow{flex-wrap:wrap}
+    .va .actions button,.va .cluster button{white-space:normal;height:auto}
+    .va footer,.va .cluster{grid-template-columns:minmax(0,1fr)}
+    @media(prefers-reduced-motion:reduce){.va .spin{animation:none}}
     @media(max-width:360px){.va footer .actions{flex-wrap:wrap}.va .actions button{min-width:min(110px,100%)}}
   `;
   document.head.appendChild(style);
@@ -1550,7 +1581,7 @@ document.addEventListener('click', e => {
   const qRows = [[id,'Which papers do I need?'],[fee,'What are the fees?'],[deposit,'What’s the minimum deposit?']];
   const spoken = q => q.id==='sp_open_q'?qRows.map(x=>x[1]).join(' '):q.en;
   const staffQuote = () => S.lastStaff?.kind==='text'?panel(row('', '<small>Staff said</small><div class="quote">'+esc(S.lastStaff.text_ar)+'</div>')):'';
-  const pilot = () => !!window.__maakStaging?.pilot;
+  const pilot = trialPhone;
   const cancel = () => { if(S.review?.opening || !S.reviewFrom){freshVisit();return go('home');}
     const previous=S.reviewFrom; S.reviewFrom=null; S.review=null; S.mode='goal'; go(previous); };
   V.home = () => wrap(head()+'<div class="middle"><div class="hero">'+img('home.jpg')+help()+'</div><h1 class="center">How can I help at the bank?</h1>'+bubble(homeGoal,true)+
@@ -1573,12 +1604,12 @@ document.addEventListener('click', e => {
   const samples=['I need your proof of address.', 'Actually, your ID is enough.', 'The monthly account fee is 20 EGP.', 'The opening deposit is 500 EGP.', 'Correction: the monthly account fee is 30 EGP.', 'The monthly account fee is 20 EGP and the annual card fee is 100 EGP.', 'The opening deposit is 500 EGP and the annual card fee is 100 EGP.', 'The monthly account fee is 20 EGP and the annual card fee is 100 EGP. Would you like the credit card?', 'Your account is now open.', 'Your account is not open yet.'];
   V.staff = () => {
     const s=S.staff, special=s.rephrase?REPHRASE:s.ask, q=s.qs?.[s.qi||0];
-    return wrap('<div class="inline staffTitle">'+icon('MessageCircle')+'Bank staff'+action('vaShield','Hide &amp; clear','edit soft','style="margin-inline-start:auto"')+'</div><h1>'+(special&&s.rephrase?'Please clarify':'Customer’s message')+'</h1>'+
+    return wrap('<div class="inline staffTitle">'+icon('MessageCircle')+'For bank staff'+action('vaShield','Hide &amp; clear','edit soft','style="margin-inline-start:auto"')+'</div><h1>'+(special&&s.rephrase?'Please clarify':'Customer’s message')+'</h1>'+
       panel(row('',esc(special?(special.en||special.ar):(s.en||s.ar)))+(!special&&q?(s.paired?s.qs.map(x=>row('',esc(spoken(x)))).join(''):row('',esc(spoken(q)))):''))+
       (nextApproved(s)>=0?action('vaNext','Next question','plain'):'')+
       (S.lostDraft?'<p role="status">Unsent reply cleared. Please type it again.</p>':'')+
       '<div class="cluster"><div class="draftRow"><label for="vaReply">Your reply</label>'+action('vaPeek','Check text','edit soft','aria-pressed="false" disabled')+'</div><small id="nDraft" role="status">Hidden while typing. Use made-up details.</small><textarea id="vaReply" aria-describedby="nDraft" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type your reply" maxlength="300" dir="auto" autocomplete="off"></textarea>'+action('vaSample','Choose a sample reply')+'</div>'+
-      foot(action('vaReply','Reply and hand back','prime','disabled'),'',action('vaReturn','Hand back without a reply','plain')));
+      foot(action('vaReply',icon('Transfer')+'Reply and return phone','prime','disabled'),'',action('vaReturn','Return without a reply','plain')));
   };
   const docName = x => ({national_id:'National ID',proof_of_address:'Proof of address'}[x.id||x.paper_id]||x.en||'Document')+(x.qty>1?' ×'+x.qty:'');
   V.ask = () => {
@@ -1598,10 +1629,15 @@ document.addEventListener('click', e => {
       (m.fallback?'<p class="alert">Maak could not check. Ask staff what to do next.</p>':'<p>You can ask if another document will work.</p>')+
       (m.window?'<p>Window '+esc(m.window)+'</p>':'')+foot(action('after','View visit')+action('missingask','Review question','prime'),notice('Nothing shown to staff'),m.fallback?'':action(m.followup?.when?'followup':'remindpaper','Remind me','plain')));
   };
-  const docRows = (items,old=false) => items.map(x=>{
+  const currentDocs=()=> (S.ledger?.items||[]).filter(x=>OPEN.includes(x.status)||x.status==='fulfilled');
+  const docRows = items => items.map(x=>{
     const name=docName(x);
-    return row(kind(name),old?'<s>'+esc(name)+'</s><small>No longer needed</small>':esc(name)+'<small class="positive">'+(x.status==='fulfilled'?'You have it':x.status==='missing'?'Still missing':'Required by staff')+'</small>',icon(old?'CircleMinus':'CircleCheck'));
+    const status=x.status==='fulfilled'?'You have it':x.status==='missing'?'Still missing':x.historical?'Saved · check with staff':'Required by staff';
+    const mark=x.status==='fulfilled'?'CircleCheck':x.status==='missing'?'CircleAlert':'ClipboardList';
+    return row(kind(name),esc(name)+'<small'+(x.status==='fulfilled'?' class="positive"':'')+'>'+status+'</small>',icon(mark));
   }).join('');
+  const changedDocs=()=>!!S.ledger?.items?.some(x=>['replaced','cancelled'].includes(x.status));
+  const documentGroup=()=>group(changedDocs()?'Updated documents':'Documents',docRows(currentDocs()));
   // Inline preview is derived from questions the customer already selected.
   // No model call or staff-visible action until she chooses to show it.
   let followTicket=null, ticketNo=0;
@@ -1624,25 +1660,26 @@ document.addEventListener('click', e => {
     sendToStaff();
   }
   V.answer = () => {
-    const a=S.answer, failed=S.answerSrc==='fixed', items=S.ledger?.items||[], live=items.filter(x=>OPEN.includes(x.status)||x.status==='fulfilled'), old=items.filter(x=>['replaced','cancelled'].includes(x.status)&&!live.some(y=>y.id===x.id));
-    const idOnly=live.length===1&&kind(docName(live[0]))===id&&old.some(x=>kind(docName(x))===proof)&&!failed&&!S.outcome&&
-      (S.lastStaff?.kind==='customer_pick'&&S.lastStaff.id==='national_id'||/\b(?:only|enough|just)\b/i.test(S.lastStaff?.text_ar||'')&&/\bID\b/i.test(S.lastStaff?.text_ar||''));
+    const a=S.answer, failed=S.answerSrc==='fixed', live=currentDocs();
+    const idOnly=!failed&&!S.outcome&&changedDocs()&&live.length===1&&live[0].id==='national_id'&&
+      S.lastStaff?.kind==='text'&&/^(?:actually,? )?(?:your |the )?(?:national )?id (?:alone is enough|is enough|only)[.!]?$/i.test((S.lastStaff.text_ar||'').trim());
     const follow=!failed&&restItems().length>0;
     const ready=follow&&draftScopedRemainder();
     followTicket=ready?{stamp:ready.stamp,id:++ticketNo,owner:S.answer}:null;
     const preview=ready?group(ready.qs.length===1?'Still missing · show this question':'Still missing · show these questions',ready.qs.map((q,i)=>row(pics[ready.ks[i]],esc(q.en))).join('')):pending('Asked · waiting for an answer');
     const canAdvance=!failed&&!S.outcome&&!S.checkingCard&&S.pictureCode&&!unclearMoney(true).length&&S.staff?.qs?.every(q=>['rest_fees','rest_minimum','rest_papers','rest_periodic'].includes(q.id))&&nextApproved(S.staff)>=0;
+    const retry=failed&&S.retryReply?.epoch===S.epoch&&S.retryReply?.staff===S.lastStaff;
     const showNow=ready?action('vaFollow','Show staff','prime','data-v="'+followTicket.id+'"'):'';
 
     const details=(a.steps||[]).filter(x=>!isMoneyStep(x)&&(!idOnly||kind(x.en)!==id)).map(x=>row(kind(x.en||x.text),esc(x.en||x.text))).join('');
     return wrap(head('vaOptions',failed?'Connection-lost':'Understood')+(idOnly?story('Accepted-document','mini'):'')+
       heading(failed?'Maak could not check':idOnly?'Staff now ask for ID only':'Visit update',S.pictureCode?action('vaShield','Hide','edit soft'):'')+
       (failed?'<div class="alert">Staff reply shown without verification.</div>':'')+
-      (idOnly?'':staffQuote())+panel((failed?'':docRows(live)+docRows(old,true))+details+(!details&&!idOnly&&!staffQuote()?row('',esc(a.en||a.ar)):''))+
+      (failed?'':documentGroup())+(idOnly?'':staffQuote())+panel(details+(!details&&!idOnly&&!staffQuote()?row('',esc(a.en||a.ar)):''))+
       (S.outcome?panel(row('',esc(S.outcome.en)+'<small>Maak cannot verify bank records.</small>')):'')+
       costs()+preview+(canAdvance?group('Next approved question',row('',esc(S.staff.qs[nextApproved(S.staff)].en)))+action('vaContinue','Show next question','prime','data-v="'+S.epoch+'-'+S.turnNo+'"'):'')+fuChip(a.followup)+
       (unclearMoney().length?'<p class="alert">Staff gave different amounts. Check which one applies.</p>':'')+
-      foot(ready?action('vaSkip','Not now')+showNow:follow?action('vaSkip','Skip')+action('askrest','Review follow-up','prime'):action('after','Your visit')+(canAdvance||S.staff?.paired?'':action('askagain','Ask again','prime')),'',(ready?action('askrest','Edit or group questions','plain'):'')+action('replysign',icon('Sign')+'Reply in sign','plain')));
+      foot(retry?action('after','Your visit')+action('vaRetryReply','Check reply again','prime','data-v="'+S.epoch+'"'):ready?action('vaSkip','Not now')+showNow:follow?action('vaSkip','Skip')+action('askrest','Review follow-up','prime'):action('after','Your visit')+(canAdvance||S.staff?.paired?'':action('askagain','Ask again','prime')),'',(ready?action('askrest','Edit or group questions','plain'):'')+action('replysign',icon('Sign')+'Reply in sign','plain')));
   };
   V.visitClosed=()=>wrap('<div class="middle center">'+icon('Clock')+'<h1>Visit ended</h1><p>'+esc(S.endReport)+'</p><small>Maak cannot verify bank records.</small></div>'+foot(action('vaHome','Home','prime')));
   V.after = () => {
@@ -1651,7 +1688,7 @@ document.addEventListener('click', e => {
     const outstanding=restTopics();
     const query=outstanding.map(k=>row(pics[k],esc(labels[k]||REST_Q[k].label))).join('');
     const unclear=(S.money||[]).some(x=>x.unclear);
-    const steps=open.map(x=>row(kind(docName(x)),esc(x.status==='missing'?'Still missing · '+docName(x):'Check you have your '+lc(docName(x))))).join('')+
+    const steps=open.map(x=>row(kind(docName(x)),esc(x.status==='missing'?'Still missing · '+docName(x):x.historical?'Check with staff · '+docName(x):'Check you have your '+lc(docName(x))))).join('')+
       next.filter(x=>!/^ask (?:the )?staff what(?: is|['’]s) next[.?!]?$/i.test(x.text||x.en||'')).filter(x=>!open.some(y=>kind(x.text||x.en)&&kind(x.text||x.en)===kind(docName(y)))).map(x=>row(kind(x.en||x.text),esc(x.en||x.text))).join('');
     return wrap(head('vaSummaryBack',final?'Understood':'Ready')+heading('Your visit',S.pictureCode?action('vaShield','Hide','edit soft'):'')+
       panel(row('',outcome?esc(outcome.en)+'<small>Maak cannot verify bank records.</small>':'Opening unconfirmed<small>Staff haven’t confirmed the account is open.</small>',icon(final?'MessageCircle':'Clock')))+
@@ -1674,8 +1711,8 @@ document.addEventListener('click', e => {
         (S.priceChanged?'<p class="alert">The previous Yes no longer applies.</p>':'')+
         (ready?group('Costs staff stated',quotedTerms(r)):panel(row('ask-staff',card?'Check the card fee and how often it’s charged.':'Check the cost and conditions with staff.')))+
         fuChip(S.relay.followup)+
-        foot(action('relaypick','No','','data-v="1"')+(ready?action('relaypick','Review yes','prime','data-v="0"'):action('relaypick','Ask about cost','prime','data-v="2"')),
-          notice(ready?'No shows your reply to staff.':'No declines the offer. You can ask first.'),
+        foot(action('relaypick','Decline','','data-v="1"')+(ready?action('relaypick','Review “Yes”','','data-v="0"'):action('relaypick','Ask about cost','prime','data-v="2"')),
+          notice('Decline shows “No” to staff. You can ask about the cost first.'),
           ready?action('relaypick','Ask about cost','plain','data-v="2"'):'','equal'));
     }
     return wrap(head('vaOptions','Confirm')+heading(r.type==='offer'?'Staff offer':'Staff question')+staffQuote()+
@@ -1701,10 +1738,9 @@ document.addEventListener('click', e => {
       const x=S.screen==='ask'?(S.ask.asked||S.ask.choices[0]):S.missing.missing[0];
       return story(kind(docName(x))===proof?'Bank-counter':'Question')+panel(row(kind(docName(x)),esc(docName(x)))+row('ask-staff','Ask which documents count'));
     }
-    if(S.screen==='after')return panel(row(saving,esc(S.outcome?.en||'Opening unconfirmed'))+summaryState().next.map(x=>row(kind(x.text),esc(x.text))).join(''))+pending('Still unanswered');
+    if(S.screen==='after')return panel(row(saving,esc(S.outcome?.en||'Opening unconfirmed')))+documentGroup()+panel(summaryState().next.map(x=>row(kind(x.text),esc(x.text))).join(''))+costs()+pending('Still unanswered');
     if(S.screen==='answer'&&S.answerSrc!=='fixed'){
-      const rows=(S.ledger?.items||[]).map(x=>docRows([x],['replaced','cancelled'].includes(x.status))).join('');
-      return panel(rows)+costs()+pending('Still unanswered');
+      return documentGroup()+costs()+pending('Still unanswered');
     }
     if(S.screen==='review')return panel(row('personal-phone','Review')+row('ask-staff','Show only when ready'));
     return story('Question')+costs();
@@ -1712,7 +1748,9 @@ document.addEventListener('click', e => {
   V.cards=()=>wrap(head('home','Ready')+'<h1>My cards</h1>'+action('idinfo',object(id)+'National ID','cardChoice')+action('showdeaf',icon('Sign')+'I’m deaf · I sign','cardChoice')+notice('Review first. Sharing is optional.'));
   V.resume=()=>{
     const c=S.resumeCase||caseSaved(); if(!c||pilot())return V.home();
-    return wrap(head('home','Ready')+'<h1>Continue your visit?</h1>'+group('Saved on this phone · '+c.saved,row(saving,homeGoal)+(c.open||[]).map(x=>row(kind(docName(x)),esc(docName(x)))).join('')+(c.confirmed||[]).filter(x=>!(c.open||[]).some(y=>kind(x.text)&&kind(x.text)===kind(docName(y)))).map(x=>row(kind(x.text),esc(x.text))).join(''))+'<p>Check again what you have with you.</p>'+foot(action('vaForget','Forget visit')+action('resumego','Continue','prime')));
+    return wrap(head('home','Ready')+'<h1>Continue your visit?</h1>'+group(c.saved?'Saved on this phone · '+esc(String(c.saved)):'Saved on this phone',row(saving,homeGoal)+(c.open||[]).map(x=>row(kind(docName(x)),esc(docName(x)))).join('')+(c.confirmed||[]).filter(x=>!(c.open||[]).some(y=>kind(x.text)&&kind(x.text)===kind(docName(y)))).map(x=>row(kind(x.text),esc(x.text))).join(''))+
+      group('Still to ask',savedTopics(c).map(k=>row(pics[k],labels[k])).join(''))+
+      '<p>Check today’s requirements with staff. No previous decision carries over.</p>'+foot(action('vaForget','Forget visit')+action('resumego','Continue','prime')));
   };
   V.saved=()=>wrap(head('home','Connection-lost')+'<h1>Maak could not check</h1><p class="alert">'+(S.saved==='limit'?'Daily limit reached.':S.saved==='offline'?'No connection.':'Check unavailable.')+' You can review a saved question instead.</p>'+panel(row(saving,homeGoal))+foot(action('home','Cancel')+action('savedgo','Review question','prime')));
   V.unsure=()=>{
@@ -1804,7 +1842,7 @@ document.addEventListener('click', e => {
   const pictures=[['personal-phone','Phone'],['national-id','ID'],['payment-card','Card'],['savings-account','Savings book'],['two-photos','Photos'],['keep-receipt','Receipt']];
   const pictureView=setup=>wrap('<div class="inline center">'+icon('LockKeyhole')+'Customer only</div>'+
     '<h1>'+(setup?'Pick 3 pictures in order':'Use your 3 pictures')+'</h1>'+
-    '<p>'+(setup?'Remember the order for your return. Hand over only after the third tap.':'Give the phone back to the customer. Repeat the pictures in private, in order.')+'</p>'+
+    '<p>'+(setup?'Remember the order. After the third tap, give the phone to staff.':'Staff, return the phone. Customer, tap your pictures in order, in private.')+'</p>'+
     '<div role="status" class="center">'+(S.keyInput.length+' of 3')+(S.keyErrors?' · Try again. '+((S.keyErrors===2)?'Last try. A mistake clears this visit.':'2 attempts left.'):'')+'</div>'+
     '<div class="keyGrid">'+pictures.map(([name,label],i)=>action('vaPicture',object(name)+esc(label),'','data-v="'+i+'"')).join('')+'</div>'+
     foot(action('vaClear','Start over')+(setup?action('vaKeyBack','Go back'):action('vaAbandon','Clear visit…'))));
@@ -1876,6 +1914,13 @@ document.addEventListener('click', e => {
       return;
     }
     switch(b.dataset.a){
+      case 'vaRetryReply':{
+        const retry=S.retryReply;
+        if(!retry||S.screen!=='answer'||S.answerSrc!=='fixed'||S.epoch!==retry.epoch||String(retry.epoch)!==v||
+          S.lastStaff!==retry.staff||!S.pictureCode||S.busy||S.ctl||S.returnAction||document.hidden)return;
+        S.retryReply=null;
+        return nextStep(retry.staff,retry.asked,retry.fixed,null,retry.payload);
+      }
       case 'vaContinue':{
         const s=S.staff;
         if(S.screen!=='answer'||document.hidden||S.returnAction||S.busy||!S.pictureCode||S.outcome||S.checkingCard||unclearMoney(true).length||S.answerSrc==='fixed'||v!==S.epoch+'-'+S.turnNo||!s?.qs?.every(q=>['rest_fees','rest_minimum','rest_papers','rest_periodic'].includes(q.id)))return;
